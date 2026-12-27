@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Domino al bar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="gioco:categoria" content="strategia">
+<meta name="description" content="Domino classico contro uno, due o tre amici del bar.">
+<meta name="claude:search" content="Gioco del domino in italiano contro uno, due o tre avversari guidati dal computer. Si tocca una tessera per attaccarla alla catena, si pesca dal mazzo quando non si può giocare e si sommano i punti fino al traguardo. Tavolo color petrolio, tessere avorio e personaggi disegnati da bar di paese. Doppio sei, dominoes, tile game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--tav:#0e6470;--fondo:#0a4650;--legno:#7b3a20;--legno2:#5a2714;--avorio:#fbf2dc;--ink:#fff8e8;--nero:#211a18;--rosso:#e5402a;--giallo:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--giallo);outline-offset:2px}
+.b{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fondo);font-weight:700}
+.b.si{background:var(--rosso)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* telefono in orizzontale */
+@media (orientation:landscape) and (max-height:520px){
+body{display:grid;grid-template:auto minmax(0,1fr) auto/210px minmax(0,1fr)}
+header{padding:6px 8px;gap:6px}header h1{display:none}header .b{flex:1;padding:0 6px;font-size:14px}
+#gente{flex-direction:column;justify-content:flex-start;gap:6px;padding:4px 8px;overflow:auto}
+#gente .p{flex:none;height:40px;max-width:none;flex-direction:row;text-align:left;padding:3px 8px;gap:8px}#gente .p svg{width:30px;height:30px}
+#gente .p i,#gente .p:last-child i{top:4px;right:6px;left:auto}
+#tavolo{grid-area:1/2/3/3;border-top:0}
+footer{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
+#riga{flex:0 0 230px;margin:0}#msg{font-size:14px}#mano{flex:1;padding-top:6px;--w:40px!important;max-height:92px}
+#mano button{width:40px}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:8px 12px 4px 16px}
+h1{font:400 clamp(19px,5.8vw,28px)/1.05 'Alfa Slab One',Rockwell,serif;margin:0;flex:1}
+#gente{display:flex;gap:8px;padding:4px 12px 8px;justify-content:center}
+.p{flex:1;max-width:260px;display:flex;align-items:center;gap:8px;position:relative;padding:6px 8px;border-radius:14px;background:#083a43}
+.p.on{box-shadow:0 0 0 3px var(--giallo)}
+.p svg{width:44px;height:44px;flex:none}
+.p b{display:block;font-size:14px;line-height:1.15}
+.p span{font-size:13px;line-height:1.2;display:block}
+.p i{position:absolute;top:calc(100% - 4px);left:14px;z-index:5;font-style:normal;font-weight:700;font-size:14px;background:var(--avorio);color:var(--nero);padding:4px 12px;border-radius:4px 14px 14px 14px;white-space:nowrap;animation:su .2s}
+.n4 .p{flex-direction:column;gap:2px;text-align:center;padding:6px 2px}
+.n4 .p:last-child i{left:auto;right:8px}
+@keyframes su{from{opacity:0;transform:translateY(-6px)}}
+</style>
+<header><h1>Domino al bar</h1>
+<button class="b" id="suono" aria-pressed="true">Suono sì</button>
+<button class="b" id="apri">Menu</button></header>
+<div id="gente"></div>
+<style>
+#tavolo{flex:1;position:relative;overflow:hidden;background:var(--tav);border-block:6px solid var(--legno);box-shadow:inset 0 8px 0 #0a4a54}
+#tavolo>svg.d{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;transition:left .3s,top .3s,width .3s,height .3s}
+.t svg{position:absolute;inset:3%;width:94%;height:94%;overflow:visible}
+.t.nuova svg{animation:cala .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cala{from{opacity:0;transform:translateY(-30px) scale(1.35)}}
+.t.ult svg .c{stroke:var(--giallo);stroke-width:9}
+.g{position:absolute;padding:0;border-radius:10px;background:#ffc94a40;border:3px dashed var(--giallo);z-index:4;animation:puls 1s infinite alternate}
+.g::after{content:"";position:absolute;inset:-10px}
+@keyframes puls{to{background:#ffc94a99}}
+#mazzo{position:absolute;right:10px;bottom:10px;font-size:14px;font-weight:700;background:var(--fondo);padding:4px 12px;border-radius:99px;z-index:3}
+</style>
+<main id="tavolo" aria-label="Tavolo di gioco">
+<svg class="d" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 400"><g fill="none" stroke="#17747f" stroke-width="2"><path d="M200 20 380 200 200 380 20 200Z M200 50 350 200 200 350 50 200Z"/></g><g fill="#0c5964"><path d="M0 0H90L0 90Z M400 0V90L310 0Z M0 400V310L90 400Z M400 400H310L400 310Z"/></g></svg>
+<div id="catena"></div><div id="mazzo"></div>
+</main>
+<style>
+footer{background:var(--legno);padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:inset 0 -8px 0 var(--legno2)}
+#riga{display:flex;align-items:center;gap:8px;min-height:46px;max-width:760px;margin:auto}
+#msg{flex:1;font-weight:500;font-size:16px;line-height:1.25;margin:0}
+#mano{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding-top:12px;max-width:760px;margin:auto;max-height:38vh;overflow-y:auto}
+#mano button{width:var(--w);aspect-ratio:1/2;padding:0;background:none;position:relative;transition:transform .15s;border-radius:8px}
+#mano svg{width:100%;height:100%;display:block;overflow:visible}
+#mano .no{filter:brightness(.62)}
+#mano .ok{transform:translateY(-5px)}
+#mano .sel{transform:translateY(-10px)}
+#mano .sel .c,#mano .cons .c{stroke:var(--giallo);stroke-width:10}
+</style>
+<footer><div id="riga"><p id="msg" role="status"></p><button class="b" id="aiuto">Aiuto</button><button class="b si" id="azione"></button></div><div id="mano" aria-label="Le tue tessere"></div></footer>
+<style>
+#menu{z-index:21}.velo{position:fixed;inset:0;background:#04252bd9;z-index:20;display:grid;padding:16px;overflow:auto}
+.f{margin:auto;background:var(--avorio);color:var(--nero);border-radius:20px;padding:20px;width:min(440px,100%)}
+.f h2{font:400 28px/1.1 'Alfa Slab One',Rockwell,serif;margin:0 0 10px}
+.f p{margin:0 0 12px}
+fieldset{border:0;padding:0;margin:0 0 14px;display:flex;gap:6px}
+legend{font-weight:700;padding:0 0 6px}
+fieldset label{flex:1;position:relative}
+fieldset input{position:absolute;opacity:0;inset:0}
+fieldset span{display:grid;place-items:center;min-height:44px;border-radius:12px;background:#eadfc2;font-weight:500}
+fieldset input:checked+span{background:var(--tav);color:#fff;font-weight:700}
+fieldset input:focus-visible+span{outline:3px solid var(--rosso)}
+.f .b{background:var(--tav);color:#fff;flex:1}.f .b.si{background:#c92f1b}
+.due{display:flex;gap:8px}
+summary{min-height:44px;font-weight:700;cursor:pointer;padding-top:10px}
+.f ul{margin:0 0 12px;padding-left:20px}
+.resto{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:2px solid #eadfc2}
+.resto div{display:flex;flex-wrap:wrap;gap:3px}.resto svg{width:19px;height:38px}.resto .c{stroke:#211a18;stroke-width:9}
+.resto strong{font-size:20px;text-align:right}
+</style>
+<div class="velo" id="menu" hidden><form class="f" role="dialog" aria-modal="true" aria-label="Nuova partita">
+<h2>Nuova partita</h2>
+<fieldset><legend>Avversari</legend><label><input type="radio" name="avv" id="a1" value="1"><span>1</span></label><label><input type="radio" name="avv" id="a2" value="2"><span>2</span></label><label><input type="radio" name="avv" id="a3" value="3"><span>3</span></label></fieldset>
+<fieldset><legend>Difficoltà</legend><label><input type="radio" name="liv" id="l0" value="0"><span>Facile</span></label><label><input type="radio" name="liv" id="l1" value="1"><span>Media</span></label><label><input type="radio" name="liv" id="l2" value="2"><span>Difficile</span></label></fieldset>
+<fieldset><legend>Si vince a</legend><label><input type="radio" name="tra" id="t50" value="50"><span>50 punti</span></label><label><input type="radio" name="tra" id="t100" value="100"><span>100</span></label><label><input type="radio" name="tra" id="t150" value="150"><span>150</span></label></fieldset>
+<div class="due"><button type="button" class="b" id="chiudi">Torna al gioco</button><button class="b si">Inizia</button></div>
+<p id="rec" style="margin-top:12px"></p><button type="button" class="b" id="esci" style="width:100%" hidden>Esci dal gioco</button>
+<details><summary>Regole</summary><ul><li>Ognuno riceve 7 tessere. Nella prima mano apre chi ha il doppio più alto, poi apre chi ha vinto la mano.</li><li>Attacca una tessera con lo stesso numero di una delle due estremità.</li><li>Se non puoi giocare, peschi finché trovi una tessera buona. A mazzo vuoto passi.</li><li>Chi finisce le tessere prende i punti rimasti in mano agli altri.</li><li>Se il gioco si blocca, vince chi ha meno punti in mano e prende quelli degli altri meno i suoi. In parità, nessuno segna.</li></ul></details>
+</form></div>
+<div class="velo" id="fine" hidden><div class="f" role="dialog" aria-modal="true" aria-labelledby="ft"><h2 id="ft"></h2><p id="fp"></p><div id="fr"></div><p></p><div class="due"><button class="b si" id="avanti"></button></div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='domino-bar-v1';
+const NOMI=['Tu','Piero','Rosa','Gino'];
+const viso=(sf,pelle,extra)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="${sf}"/><path d="M10 60C10 46 20 43 30 43S50 46 50 60Z" fill="#fbf2dc"/><path d="M25 38H35V47Q30 51 25 47Z" fill="${pelle}"/><ellipse cx="30" cy="29" rx="13" ry="15" fill="${pelle}"/><circle cx="25" cy="28" r="1.9" fill="#211a18"/><circle cx="35" cy="28" r="1.9" fill="#211a18"/>${extra}</svg>`;
+const VISI=[
+ viso('#e5402a','#f0b78c','<path d="M16 27C14 12 24 9 31 10S46 13 44 27C41 21 36 19 28 20 21 20 19 22 16 27Z" fill="#3b2116"/><path d="M25 35Q30 40 35 35" fill="none" stroke="#211a18" stroke-width="2" stroke-linecap="round"/>'),
+ viso('#ffc94a','#eeb189','<path d="M14 21C15 9 26 7 34 8S47 14 46 20L50 23H15Z" fill="#5b6b74"/><path d="M14 21H46L50 24H15Z" fill="#3e4b52"/><path d="M20 35Q25 31 30 34 35 31 40 35 35 39 30 37 25 39 20 35Z" fill="#f4f1ea"/>'),
+ viso('#f58a7c','#e7a67c','<path d="M15 34C10 14 22 9 30 9S50 14 45 34C44 25 42 20 34 18 26 22 18 22 15 34Z" fill="#d9d4cf"/><circle cx="30" cy="8" r="6" fill="#d9d4cf"/><g fill="none" stroke="#c92f1b" stroke-width="2"><circle cx="25" cy="28" r="4.5"/><circle cx="35" cy="28" r="4.5"/></g><path d="M25 36Q30 41 35 36Z" fill="#c92f1b"/>'),
+ viso('#7fd0c4','#d99569','<path d="M17 24C18 13 25 11 30 11S42 13 43 24C36 17 24 17 17 24Z" fill="#211a18"/><path d="M17 31C18 47 42 47 43 31 40 36 36 34 30 34S20 36 17 31Z" fill="#211a18"/><path d="M26 38H34" stroke="#fbf2dc" stroke-width="2" stroke-linecap="round"/>')];
+const PIP=[[],[[50,50]],[[25,25],[75,75]],[[25,25],[50,50],[75,75]],[[25,25],[75,25],[25,75],[75,75]],[[25,25],[75,25],[50,50],[25,75],[75,75]],[[25,22],[75,22],[25,50],[75,50],[25,78],[75,78]]];
+// tessera disegnata: a = prima metà (alto o sinistra), b = seconda
+function disegna(a,b,oriz){
+  const w=oriz?200:100,h=oriz?100:200,meta=(v,o)=>PIP[v].map(([x,y])=>{const X=oriz?y+o:x,Y=oriz?x:y+o;return `<circle cx="${X}" cy="${Y}" r="10.5"/>`}).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="3" y="9" width="${w}" height="${h}" rx="17" fill="#0006"/><rect y="4" width="${w}" height="${h}" rx="17" fill="#c9b88f"/><rect class="c" width="${w}" height="${h}" rx="17" fill="#fbf2dc"/><path d="${oriz?'M100 14V86':'M14 100H86'}" stroke="#a8946a" stroke-width="4" stroke-linecap="round"/><g fill="#211a18">${meta(a,0)}${meta(b,100)}</g><circle cx="${w/2}" cy="${h/2}" r="6.5" fill="#d29a2e"/></svg>`;
+}
+const T=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)T.push([a,b]);
+const peso=i=>T[i][0]+T[i][1],somma=m=>m.reduce((s,i)=>s+peso(i),0),doppio=i=>T[i][0]===T[i][1];
+let cfg={avv:1,liv:1,tra:100,suono:true,vinte:0,giocate:0},S=null,sel=null,cons=null,timer=0,W=12,parla={},ultimo=null;
+
+function salva(){try{localStorage.setItem(KEY,JSON.stringify({cfg,S}))}catch(e){}}
+function nuovaPartita(){S={n:cfg.avv+1,liv:cfg.liv,tra:cfg.tra,punti:Array(cfg.avv+1).fill(0),mano:0,apre:null};nuovaMano()}
+function nuovaMano(){
+  const d=T.map((_,i)=>i);for(let i=27;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  S.m=[];for(let p=0;p<S.n;p++)S.m.push(d.splice(0,7));
+  S.mazzo=d;S.c=[];S.s=0;S.manca=S.m.map(()=>[]);S.fase='gioco';S.esito=null;S.mano++;S.obbligo=null;
+  if(S.apre===null){let best=-1,v=-1;S.m.forEach((m,p)=>m.forEach(i=>{const x=doppio(i)?100+peso(i):peso(i)+T[i][1]/10;if(x>v){v=x;best=i;S.turno=p}}));S.obbligo=best}
+  else S.turno=S.apre;
+  sel=cons=ultimo=null;parla={};W=12;$('catena').textContent='';$('fine').hidden=true;passo();
+}
+const capi=()=>[S.c[0].l,S.c[S.c.length-1].r];
+function lati(i){
+  if(S.obbligo!==null)return i===S.obbligo?['r']:[];
+  if(!S.c.length)return['r'];
+  const[l,r]=capi(),t=T[i],o=[];
+  if(t.includes(r))o.push('r');if(t.includes(l)&&!(l===r&&o.length))o.push('l');return o;
+}
+const mosse=p=>S.m[p].flatMap(i=>lati(i).map(k=>({i,k})));
+function gioca(p,i,k){
+  const[a,b]=T[i];
+  if(!S.c.length)S.c.push({i,l:a,r:b});
+  else{const[l,r]=capi();if(k==='r')S.c.push({i,l:r,r:a===r?b:a});else{S.c.unshift({i,l:a===l?b:a,r:l});S.s++}}
+  S.m[p]=S.m[p].filter(x=>x!==i);S.obbligo=null;sel=cons=null;ultimo=i;tac();if(!p)vibra(15);
+  if(!S.m[p].length)return chiudi(p,false);
+  if(S.m[p].length===1&&p)parla={[p]:'Ultima!'};else parla={};
+  if(!S.mazzo.length&&S.m.every((_,q)=>!mosse(q).length)){
+    const s=S.m.map(somma),min=Math.min(...s),v=s.filter(x=>x===min).length===1?s.indexOf(min):-1;return chiudi(v,true)}
+  S.turno=(p+1)%S.n;passo();
+}
+function chiudi(v,blocco){
+  const s=S.m.map(somma);let pt=0;
+  if(v>=0){pt=s.reduce((a,x)=>a+x,0)-(blocco?2*s[v]:0);S.punti[v]+=pt;S.apre=v}else S.apre=S.turno;
+  S.fase=v>=0&&S.punti[v]>=S.tra?'partita':'mano';S.esito={v,blocco,pt};if(S.fase==='partita'){cfg.giocate++;if(v===0)cfg.vinte++}
+  parla={};mostra();salva();clearTimeout(timer);timer=setTimeout(finestra,1100);
+}
+function pesca(p){S.manca[p]=[...new Set([...S.manca[p],...capi()])];S.m[p].push(S.mazzo.pop());tac(.4)}
+function passa(p){S.manca[p]=[...new Set([...S.manca[p],...capi()])];parla={[p]:'Passo!'};S.turno=(p+1)%S.n;passo()}
+// l'avversario usa solo ciò che vede: la sua mano, il tavolo e chi ha pescato o passato
+function scegli(p,liv){
+  const o=mosse(p);if(liv===0)return o[Math.floor(Math.random()*o.length)];
+  const voto=({i,k})=>{
+    let v=peso(i)+(doppio(i)?5:0);if(liv===1||!S.c.length)return v+Math.random();
+    const[l,r]=capi(),t=T[i],x=k==='r'?r:l,fuori=t[0]===x?t[1]:t[0],nl=k==='l'?fuori:l,nr=k==='r'?fuori:r;
+    const resto=S.m[p].filter(j=>j!==i),pross=(p+1)%S.n;
+    v+=4*resto.filter(j=>T[j].includes(nl)||T[j].includes(nr)).length+2*new Set(resto.flatMap(j=>T[j])).size;
+    for(const e of new Set([nl,nr])){const visti=S.c.filter(c=>T[c.i].includes(e)).length+S.m[p].filter(j=>T[j].includes(e)&&j!==i).length;v+=visti;if(S.manca[pross].includes(e))v+=S.m[pross].length<4?9:5}
+    return v+Math.random();
+  };
+  return o.map(m=>[voto(m),m]).sort((a,b)=>b[0]-a[0])[0][1];
+}
+function passo(){
+  clearTimeout(timer);mostra();salva();
+  if(S.fase!=='gioco'||S.turno===0)return;
+  timer=setTimeout(function ia(){
+    const p=S.turno;
+    if(mosse(p).length){const m=scegli(p,S.liv);return gioca(p,m.i,m.k)}
+    if(S.mazzo.length){pesca(p);parla={[p]:'Pesco…'};mostra();salva();timer=setTimeout(ia,650);return}
+    passa(p);
+  },950);
+}
+// disposizione a serpentina: braccio destro verso il basso, sinistro specchiato verso l'alto
+function stendi(ca,s,w){
+  const L=w/2-1,out=[],c0=ca[s],d0=c0.l===c0.r;
+  out[s]=d0?{x:-.5,y:-1,w:1,h:2,a:c0.l,b:c0.r}:{x:-1,y:-.5,w:2,h:1,a:c0.l,b:c0.r};
+  const braccio=(lista,seg)=>{
+    let x=d0?.5:1,y=0,d=1,dopo=false;
+    for(const{q,int,est}of lista){
+      const dd=int===est,len=dd&&!dopo?1:2;let R;
+      if(!dopo&&x*d+len>L){R={x:d>0?x:x-1,y:y-.5,w:1,h:2,a:int,b:est};x+=d;y+=2;d=-d;dopo=true}
+      else{
+        if(dd&&!dopo)R={x:d>0?x:x-1,y:y-1,w:1,h:2,a:int,b:est};
+        else R=d>0?{x,y:y-.5,w:2,h:1,a:int,b:est}:{x:x-2,y:y-.5,w:2,h:1,a:est,b:int};
+        x+=d*len;dopo=false}
+      if(seg<0)R={x:-R.x-R.w,y:-R.y-R.h,w:R.w,h:R.h,a:R.b,b:R.a};
+      out[q]=R}
+  };
+  braccio(ca.slice(s+1).map((c,j)=>({q:s+1+j,int:c.l,est:c.r})),1);
+  braccio(ca.slice(0,s).reverse().map((c,j)=>({q:s-1-j,int:c.r,est:c.l})),-1);
+  const x0=Math.min(...out.map(o=>o.x)),x1=Math.max(...out.map(o=>o.x+o.w)),y0=Math.min(...out.map(o=>o.y)),y1=Math.max(...out.map(o=>o.y+o.h));
+  return{out,x0,x1,y0,y1};
+}
+function tavolo(){
+  const box=$('catena'),B=$('tavolo'),bw=B.clientWidth-24,bh=B.clientHeight-64;
+  let ca=S.c.slice(),s=S.s,gh=[];
+  if(sel!==null&&S.c.length){const[l,r]=capi(),t=T[sel],al=x=>t[0]===x?t[1]:t[0];
+    for(const k of lati(sel))if(k==='r'){ca.push({l:r,r:al(r),g:'r'})}else{ca.unshift({l:al(l),r:l,g:'l'});s++}}
+  box.querySelectorAll('.g').forEach(e=>e.remove());
+  if(!ca.length||bw<50||bh<50)return;
+  const scala=w=>{const z=stendi(ca,s,w);return Math.min(bw/(z.x1-z.x0),bh/(z.y1-z.y0),46)};
+  let best=W,bs=scala(W)*1.1;for(let w=7;w<=40;w++){const k=scala(w);if(k>bs+.01){bs=k;best=w}}W=best;
+  const u=scala(W),z=stendi(ca,s,W),ox=B.clientWidth/2-(z.x0+z.x1)/2*u,oy=B.clientHeight/2-14-(z.y0+z.y1)/2*u;
+  const vivi=new Set();
+  ca.forEach((c,q)=>{
+    const o=z.out[q];let e;
+    if(c.g){e=document.createElement('button');e.className='g';e.setAttribute('aria-label',c.g==='r'?'Gioca a destra, sul '+c.l:'Gioca a sinistra, sul '+c.r);const i=sel;e.onclick=()=>gioca(0,i,c.g);box.append(e)}
+    else{
+      vivi.add('t'+c.i);e=$('t'+c.i);if(!e){e=document.createElement('div');e.id='t'+c.i;e.className='t nuova';box.append(e)}
+      const f=[o.a,o.b,o.w].join();if(e.dataset.f!==f){e.dataset.f=f;e.innerHTML=disegna(o.a,o.b,o.w===2)}
+      e.classList.toggle('ult',c.i===ultimo)}
+    Object.assign(e.style,{left:ox+o.x*u+'px',top:oy+o.y*u+'px',width:o.w*u+'px',height:o.h*u+'px'});
+  });
+  box.querySelectorAll('.t').forEach(e=>vivi.has(e.id)||e.remove());
+}
+function mostra(){
+  const mio=S.fase==='gioco'&&S.turno===0,o=mio?mosse(0):[];
+  $('gente').className='n'+S.n;
+  $('gente').innerHTML=S.m.map((m,p)=>`<div class="p ${S.fase==='gioco'&&S.turno===p?'on':''}">${VISI[p]}<div><b>${NOMI[p]}: ${S.punti[p]}</b><span>${m.length} ${m.length===1?'tessera':'tessere'}</span></div>${parla[p]?`<i>${parla[p]}</i>`:''}</div>`).join('');
+  $('mazzo').textContent=S.mazzo.length?'Mazzo: '+S.mazzo.length:'Mazzo vuoto';
+  const m=S.m[0],n=m.length;
+  $('mano').style.setProperty('--w',n<=7?'min(56px,calc((100% - 24px)/7))':n<=14?'min(44px,calc((100% - 24px)/7))':'min(38px,calc((100% - 36px)/10))');
+  $('mano').replaceChildren(...m.map(i=>{const b=document.createElement('button'),ok=o.some(x=>x.i===i);b.id='h'+i;b.className=(ok?'ok':mio?'no':'')+(sel===i?' sel':'')+(cons===i?' cons':'');b.innerHTML=disegna(T[i][0],T[i][1],false);b.setAttribute('aria-label',`Tessera ${T[i][0]} e ${T[i][1]}${ok?', si può giocare':''}`);b.onclick=()=>tocca(i);return b}));
+  const az=$('azione');az.hidden=!mio||o.length>0;az.textContent=S.mazzo.length?'Pesca':'Passa';$('aiuto').hidden=!mio||!o.length;
+  $('msg').textContent=S.fase!=='gioco'?'Mano finita.':!mio?`Tocca a ${NOMI[S.turno]}…`:
+    sel!==null?'Dove la metti? Tocca uno dei due posti gialli.':
+    S.obbligo!==null?`Apri tu con il ${T[S.obbligo].join('-')}, la tessera più alta.`:
+    !S.c.length?'Apri tu: scegli una tessera.':o.length?(capi()[0]===capi()[1]?`Tocca a te: serve un ${capi()[0]}.`:`Tocca a te: serve un ${capi()[0]} o un ${capi()[1]}.`):S.mazzo.length?'Nessuna tessera va bene: pesca.':'Mazzo vuoto e niente da giocare: passa.';
+  tavolo();
+}
+function tocca(i){
+  if(S.fase!=='gioco'||S.turno!==0)return;const l=lati(i);
+  if(!l.length){$('msg').textContent=S.obbligo!==null?`Si apre con il ${T[S.obbligo].join('-')}.`:`Il ${T[i].join('-')} non si attacca: ${S.c.length?'servono '+[...new Set(capi())].join(' o ')+'.':''}`;return}
+  if(l.length===1)return gioca(0,i,l[0]);
+  sel=sel===i?null:i;mostra();
+}
+function finestra(){
+  if(!S.esito)return;const{v,blocco,pt}=S.esito,fin=S.fase==='partita';
+  $('ft').textContent=fin?(v===0?'Hai vinto la partita!':`${NOMI[v]} vince la partita`):v<0?'Mano pari':v===0?'Hai vinto la mano!':`${NOMI[v]} vince la mano`;
+  $('fp').textContent=(blocco?'Gioco bloccato: nessuno può più giocare. ':v===0?'Hai finito le tessere. ':`${NOMI[v]} ha finito le tessere. `)+(v<0?'Parità, nessuno segna punti.':`${v===0?'Prendi':'Prende'} ${pt} punti.`)+(fin?'':` Si vince a ${S.tra}.`);
+  $('fr').innerHTML=S.m.map((m,p)=>`<div class="resto"><span><b>${NOMI[p]}</b><br>${somma(m)} in mano</span><div>${m.map(i=>disegna(T[i][0],T[i][1],false)).join('')}</div><strong>${S.punti[p]}</strong></div>`).join('');
+  $('avanti').textContent=fin?'Nuova partita':'Prossima mano';$('fine').hidden=false;$('avanti').focus();
+}
+const vibra=ms=>{try{window.Contenitore?Contenitore.vibra(ms):navigator.vibrate?.(ms)}catch(e){}};
+let ac;function tac(v=1){
+  if(!cfg.suono)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();
+  const n=ac.sampleRate*.07,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(n*.12));
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1500+Math.random()*500;f.Q.value=2;g.gain.value=1.2*v;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}
+}
+$('azione').onclick=()=>{if(S.fase!=='gioco'||S.turno!==0||mosse(0).length)return;if(S.mazzo.length){pesca(0);parla={};passo()}else passa(0)};
+$('aiuto').onclick=()=>{if(S.fase!=='gioco'||S.turno!==0||!mosse(0).length)return;sel=null;const m=scegli(0,2);cons=m.i;mostra();$('msg').textContent=`Ti consiglio il ${T[m.i].join('-')}.`};
+$('avanti').onclick=()=>{S.fase==='partita'?nuovaPartita():nuovaMano()};
+const suo=()=>{$('suono').textContent=cfg.suono?'Suono sì':'Suono no';$('suono').setAttribute('aria-pressed',cfg.suono)};
+$('suono').onclick=()=>{cfg.suono=!cfg.suono;suo();salva()};
+const F=document.querySelector('form');
+const apriMenu=()=>{$('rec').textContent=cfg.giocate?`Partite vinte: ${cfg.vinte} su ${cfg.giocate}`:'Nessuna partita finita, per ora.';for(const k of['avv','liv','tra'])F.elements[k].value=cfg[k];$('menu').hidden=false;$('chiudi').focus({preventScroll:true})};
+$('apri').onclick=apriMenu;
+// app Sala Giochi: tasto Indietro e uscita
+window.onIndietro=()=>{if(!$('menu').hidden)return false;apriMenu();return true};
+$('esci').hidden=!(window.Contenitore||(parent!==window&&!window.claude));
+$('esci').onclick=()=>{salva();if(parent!==window)parent.postMessage('gioco:esci','*');else if(window.Contenitore)Contenitore.esci()};
+$('chiudi').onclick=()=>{$('menu').hidden=true;$('apri').focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('menu').hidden=true;if(sel!==null){sel=null;mostra()}}});
+F.onsubmit=e=>{e.preventDefault();for(const k of['avv','liv','tra'])cfg[k]=+F.elements[k].value;$('menu').hidden=true;nuovaPartita()};
+const ro=new ResizeObserver(()=>S&&S.c&&tavolo());
+function avvia(d){
+  if(!d||!d.S)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(d&&d.cfg)cfg={...cfg,...d.cfg};suo();
+  if(d&&d.S&&d.S.m){S=d.S;if(S.fase==='gioco')passo();else{mostra();finestra()}}else nuovaPartita();
+  ro.observe($('tavolo'));
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({cfg,S}));
+if(hot?.ready)hot.ready(avvia);else avvia(hot?.data);
+}
+</script>
+</body>
+</html>
