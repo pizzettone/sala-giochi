@@ -1,0 +1,64 @@
+# Pubblica il sito. I giochi creati da smartphone arrivano su rami claude/...: vengono uniti a main da soli e poi pubblicati.
+name: Pubblica
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pubblica-${{ github.ref == 'refs/heads/main' && 'main' || 'unione' }}
+  cancel-in-progress: false
+jobs:
+  unisci:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Unisce il ramo a main e rigenera il catalogo
+        env:
+          RAMO: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # dal ramo si prendono solo giochi, copertine, catalogo e pagina: mai le automazioni
+          if git diff --name-only "origin/main...origin/$RAMO" | grep -q '^\.github/'; then echo "Il ramo cambia .github: va unito a mano"; exit 1; fi
+          git merge --no-ff --no-commit "origin/$RAMO" || {
+            for f in index.html catalogo.json; do
+              if git ls-files -u -- "$f" | grep -q .; then git checkout --ours -- "$f"; git add -- "$f"; fi
+            done
+            if git ls-files -u | grep -q .; then echo "Conflitto da risolvere a mano"; exit 1; fi
+          }
+          python3 strumenti/aggiorna.py
+          git add -A
+          git diff --cached --quiet && [ ! -f .git/MERGE_HEAD ] || git commit -m "Aggiunge i giochi del ramo $RAMO"
+          git push origin main
+          gh workflow run pubblica.yml --ref main
+  sito:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.p.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 strumenti/aggiorna.py
+          mkdir ../uscita && cp -r index.html catalogo.json giochi copertine ../uscita/ && mv ../uscita uscita
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: uscita
+      - id: p
+        uses: actions/deploy-pages@v4

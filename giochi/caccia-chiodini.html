@@ -1,0 +1,430 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Caccia ai Chiodini</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gluten:wght@600;800&family=Figtree:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: one-screen game — HUD strip on top, forest-floor canvas fills the rest, overlay cards for start/end. Single deliberate dusk-forest look. */
+:root {
+  --bark: #1f1712;
+  --moss: #2f3a22;
+  --litter: #4a3420;
+  --honey: #e0a94a;
+  --sulphur: #e3d43c;
+  --cream: #f3e6cc;
+  --danger: #e06a4a;
+  --ink: #1a120c;
+  --display: "Gluten", "Comic Sans MS", system-ui, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bark);
+  color: var(--cream);
+  font-family: var(--body);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  margin: 0;
+  color: var(--honey);
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+.hud { display: flex; gap: 14px; align-items: center; font-variant-numeric: tabular-nums; }
+.stat { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.stat small { font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
+.stat b { font-size: 1.15rem; font-weight: 700; }
+#lives { color: var(--danger); letter-spacing: 2px; }
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--moss);
+  box-shadow: inset 0 0 0 1px rgba(243,230,204,0.08);
+}
+canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
+#timebar { position: absolute; left: 0; top: 0; height: 4px; background: var(--honey); width: 100%; transition: width 0.2s linear; }
+.overlay {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: rgba(20,14,10,0.62);
+  backdrop-filter: blur(2px);
+  padding: 16px;
+}
+.card {
+  background: var(--cream);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 22px 20px;
+  max-width: 360px;
+  width: 100%;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+}
+.card h2 { font-family: var(--display); font-weight: 800; font-size: 1.7rem; margin: 0; text-wrap: balance; line-height: 1.05; }
+.card p { margin: 0; line-height: 1.45; font-size: 0.95rem; }
+.legend { display: grid; grid-template-columns: 54px 1fr; gap: 8px 12px; align-items: center; font-size: 0.9rem; }
+.legend canvas { width: 54px; height: 54px; background: #e8d8b6; border-radius: 12px; }
+.legend b { display: block; }
+.legend span { opacity: 0.75; font-size: 0.82rem; }
+button {
+  font-family: var(--display); font-weight: 800; font-size: 1.25rem;
+  background: var(--litter); color: var(--cream);
+  border: 0; border-radius: 14px; padding: 12px 18px; cursor: pointer;
+}
+button:hover { background: #5c4128; }
+button:focus-visible { outline: 3px solid var(--honey); outline-offset: 3px; }
+.note { font-size: 0.75rem !important; opacity: 0.65; }
+.big { font-family: var(--display); font-size: 3rem; font-weight: 800; color: var(--litter); line-height: 1; }
+</style>
+
+<div id="app">
+  <header>
+    <h1>Caccia ai Chiodini</h1>
+    <div class="hud">
+      <div class="stat"><small>Cestino</small><b id="score">0</b></div>
+      <div class="stat"><small>Record</small><b id="best">0</b></div>
+      <div class="stat"><small>Vite</small><b id="lives">♥♥♥</b></div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="game"></canvas>
+    <div id="timebar"></div>
+
+    <div class="overlay" id="startOv">
+      <div class="card">
+        <h2>Riempi il cestino prima del buio</h2>
+        <p>I funghi spuntano dalle foglie per un attimo. Tocca quelli buoni, lascia stare gli altri. Hai 60 secondi.</p>
+        <div class="legend">
+          <canvas id="lg1" width="108" height="108"></canvas><div><b>Chiodini +10</b><span>Color miele, centro scuro con squamette, anello sul gambo</span></div>
+          <canvas id="lg2" width="108" height="108"></canvas><div><b>Falso chiodino −1 vita</b><span>Giallo zolfo, lamelle verdastre, niente anello</span></div>
+          <canvas id="lg3" width="108" height="108"></canvas><div><b>Porcino +50</b><span>Raro e veloce</span></div>
+        </div>
+        <button id="startBtn">Entra nel bosco</button>
+        <p class="note">È solo un gioco: non usarlo per riconoscere funghi veri.</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="endOv" hidden>
+      <div class="card">
+        <h2 id="endTitle">Si è fatto buio</h2>
+        <div class="big" id="endScore">0</div>
+        <p id="endMsg"></p>
+        <button id="againBtn">Un altro giro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('game');
+  const ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildFloor();
+  }
+
+  // ---------- forest floor (pre-rendered) ----------
+  let floor = null;
+  function buildFloor() {
+    floor = document.createElement('canvas');
+    floor.width = W * DPR; floor.height = H * DPR;
+    const f = floor.getContext('2d');
+    f.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const g = f.createRadialGradient(W/2, H*0.45, 10, W/2, H/2, Math.max(W, H)*0.8);
+    g.addColorStop(0, '#46512d'); g.addColorStop(1, '#1e2414');
+    f.fillStyle = g; f.fillRect(0, 0, W, H);
+    const leafCols = ['#7a4a22', '#9a5b26', '#5b3a1e', '#b37a33', '#6b5a22', '#3e2f18'];
+    const n = Math.round(W * H / 900);
+    for (let i = 0; i < n; i++) {
+      const x = Math.random()*W, y = Math.random()*H, s = 6 + Math.random()*12;
+      f.save(); f.translate(x, y); f.rotate(Math.random()*Math.PI*2);
+      f.fillStyle = leafCols[i % leafCols.length];
+      f.globalAlpha = 0.35 + Math.random()*0.45;
+      f.beginPath(); f.ellipse(0, 0, s, s*0.45, 0, 0, Math.PI*2); f.fill();
+      f.globalAlpha *= 0.6; f.strokeStyle = '#2a1c0f'; f.lineWidth = 0.7;
+      f.beginPath(); f.moveTo(-s, 0); f.lineTo(s, 0); f.stroke();
+      f.restore();
+    }
+    // vignette
+    const v = f.createRadialGradient(W/2, H/2, Math.min(W,H)*0.3, W/2, H/2, Math.max(W,H)*0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
+    f.fillStyle = v; f.fillRect(0, 0, W, H);
+  }
+
+  // ---------- mushroom drawing ----------
+  function drawCap(c, x, y, r, base, center, scales) {
+    const g = c.createRadialGradient(x - r*0.2, y - r*0.35, r*0.1, x, y - r*0.1, r*1.1);
+    g.addColorStop(0, center); g.addColorStop(0.45, base); g.addColorStop(1, shade(base, -0.25));
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(x - r, y);
+    c.bezierCurveTo(x - r, y - r*0.95, x + r, y - r*0.95, x + r, y);
+    c.quadraticCurveTo(x, y + r*0.22, x - r, y);
+    c.fill();
+    if (scales) {
+      c.fillStyle = 'rgba(60,35,15,0.75)';
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2, d = r * (0.12 + (i % 3) * 0.12);
+        c.beginPath(); c.arc(x + Math.cos(a)*d, y - r*0.55 + Math.sin(a)*d*0.45, r*0.055, 0, Math.PI*2); c.fill();
+      }
+    }
+  }
+  function drawStem(c, x, y, r, len, col, ring, bulb) {
+    c.fillStyle = col;
+    c.beginPath();
+    const w = bulb ? r*0.5 : r*0.22;
+    c.moveTo(x - w*0.8, y);
+    c.lineTo(x - w*(bulb ? 1.4 : 1), y + len);
+    c.quadraticCurveTo(x, y + len + w*(bulb ? 0.9 : 0.4), x + w*(bulb ? 1.4 : 1), y + len);
+    c.lineTo(x + w*0.8, y);
+    c.fill();
+    if (ring) {
+      c.fillStyle = '#fbf3df';
+      c.beginPath(); c.ellipse(x, y + len*0.28, w*1.35, w*0.45, 0, 0, Math.PI*2); c.fill();
+      c.strokeStyle = 'rgba(120,90,50,0.6)'; c.lineWidth = 1; c.stroke();
+    }
+  }
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const f = v => Math.max(0, Math.min(255, Math.round(v + v*amt)));
+    return `rgb(${f(r)},${f(g)},${f(b)})`;
+  }
+
+  const TYPES = {
+    chiodino: { pts: 10, draw(c, x, y, s) {
+      const parts = [[-0.42, 0.1, 0.8, 1.1], [0.38, 0.18, 0.72, 0.95], [0, -0.05, 0.95, 1.3]];
+      for (const [dx, dy, rs, ls] of parts) {
+        const r = s*0.42*rs, cx = x + dx*s, cy = y + dy*s - s*0.55*ls;
+        drawStem(c, cx, cy, r, s*0.6*ls, '#e9dcbf', true, false);
+        c.fillStyle = '#c9b68f'; c.beginPath(); c.ellipse(cx, cy, r*0.9, r*0.18, 0, 0, Math.PI*2); c.fill();
+        drawCap(c, cx, cy, r, '#c48d3e', '#5e3c1d', true);
+      }
+    }},
+    falso: { pts: 0, draw(c, x, y, s) {
+      const parts = [[-0.4, 0.12, 0.78, 1.05], [0.4, 0.15, 0.74, 0.95], [0, -0.05, 0.92, 1.3]];
+      for (const [dx, dy, rs, ls] of parts) {
+        const r = s*0.42*rs, cx = x + dx*s, cy = y + dy*s - s*0.55*ls;
+        drawStem(c, cx, cy, r, s*0.6*ls, '#e6d36a', false, false);
+        c.fillStyle = '#7f8a3a'; c.beginPath(); c.ellipse(cx, cy, r*0.9, r*0.2, 0, 0, Math.PI*2); c.fill();
+        drawCap(c, cx, cy, r, '#dcc93a', '#c06d2c', false);
+      }
+    }},
+    porcino: { pts: 50, draw(c, x, y, s) {
+      const r = s*0.62, cy = y - s*0.45;
+      drawStem(c, x, cy, r, s*0.62, '#efe4c8', false, true);
+      c.fillStyle = '#d9cf8a'; c.beginPath(); c.ellipse(x, cy, r*0.92, r*0.2, 0, 0, Math.PI*2); c.fill();
+      drawCap(c, x, cy, r, '#7a4b22', '#a56b35', false);
+    }}
+  };
+
+  // legend icons
+  [['lg1','chiodino'],['lg2','falso'],['lg3','porcino']].forEach(([id, t]) => {
+    const c = $(id).getContext('2d');
+    TYPES[t].draw(c, 54, 92, 50);
+  });
+
+  // ---------- game state ----------
+  let state = 'menu', score = 0, lives = 3, timeLeft = 60, shrooms = [], pops = [], leaves = [];
+  let spawnT = 0, last = 0;
+  let best = 0;
+  try { best = +localStorage.getItem('chiodini-best') || 0; } catch (e) {}
+  $('best').textContent = best;
+
+  function hud() {
+    $('score').textContent = score;
+    $('lives').textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
+    $('timebar').style.width = (timeLeft / 60 * 100) + '%';
+  }
+
+  function spawn() {
+    const elapsed = 60 - timeLeft;
+    const roll = Math.random();
+    const falseShare = 0.28 + elapsed * 0.004;
+    const type = roll < 0.05 ? 'porcino' : roll < 0.05 + falseShare ? 'falso' : 'chiodino';
+    const size = Math.max(34, Math.min(W, H) * 0.11);
+    let x, y, tries = 0;
+    do {
+      x = size + Math.random() * (W - size*2);
+      y = size*1.4 + Math.random() * (H - size*1.8);
+      tries++;
+    } while (tries < 12 && shrooms.some(m => Math.hypot(m.x - x, m.y - y) < size*1.9));
+    const life = (type === 'porcino' ? 0.9 : 1.8 - elapsed * 0.012) * 1000;
+    shrooms.push({ type, x, y, size, born: performance.now(), life: Math.max(700, life), hit: false });
+  }
+
+  function start() {
+    score = 0; lives = 3; timeLeft = 60; shrooms = []; pops = []; spawnT = 0;
+    state = 'play';
+    $('startOv').hidden = true; $('endOv').hidden = true;
+    hud();
+    last = performance.now();
+  }
+
+  function end(reason) {
+    state = 'end';
+    const record = score > best;
+    if (record) { best = score; try { localStorage.setItem('chiodini-best', best); } catch (e) {} }
+    $('best').textContent = best;
+    $('endTitle').textContent = reason === 'lives' ? 'Troppi funghi sbagliati' : 'Si è fatto buio';
+    $('endScore').textContent = score;
+    const n = Math.round(score / 10);
+    $('endMsg').textContent = record && score > 0
+      ? 'Nuovo record! Abbastanza per una bella polenta.'
+      : score >= 300 ? 'Cestino pieno: c\'è da sbollentare per un\'ora.'
+      : score >= 120 ? 'Un buon raccolto per un piatto di tagliatelle.'
+      : 'Il cestino piange. Riprova, i chiodini non scappano.';
+    $('endOv').hidden = false;
+    $('againBtn').focus();
+  }
+
+  function tap(px, py) {
+    if (state !== 'play') return;
+    const now = performance.now();
+    for (let i = shrooms.length - 1; i >= 0; i--) {
+      const m = shrooms[i];
+      if (m.hit) continue;
+      if (Math.hypot(px - m.x, py - (m.y - m.size*0.5)) < m.size * 1.05) {
+        m.hit = true; m.hitAt = now;
+        if (m.type === 'falso') {
+          lives--;
+          pops.push({ x: m.x, y: m.y - m.size, t: now, txt: 'Tossico!', col: '#ff8a6a' });
+          if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
+          if (lives <= 0) { hud(); end('lives'); return; }
+        } else {
+          score += TYPES[m.type].pts;
+          pops.push({ x: m.x, y: m.y - m.size, t: now, txt: '+' + TYPES[m.type].pts, col: m.type === 'porcino' ? '#fff1a8' : '#ffd27a' });
+        }
+        hud();
+        return;
+      }
+    }
+  }
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect();
+    tap(e.clientX - r.left, e.clientY - r.top);
+  });
+
+  // ambient leaves
+  for (let i = 0; i < 10; i++) leaves.push({ x: Math.random(), y: Math.random(), v: 0.02 + Math.random()*0.03, r: Math.random()*6, s: 4 + Math.random()*5 });
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (state === 'play') {
+      timeLeft -= dt;
+      if (timeLeft <= 0) { timeLeft = 0; hud(); end('time'); }
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        spawn();
+        const elapsed = 60 - timeLeft;
+        spawnT = Math.max(0.32, 0.85 - elapsed * 0.009) * (0.7 + Math.random()*0.6);
+      }
+      $('timebar').style.width = (timeLeft / 60 * 100) + '%';
+    }
+
+    if (floor) ctx.drawImage(floor, 0, 0, W, H);
+    // dusk darkening with time
+    if (state !== 'menu') {
+      ctx.fillStyle = `rgba(10,12,30,${(1 - timeLeft/60) * 0.35})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // mushrooms
+    shrooms = shrooms.filter(m => {
+      const age = now - m.born;
+      if (m.hit) {
+        const k = (now - m.hitAt) / 220;
+        if (k >= 1) return false;
+        ctx.save(); ctx.globalAlpha = 1 - k;
+        ctx.translate(m.x, m.y); ctx.scale(1 + k*0.3, 1 + k*0.3); ctx.translate(-m.x, -m.y);
+        TYPES[m.type].draw(ctx, m.x, m.y, m.size);
+        ctx.restore();
+        return true;
+      }
+      if (age > m.life || state !== 'play') return state === 'play' ? false : true;
+      const grow = Math.max(0, Math.min(1, age / 160)), sink = Math.max(0, Math.min(1, (m.life - age) / 200));
+      const k = reduce ? 1 : Math.min(grow, sink);
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(m.x, m.y + m.size*0.15, m.size*0.9*k, m.size*0.22*k, 0, 0, Math.PI*2); ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, W, m.y + m.size*0.2); ctx.clip();
+      ctx.translate(m.x, m.y); ctx.scale(k, k); ctx.translate(-m.x, -m.y);
+      TYPES[m.type].draw(ctx, m.x, m.y, m.size);
+      ctx.restore();
+      return true;
+    });
+
+    // falling leaves
+    if (!reduce) for (const l of leaves) {
+      l.y += l.v * dt; l.r += dt; if (l.y > 1.05) { l.y = -0.05; l.x = Math.random(); }
+      ctx.save(); ctx.translate(l.x*W + Math.sin(l.r)*14, l.y*H); ctx.rotate(l.r);
+      ctx.fillStyle = 'rgba(214,138,52,0.55)';
+      ctx.beginPath(); ctx.ellipse(0, 0, l.s, l.s*0.45, 0, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    // score pops
+    pops = pops.filter(p => {
+      const k = (now - p.t) / 700;
+      if (k >= 1) return false;
+      ctx.globalAlpha = 1 - k;
+      ctx.font = '800 22px Gluten, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(26,18,12,0.85)';
+      ctx.strokeText(p.txt, p.x, p.y - k*30);
+      ctx.fillStyle = p.col; ctx.fillText(p.txt, p.x, p.y - k*30);
+      ctx.globalAlpha = 1;
+      return true;
+    });
+
+    requestAnimationFrame(frame);
+  }
+
+  $('startBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', start);
+  addEventListener('resize', resize);
+  resize(); hud();
+  requestAnimationFrame(t => { last = t; frame(t); });
+})();
+</script>
+
+</body></html>

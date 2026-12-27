@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku</title>
+<meta name="claude:search" content="Gioco di Sudoku in italiano con schemi sempre nuovi a soluzione unica e quattro livelli: facile, medio, difficile ed esperto. Si tocca una casella e si inserisce il numero dalla tastierina, con modalità matita per gli appunti, annulla, suggerimenti e conteggio errori. Griglia 9x9 pulita con evidenziazione di riga, colonna, riquadro e numeri uguali, cronometro e record.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#141821,#eef0f4);--mut:light-dark(#5f6675,#9aa1ae);--line:light-dark(#141821,#596070);--thin:light-dark(#c9ced8,#2c313b);--cell:light-dark(#ffffff,#181b21);--acc:#2b59ff;--zone:light-dark(#eef2ff,#1c2340);--same:light-dark(#c9d6ff,#2c3a75);--selc:light-dark(#9fb6ff,#3e55b8);--bad:#e5484d;--user:light-dark(#2b59ff,#8aa6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;margin-bottom:10px}
+h1{font:800 clamp(32px,6vw,48px)/1.05 Archivo,system-ui,sans-serif;margin:0}
+h1 span{color:var(--acc)}
+.stats{margin-left:auto;display:flex;gap:16px;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-size:15px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.on{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+</style>
+<div class="wrap">
+<header>
+  <h1>Su<span>doku</span></h1>
+  <div class="stats"><span>Tempo <b id="time">0:00</b></span><span>Errori <b id="err">0</b></span><span>Aiuti <b id="hint">3</b></span></div>
+</header>
+<div class="bar">
+  <div class="seg" id="lvl" role="group" aria-label="Livello">
+    <button data-v="facile">Facile</button><button data-v="medio" class="on">Medio</button><button data-v="difficile">Difficile</button><button data-v="esperto">Esperto</button>
+  </div>
+  <button class="btn go" id="new">Nuova partita</button>
+</div>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,560px) minmax(0,300px);gap:24px;justify-content:center;align-items:start}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,560px)}}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:3px solid var(--line);border-radius:6px;overflow:hidden;background:var(--cell);user-select:none;touch-action:manipulation}
+.c{aspect-ratio:1;display:grid;place-items:center;position:relative;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);font:600 var(--fs,26px)/1 Archivo,sans-serif;cursor:pointer;background:var(--cell)}
+.c:nth-child(9n){border-right:0}
+.c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--line)}
+.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--line)}
+.c:nth-child(n+73){border-bottom:0}
+.c.z{background:var(--zone)}
+.c.s{background:var(--same)}
+.c.sel{background:var(--selc)}
+.c.u{color:var(--user)}
+.c.bad{color:var(--bad)}
+.c.flash{animation:fl .5s}
+@keyframes fl{50%{background:light-dark(#d7f5e1,#1d4a31)}}
+.n{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:500 var(--ns,10px)/1 Inter,sans-serif;color:var(--mut);place-items:center}
+.n .hl{color:var(--acc);font-weight:700}
+</style>
+<div class="game">
+  <div class="board" id="board" aria-label="Griglia del Sudoku"></div>
+<style>
+.side{display:flex;flex-direction:column;gap:14px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.acts button{min-height:56px;border-radius:12px;border:2px solid var(--thin);background:var(--bg);cursor:pointer;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.acts button b{font-size:20px;line-height:1}
+.acts button.on{border-color:var(--acc);color:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+@media(min-width:821px){.pad{grid-template-columns:repeat(3,minmax(0,1fr))}.pad button{min-height:72px}}
+.pad button{min-height:60px;border-radius:12px;border:0;background:var(--zone);cursor:pointer;font:800 26px/1 Archivo,sans-serif;color:var(--acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pad button small{font:500 11px/1 Inter,sans-serif;color:var(--mut)}
+.pad button:disabled{opacity:.25;cursor:default}
+.tip{color:var(--mut);font-size:13px;margin:0}
+</style>
+  <div class="side">
+    <div class="acts">
+      <button id="undo"><b>↶</b>Annulla</button>
+      <button id="erase"><b>⌫</b>Cancella</button>
+      <button id="pen"><b>✎</b>Matita</button>
+      <button id="help"><b>?</b>Aiuto</button>
+    </div>
+    <div class="pad" id="pad"></div>
+    <p class="tip">Con la matita scrivi appunti nella casella. Da tastiera: numeri 1-9, frecce per muoverti, N per la matita, Backspace per cancellare.</p>
+  </div>
+</div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}
+.ov.on{display:grid}
+.box{background:var(--bg);color:var(--ink);border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center}
+.box h3{font:800 32px/1.05 Archivo,sans-serif;margin:0 0 8px;color:var(--acc)}
+.box p{margin:0 0 16px}
+.box .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+</style>
+<div class="ov" id="ov"><div class="box"><h3 id="ovh"></h3><p id="ovp"></p><div class="row" id="ovr"></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LV={facile:40,medio:32,difficile:27,esperto:23}; // numeri dati
+const rnd=n=>Math.random()*n|0;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const R=i=>i/9|0,C=i=>i%9,B=i=>(R(i)/3|0)*3+(C(i)/3|0);
+const PEERS=Array.from({length:81},(_,i)=>{const s=new Set();for(let j=0;j<81;j++)if(j!==i&&(R(j)===R(i)||C(j)===C(i)||B(j)===B(i)))s.add(j);return [...s]});
+function cands(g,i){let m=0x3fe;for(const p of PEERS[i])m&=~(1<<g[p]);return m}
+function fill(g){
+  let best=-1,bm=0,bc=10;
+  for(let i=0;i<81;i++)if(!g[i]){const m=cands(g,i),c=pop(m);if(c<bc){bc=c;best=i;bm=m;if(c<2)break}}
+  if(best<0)return true;
+  for(const v of shuf([1,2,3,4,5,6,7,8,9]))if(bm&(1<<v)){g[best]=v;if(fill(g))return true}
+  g[best]=0;return false;
+}
+const pop=m=>{let c=0;while(m){m&=m-1;c++}return c};
+function count(g,lim){
+  let best=-1,bm=0,bc=10;
+  for(let i=0;i<81;i++)if(!g[i]){const m=cands(g,i),c=pop(m);if(c<bc){bc=c;best=i;bm=m;if(c<2)break}}
+  if(best<0)return 1;if(!bc)return 0;
+  let n=0;for(let v=1;v<=9;v++)if(bm&(1<<v)){g[best]=v;n+=count(g,lim-n);if(n>=lim)break}
+  g[best]=0;return n;
+}
+function make(givens){
+  const sol=Array(81).fill(0);fill(sol);
+  const p=sol.slice();let left=81;
+  for(const i of shuf([...Array(81).keys()])){
+    if(left<=givens)break;
+    const v=p[i];p[i]=0;
+    if(count(p.slice(),2)!==1)p[i]=v;else left--;
+  }
+  return {sol,p};
+}
+
+let S,level='medio',sel=-1,pen=false,hist=[],errs=0,hints=3,t0=0,tick=null,done=false;
+const board=$('board'),pad=$('pad');
+for(let i=0;i<81;i++){const d=document.createElement('div');d.className='c';d.dataset.i=i;board.appendChild(d)}
+for(let v=1;v<=9;v++){const b=document.createElement('button');b.dataset.v=v;b.innerHTML=`${v}<small></small>`;b.setAttribute('aria-label','Numero '+v);pad.appendChild(b)}
+const cellsEl=[...board.children];
+
+function start(){
+  const {sol,p}=make(LV[level]);
+  S={sol,val:p.slice(),giv:p.map(v=>!!v),notes:Array.from({length:81},()=>new Set())};
+  sel=S.val.indexOf(0);hist=[];errs=0;hints=3;done=false;pen=false;$('pen').classList.remove('on');
+  t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);clock();draw();
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function clock(){$('time').textContent=fmt(Math.floor((Date.now()-t0)/1000))}
+function size(){const px=board.clientWidth/9;board.style.setProperty('--fs',px*.55+'px');board.style.setProperty('--ns',Math.max(8,px*.26)+'px')}
+window.addEventListener('resize',size);
+function draw(){
+  const sv=sel>=0?S.val[sel]:0;
+  cellsEl.forEach((d,i)=>{
+    const v=S.val[i];
+    d.className='c'+(sel>=0&&(R(i)===R(sel)||C(i)===C(sel)||B(i)===B(sel))?' z':'')+(sv&&v===sv?' s':'')+(i===sel?' sel':'')+(!S.giv[i]&&v?' u':'')+(v&&!S.giv[i]&&v!==S.sol[i]?' bad':'');
+    if(v)d.textContent=v;
+    else if(S.notes[i].size)d.innerHTML='<div class="n">'+[1,2,3,4,5,6,7,8,9].map(n=>`<span${n===sv?' class="hl"':''}>${S.notes[i].has(n)?n:''}</span>`).join('')+'</div>';
+    else d.textContent='';
+    d.setAttribute('aria-label',`Riga ${R(i)+1}, colonna ${C(i)+1}, ${v||'vuota'}`);
+  });
+  const cnt=Array(10).fill(0);S.val.forEach((v,i)=>{if(v&&v===S.sol[i])cnt[v]++});
+  [...pad.children].forEach(b=>{const v=+b.dataset.v;b.disabled=cnt[v]>=9;b.querySelector('small').textContent=9-cnt[v]||''});
+  $('err').textContent=errs;$('hint').textContent=hints;size();
+}
+function snap(){hist.push({val:S.val.slice(),notes:S.notes.map(s=>new Set(s))});if(hist.length>200)hist.shift()}
+function put(v){
+  if(done||sel<0||S.giv[sel])return;
+  if(pen){if(S.val[sel])return;snap();const n=S.notes[sel];n.has(v)?n.delete(v):n.add(v);draw();return}
+  if(S.val[sel]===v)return;
+  snap();S.val[sel]=v;S.notes[sel].clear();
+  if(v!==S.sol[sel]){errs++}
+  else{for(const p of PEERS[sel])S.notes[p].delete(v);flashUnits(sel)}
+  draw();check();
+}
+function flashUnits(i){
+  const groups=[[...Array(9)].map((_,k)=>R(i)*9+k),[...Array(9)].map((_,k)=>k*9+C(i)),[...Array(9)].map((_,k)=>((B(i)/3|0)*3+(k/3|0))*9+(B(i)%3)*3+k%3)];
+  for(const g of groups)if(g.every(j=>S.val[j]===S.sol[j]))g.forEach(j=>{const d=cellsEl[j];d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash')});
+}
+function erase(){if(done||sel<0||S.giv[sel])return;if(!S.val[sel]&&!S.notes[sel].size)return;snap();S.val[sel]=0;S.notes[sel].clear();draw()}
+function undo(){const h=hist.pop();if(!h)return;S.val=h.val;S.notes=h.notes;draw()}
+function help(){
+  if(done)return;if(!hints){toast('Aiuti finiti per questa partita');return}
+  let i=sel>=0&&!S.giv[sel]&&S.val[sel]!==S.sol[sel]?sel:-1;
+  if(i<0){const e=[];S.val.forEach((v,k)=>{if(v!==S.sol[k])e.push(k)});if(!e.length)return;i=e[rnd(e.length)]}
+  snap();hints--;sel=i;S.val[i]=S.sol[i];S.notes[i].clear();for(const p of PEERS[i])S.notes[p].delete(S.sol[i]);draw();flashUnits(i);check();
+}
+function check(){
+  if(S.val.some((v,i)=>v!==S.sol[i]))return;
+  done=true;clearInterval(tick);const s=Math.floor((Date.now()-t0)/1000);
+  let rec=0;try{const k='sdk-best-'+level;rec=+localStorage.getItem(k)||0;if(!rec||s<rec){localStorage.setItem(k,s);rec=s}}catch(e){}
+  dialog('Risolto!',`Tempo ${fmt(s)} · errori ${errs}${rec?` · record ${level} ${fmt(rec)}`:''}`,[['Chiudi',close],['Nuova partita',()=>{close();start()}]]);
+}
+function dialog(h,p,btns){$('ovh').textContent=h;$('ovp').textContent=p;const r=$('ovr');r.innerHTML='';btns.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i===btns.length-1?' go':'');b.textContent=t;b.onclick=f;r.appendChild(b)});$('ov').classList.add('on')}
+function close(){$('ov').classList.remove('on')}
+function toast(m){dialog('Sudoku',m,[['Ok',close]])}
+
+board.addEventListener('click',e=>{const d=e.target.closest('.c');if(!d)return;sel=+d.dataset.i;draw()});
+pad.addEventListener('click',e=>{const b=e.target.closest('button');if(b)put(+b.dataset.v)});
+$('undo').onclick=undo;$('erase').onclick=erase;$('help').onclick=help;
+$('pen').onclick=()=>{pen=!pen;$('pen').classList.toggle('on',pen)};
+$('new').onclick=start;
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.v;document.querySelectorAll('#lvl button').forEach(x=>x.classList.toggle('on',x===b));start()});
+document.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('on'))return;
+  if(/^[1-9]$/.test(e.key)){put(+e.key);return}
+  if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){erase();return}
+  if(e.key==='n'||e.key==='N'){$('pen').click();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();return}
+  const m={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(m){e.preventDefault();if(sel<0)sel=0;else{const n=sel+m;if(n>=0&&n<81&&!(Math.abs(m)===1&&R(n)!==R(sel)))sel=n}draw()}
+});
+start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Tris</title>
+<meta name="claude:search" content="Tris contro il computer, tre livelli di difficoltà e statistiche.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#17324d;color:#f3efe4;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+main{width:min(94vw,58vh,480px);display:flex;flex-direction:column;gap:2.2vh}
+h1{margin:0;font-size:clamp(30px,6vh,52px);line-height:1;letter-spacing:-.02em}
+#stato{font-size:clamp(16px,2.6vh,20px);min-height:1.4em;color:#bcd0e0}
+#campo{position:relative;aspect-ratio:1;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:2.4%;touch-action:manipulation}
+.c{border:0;min-height:0;overflow:hidden;padding:0;border-radius:14%;background:#23486b;cursor:pointer;transition:background .15s}
+.c:not(.x):not(.o):active{background:#2d5a85}.c:focus-visible,button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.c svg{width:100%;height:100%;display:block;fill:none;stroke-width:13;stroke-linecap:round}
+.x path{stroke:#ff7a59}.o circle{stroke:#ffd166}
+.c path,.c circle{stroke-dasharray:240;stroke-dashoffset:240;animation:d .28s ease-out forwards}.c path+path{animation-delay:.14s}
+@keyframes d{to{stroke-dashoffset:0}}
+.v{background:#f3efe4!important}.p{opacity:.45}
+.riga{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button.b{font:600 clamp(15px,2.3vh,18px) inherit;font-family:inherit;min-height:48px;border-radius:14px;border:2px solid #3b6a94;background:none;color:inherit;cursor:pointer}
+button.b[aria-pressed=true]{background:#3b6a94}
+#nuova{background:#ff7a59;border-color:#ff7a59;color:#2a1009}
+#conto{display:flex;justify-content:space-between;font-size:clamp(15px,2.2vh,17px);color:#bcd0e0;font-variant-numeric:tabular-nums}#conto b{color:#f3efe4}
+@media (orientation:landscape) and (max-height:560px){main{width:min(94vw,820px);display:grid;grid-template-columns:min(86vh,46vw) 1fr;column-gap:24px;row-gap:10px;align-content:center}#campo{grid-row:1/span 5}}
+@media (prefers-reduced-motion:reduce){.c path,.c circle{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<main>
+<div id="campo" role="group" aria-label="Campo di gioco"></div>
+<h1>Tris</h1>
+<div id="stato" role="status"></div>
+<div class="riga" id="liv"></div>
+<button class="b" id="nuova">Nuova partita</button>
+<div id="conto"></div>
+</main>
+<script>
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],NOMI=['Facile','Media','Difficile'],$=i=>document.getElementById(i);
+let mem={liv:1,v:[0,0,0],p:[0,0,0],s:[0,0,0]};try{Object.assign(mem,JSON.parse(localStorage.getItem('tris')||'{}'))}catch(e){}
+const salva=()=>{try{localStorage.setItem('tris',JSON.stringify(mem))}catch(e){}};
+let b,fine,mio,primo=true,giro=0,ac;
+const suona=(f,d=.09)=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const celle=[...Array(9)].map((_,i)=>{const c=document.createElement('button');c.className='c';c.onclick=()=>tocca(i);$('campo').append(c);return c});
+const vince=(t,g)=>L.find(l=>l.every(i=>t[i]===g)),libere=t=>t.map((x,i)=>x?-1:i).filter(i=>i>=0);
+function valuta(t,g,d){if(vince(t,'o'))return 10-d;if(vince(t,'x'))return d-10;const l=libere(t);if(!l.length)return 0;let m=g==='o'?-99:99;for(const i of l){t[i]=g;const v=valuta(t,g==='o'?'x':'o',d+1);t[i]='';m=g==='o'?Math.max(m,v):Math.min(m,v)}return m}
+function scelta(){const l=libere(b),caso=l[Math.random()*l.length|0],serve=g=>l.find(i=>{b[i]=g;const w=vince(b,g);b[i]='';return w});
+if(mem.liv===0)return Math.random()<.35?serve('o')??caso:caso;if(mem.liv===1)return serve('o')??serve('x')??caso;
+let m=-99,s=[];for(const i of l){b[i]='o';const v=valuta(b,'x',0);b[i]='';if(v>m){m=v;s=[i]}else if(v===m)s.push(i)}return s[Math.random()*s.length|0]}
+function segna(i,g){b[i]=g;celle[i].classList.add(g);celle[i].innerHTML=g==='x'?'<svg viewBox="0 0 100 100"><path d="M26 26L74 74"/><path d="M74 26L26 74"/></svg>':'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="27" transform="rotate(-90 50 50)"/></svg>';etichette();
+const w=vince(b,g);if(w||!libere(b).length){fine=true;const k=w?(g==='x'?'v':'s'):'p';mem[k][mem.liv]++;salva();celle.forEach((c,j)=>c.classList.add(w?(w.includes(j)?'v':'p'):'p'));$('stato').textContent=w?(g==='x'?'Hai vinto!':'Ha vinto il computer.'):'Pareggio.';if(w&&g==='x')[523,659,784].forEach((f,j)=>setTimeout(suona,j*110,f,.2));else suona(w?160:300,.35);conto();return true}}
+function etichette(){celle.forEach((c,i)=>c.setAttribute('aria-label',`Casella ${i+1}, ${b[i]==='x'?'croce':b[i]==='o'?'cerchio':'libera'}`))}
+function tocca(i){if(fine){nuova();return}if(!mio||b[i])return;mio=false;suona(520);if(!segna(i,'x'))cpu()}
+function cpu(){$('stato').textContent='Tocca al computer…';const n=giro;setTimeout(()=>{if(n!==giro||fine)return;suona(390);if(!segna(scelta(),'o')){mio=true;$('stato').textContent='Tocca a te: metti una croce.'}},450)}
+function conto(){const l=mem.liv;$('conto').innerHTML=`<span>Vinte <b>${mem.v[l]}</b></span><span>Pari <b>${mem.p[l]}</b></span><span>Perse <b>${mem.s[l]}</b></span>`;[...$('liv').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===l))}
+function nuova(){giro++;b=Array(9).fill('');fine=false;celle.forEach(c=>{c.className='c';c.innerHTML=''});etichette();conto();mio=primo;primo=!primo;if(mio)$('stato').textContent='Tocca a te: metti una croce.';else cpu()}
+NOMI.forEach((n,i)=>{const x=document.createElement('button');x.className='b';x.textContent=n;x.onclick=()=>{mem.liv=i;salva();primo=true;nuova()};$('liv').append(x)});
+$('nuova').onclick=nuova;nuova();
+</script>
+</body>
+</html>

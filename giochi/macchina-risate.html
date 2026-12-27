@@ -1,0 +1,344 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Macchina delle Risate</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: una "macchina" a gettone centrata; in alto i gettoni-categoria, al centro il fumetto della barzelletta, sotto la leva */
+:root{
+  --bg:#d9eef6; --bg-dot:#c4e3ef;
+  --card:#ffffff; --ink:#1d2a3a; --ink-soft:#4f6274;
+  --machine:#e8432e; --machine-dark:#b52f1e;
+  --sun:#ffc93c; --sun-ink:#3a2a00;
+  --mint:#3cbf9a; --line:#1d2a3a;
+  --display:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1e28; --bg-dot:#172b38; --card:#1b2f3d; --ink:#eaf4f8; --ink-soft:#a9bfcc;
+  --machine:#ff5a44; --machine-dark:#c23a28; --sun:#ffc93c; --sun-ink:#3a2a00; --mint:#46d1a9; --line:#06121a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1e28; --bg-dot:#172b38; --card:#1b2f3d; --ink:#eaf4f8; --ink-soft:#a9bfcc;
+  --machine:#ff5a44; --machine-dark:#c23a28; --sun:#ffc93c; --sun-ink:#3a2a00; --mint:#46d1a9; --line:#06121a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);background-image:radial-gradient(var(--bg-dot) 2px,transparent 2.5px);background-size:22px 22px;
+  color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1;margin:0;text-wrap:balance;color:var(--machine)}
+h1 span{color:var(--ink)}
+.counter{font-weight:800;font-size:.95rem;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:6px 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.machine{background:var(--machine);border:4px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 8px 0 var(--line);display:flex;flex-direction:column;gap:16px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cat{font:inherit;font-weight:800;font-size:.9rem;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.cat[aria-pressed="true"]{background:var(--sun);color:var(--sun-ink)}
+.cat:focus-visible,.btn:focus-visible,.rate button:focus-visible,.toggle input:focus-visible+span{outline:3px solid var(--sun);outline-offset:3px}
+
+.screen{background:var(--card);border:4px solid var(--line);border-radius:20px;padding:22px 20px 20px;min-height:250px;display:flex;flex-direction:column;gap:14px;position:relative}
+.tag{align-self:flex-start;font-size:.75rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--card);border-radius:6px;padding:3px 9px}
+.q{font-size:clamp(1.25rem,4.4vw,1.5rem);font-weight:800;margin:0;white-space:pre-line;min-width:0}
+.a{font-family:var(--display);font-weight:400;font-size:clamp(1.35rem,4.8vw,1.75rem);line-height:1.2;color:var(--machine-dark);margin:0;white-space:pre-line;
+  background:var(--sun);color:var(--sun-ink);border:3px solid var(--line);border-radius:16px;padding:12px 16px;transform-origin:20% 0}
+.a.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6) rotate(-4deg);opacity:0}100%{transform:none;opacity:1}}
+.q.drop{animation:drop .4s ease-out}
+@keyframes drop{0%{transform:translateY(-14px);opacity:0}100%{transform:none;opacity:1}}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:900;font-size:1.05rem;border:3px solid var(--line);border-radius:16px;padding:12px 18px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--line)}
+.btn-reveal{background:var(--mint);color:#06281e;flex:1 1 180px}
+.btn-speak{background:var(--card);color:var(--ink)}
+.lever{font-family:var(--display);font-weight:400;font-size:1.6rem;letter-spacing:.02em;background:var(--sun);color:var(--sun-ink);width:100%;padding:16px;border-radius:20px}
+
+.rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:var(--ink-soft);font-size:.95rem}
+.rate button{font-size:1.6rem;line-height:1;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 10px;cursor:pointer}
+.rate button[aria-pressed="true"]{background:var(--sun)}
+
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#fff;font-weight:800;font-size:.95rem}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
+.toggle input{position:absolute;opacity:0}
+.toggle span{width:46px;height:26px;border-radius:999px;background:var(--machine-dark);border:3px solid var(--line);position:relative;flex:none}
+.toggle span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle input:checked+span{background:var(--mint)}
+.toggle input:checked+span::after{left:22px}
+.bar{height:6px;background:var(--machine-dark);border-radius:4px;overflow:hidden;width:100%}
+.bar i{display:block;height:100%;width:0;background:var(--sun)}
+
+.favs{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px 18px}
+.favs h2{font-family:var(--display);font-weight:400;font-size:1.3rem;margin:0 0 8px}
+.favs ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.favs li b{display:block}
+.favs p{margin:0;color:var(--ink-soft)}
+footer{color:var(--ink-soft);font-size:.85rem;text-align:center}
+@media (prefers-reduced-motion:reduce){.a.pop,.q.drop{animation:none}.btn{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Macchina <span>delle</span> Risate</h1>
+    <div class="counter" id="counter">Lette: 0</div>
+  </header>
+
+  <section class="machine" aria-label="Generatore di barzellette">
+    <div class="cats" id="cats" role="group" aria-label="Scegli il tipo di barzelletta"></div>
+
+    <div class="screen" aria-live="polite">
+      <span class="tag" id="tag">Indovinello</span>
+      <p class="q" id="q"></p>
+      <p class="a" id="a" hidden></p>
+      <div class="actions">
+        <button class="btn btn-reveal" id="reveal">Svela la risposta</button>
+        <button class="btn btn-speak" id="speak" hidden>🔊 Leggi</button>
+      </div>
+      <div class="rate" id="rate" hidden>
+        Quanto ti ha fatto ridere?
+        <button data-r="3" aria-label="Tantissimo" aria-pressed="false">😂</button>
+        <button data-r="2" aria-label="Un po'" aria-pressed="false">🙂</button>
+        <button data-r="1" aria-label="Per niente" aria-pressed="false">😐</button>
+      </div>
+    </div>
+
+    <button class="btn lever" id="next">Tira la leva!</button>
+
+    <div class="under">
+      <label class="toggle"><input type="checkbox" id="auto"><span></span>Modalità automatica</label>
+      <span id="autoInfo">Una nuova ogni 10 secondi</span>
+      <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+    </div>
+  </section>
+
+  <section class="favs">
+    <h2>Le tue preferite</h2>
+    <div id="favs"><p>Vota 😂 una barzelletta e la ritrovi qui.</p></div>
+  </section>
+
+  <footer>Le barzellette escono a caso e non si ripetono finché non le hai lette tutte.</footer>
+</div>
+
+<script>
+const CATS = {
+  tutte:"Tutte", indovinelli:"Indovinelli", colmi:"Colmi", toctoc:"Toc toc",
+  animali:"Animali", freddure:"Freddure", cosae:"Cos'è?", pierino:"Pierino & co.", halloween:"Halloween 🎃"
+};
+const TAG = {indovinelli:"Indovinello", colmi:"Il colmo", toctoc:"Toc toc", animali:"Animali", freddure:"Freddura", cosae:"Indovina cos'è", pierino:"Scenetta", halloween:"Halloween"};
+
+const J = [
+ // Indovinelli
+ {c:"indovinelli",q:"Perché il pomodoro non riesce a dormire?",a:"Perché l'insalata russa!"},
+ {c:"indovinelli",q:"Cosa dice uno zero a un otto?",a:"Che bella cintura!"},
+ {c:"indovinelli",q:"Perché il libro di matematica è sempre triste?",a:"Perché ha troppi problemi."},
+ {c:"indovinelli",q:"Cosa dice un muro a un altro muro?",a:"Ci vediamo all'angolo!"},
+ {c:"indovinelli",q:"Cosa fa un gallo in chiesa?",a:"Il chicchirichetto!"},
+ {c:"indovinelli",q:"Perché il computer va dal dottore?",a:"Perché ha preso un virus!"},
+ {c:"indovinelli",q:"Cosa dice la Luna al Sole?",a:"Sei così grande e non ti fanno mai uscire la sera!"},
+ {c:"indovinelli",q:"Perché la matita non ha mai fretta?",a:"Perché sa che prima o poi arriverà al punto."},
+ {c:"indovinelli",q:"Qual è il colmo dei colmi per un frigorifero?",a:"Restare di ghiaccio davanti a una bella notizia."},
+ {c:"indovinelli",q:"Cosa fa una pietra nell'acqua?",a:"Si bagna!"},
+ {c:"indovinelli",q:"Che cosa ha le lancette ma non sa nuotare?",a:"L'orologio! Però il tempo lo fa passare lo stesso."},
+ {c:"indovinelli",q:"Cosa fa un orologio quando ha fame?",a:"Torna indietro per il secondo!"},
+ {c:"indovinelli",q:"Che cos'è un pinguino nel deserto?",a:"Un pinguino che ha sbagliato strada!"},
+ // Colmi
+ {c:"colmi",q:"Qual è il colmo per un idraulico?",a:"Non capire un tubo!"},
+ {c:"colmi",q:"Qual è il colmo per un elettricista?",a:"Non essere al corrente dei fatti."},
+ {c:"colmi",q:"Qual è il colmo per un giardiniere?",a:"Piantare in asso gli amici."},
+ {c:"colmi",q:"Qual è il colmo per un orologiaio?",a:"Perdere tempo."},
+ {c:"colmi",q:"Qual è il colmo per un sarto?",a:"Perdere il filo del discorso."},
+ {c:"colmi",q:"Qual è il colmo per un matematico?",a:"Avere tanti problemi."},
+ {c:"colmi",q:"Qual è il colmo per un muratore?",a:"Fare castelli in aria."},
+ {c:"colmi",q:"Qual è il colmo per un cuoco?",a:"Non avere sale in zucca."},
+ {c:"colmi",q:"Qual è il colmo per un dentista?",a:"Avere il dente avvelenato."},
+ {c:"colmi",q:"Qual è il colmo per un insegnante?",a:"Non avere classe."},
+ {c:"colmi",q:"Qual è il colmo per un chitarrista?",a:"Essere sempre giù di corda."},
+ {c:"colmi",q:"Qual è il colmo per un pittore?",a:"Non avere il quadro della situazione."},
+ {c:"colmi",q:"Qual è il colmo per un astronauta?",a:"Essere sempre fuori dal mondo."},
+ {c:"colmi",q:"Qual è il colmo per un fornaio?",a:"Dire pane al pane e non avere più pane."},
+ {c:"colmi",q:"Qual è il colmo per un pompiere?",a:"Avere una figlia che si chiama Fiamma."},
+ {c:"colmi",q:"Qual è il colmo per un postino?",a:"Restare senza parole... e senza lettere!"},
+ // Toc toc
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Eugenio.\n— Eugenio chi?",a:"Eugenio della lampada: esprimi un desiderio!"},
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Gino.\n— Gino chi?",a:"Gino-cchio sbucciato! Mi passi un cerotto?"},
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Dante.\n— Dante chi?",a:"Dante-mpo che busso, apri questa porta!"},
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Pina.\n— Pina chi?",a:"Pina-ta di compleanno! Apri, che si fa festa!"},
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Ugo.\n— Ugo chi?",a:"Ugo-mma da masticare, ne vuoi una?"},
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Lia.\n— Lia chi?",a:"Lia-pri o devo cantare fino a domani?"},
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Bruno.\n— Bruno chi?",a:"Bruno-n ti preoccupare, sono solo io!"},
+ {c:"toctoc",q:"Toc toc!\n— Chi è?\n— Mucca che interrompe.\n— Mucca che interr...",a:"MUUUUU!"},
+ // Animali
+ {c:"animali",q:"Come fa un elefante a nascondersi su un albero di ciliegie?",a:"Si dipinge le unghie di rosso.\nHai mai visto un elefante su un ciliegio? Visto che funziona?"},
+ {c:"animali",q:"Cosa fa un cane mago?",a:"Il Labracadabrador!"},
+ {c:"animali",q:"Qual è l'animale più vecchio del mondo?",a:"La zebra, perché è ancora in bianco e nero!"},
+ {c:"animali",q:"Cosa fa una mucca durante un terremoto?",a:"Il frullato!"},
+ {c:"animali",q:"Perché le mucche portano il campanaccio?",a:"Perché le corna non suonano!"},
+ {c:"animali",q:"Perché le mucche amano guardare le stelle?",a:"Perché sognano la Via Lattea."},
+ {c:"animali",q:"Perché la lumaca non arriva mai in ritardo?",a:"Perché si porta dietro la casa: è sempre già arrivata!"},
+ {c:"animali",q:"Cosa dice un pesce quando sbatte contro un muro?",a:"Diga!"},
+ {c:"animali",q:"Qual è l'animale che fa i compiti meglio di tutti?",a:"Il canguro, perché ha sempre la cartella sulla pancia!"},
+ {c:"animali",q:"Perché il polpo è il compagno di banco perfetto?",a:"Perché ti dà sempre una mano... anzi, otto!"},
+ {c:"animali",q:"Perché i pesci non giocano a tennis?",a:"Perché hanno paura della rete!"},
+ {c:"animali",q:"Cosa fa un'ape in palestra?",a:"Lo zum-ba!"},
+ // Pierino & co.
+ {c:"pierino",q:"La maestra: «Pierino, dimmi cinque animali che vivono in Africa.»",a:"«Tre leoni e due elefanti!»"},
+ {c:"pierino",q:"«Pierino, perché sei arrivato in ritardo?»",a:"«C'era un cartello che diceva: Scuola, rallentare!»"},
+ {c:"pierino",q:"La maestra: «Pierino, se ho 6 caramelle e te ne do 2, cosa ottieni?»",a:"«Un amico per tutta la vita!»"},
+ {c:"pierino",q:"«Pierino, coniuga il verbo camminare.»\n«Io cammino... tu cammini... egli cammina...»\n«Più veloce!»",a:"«Noi corriamo, voi correte, essi corrono!»"},
+ {c:"pierino",q:"«Dottore, dottore, mi sento invisibile!»",a:"«Chi ha parlato?»"},
+ {c:"pierino",q:"«Dottore, ho perso la memoria!»\n«Da quando?»",a:"«Da quando cosa?»"},
+ {c:"pierino",q:"«Cameriere, c'è una mosca nella mia minestra!»",a:"«Non si preoccupi, signore: mangia pochissimo.»"},
+ {c:"pierino",q:"«Mamma, mamma, a scuola mi chiamano distratto!»",a:"«Pierino, tu non abiti qui.»"},
+ {c:"pierino",q:"La maestra: «Pierino, dov'è il Po?»",a:"«Non lo so, maestra. Ma se è scappato, non l'ho preso io!»"},
+ {c:"pierino",q:"«Papà, mi compri un cane?»\n«No, è troppo caro.»",a:"«E allora comprami un gatto: miao costa di meno!»"},
+ // Halloween
+ {c:"halloween",q:"Perché la strega vola sulla scopa?",a:"Perché l'aspirapolvere ha il filo troppo corto!"},
+ {c:"halloween",q:"Qual è il dolce preferito dei fantasmi?",a:"Il BUUUU-dino!"},
+ {c:"halloween",q:"Perché gli scheletri non litigano mai?",a:"Perché non hanno il fegato!"},
+ {c:"halloween",q:"Qual è il colmo per un vampiro?",a:"Svenire alla vista del sangue."},
+ {c:"halloween",q:"Qual è il colmo per un fantasma?",a:"Avere paura del buio."},
+ {c:"halloween",q:"Qual è il piatto preferito delle mummie?",a:"Gli involtini!"},
+ {c:"halloween",q:"Dove va in vacanza un vampiro?",a:"Sul Mar Rosso!"},
+ {c:"halloween",q:"Cosa mette un fantasma sui cereali?",a:"Il latte BUUU-llito!"},
+ {c:"halloween",q:"Perché la zucca di Halloween ha sempre il sorriso?",a:"Perché qualcuno le ha tolto tutti i pensieri dalla testa!"},
+ {c:"halloween",q:"Toc toc!\n— Chi è?\n— Buu.\n— Buu chi?",a:"Non piangere, era solo uno scherzo!"},
+ // Nuove dalla rete: freddure
+ {c:"freddure",q:"Due casseforti si incontrano per strada. Cosa si dicono?",a:"«Ma che combinazione!»"},
+ {c:"freddure",q:"Un prosciutto dice all'altro: «Io vado a letto.»\n«Di già?»",a:"«Sì, sono proprio cotto!»"},
+ {c:"freddure",q:"Cosa c'è alla fine di ogni compleanno?",a:"La lettera O!"},
+ {c:"freddure",q:"Cos'ha otto gambe, otto braccia e otto occhi?",a:"Otto pirati!"},
+ {c:"freddure",q:"Un gatto può saltare più in alto di una montagna?",a:"Certo! Le montagne non saltano."},
+ {c:"freddure",q:"Come fa un pupazzo di neve a dimagrire?",a:"Aspetta la primavera."},
+ {c:"freddure",q:"Che differenza c'è tra un chirurgo e la maestra di matematica?",a:"Nessuna: tutti e due fanno operazioni!"},
+ {c:"freddure",q:"Perché i pesci vivono nell'acqua salata?",a:"Perché quella col pepe li fa starnutire!"},
+ {c:"freddure",q:"Qual è la città preferita dai ragni?",a:"Mosca!"},
+ {c:"freddure",q:"Se la valigia si porta...",a:"...perché la porta non si valigia?"},
+ {c:"freddure",q:"«Abbiamo riso abbastanza...»",a:"«...adesso facciamo la pasta!»"},
+ {c:"freddure",q:"Un signore entra in un caffè.",a:"Splash!"},
+ {c:"freddure",q:"Qual è la paura più grande di un giocatore di basket?",a:"Non essere all'altezza."},
+ {c:"freddure",q:"Ho inventato un cappotto che va bene in tutte le stagioni!",a:"Quando fa caldo, basta toglierlo."},
+ // Nuove dalla rete: animali e colmi
+ {c:"animali",q:"Cos'è una zebra?",a:"Un cavallo scappato di prigione col pigiama a righe!"},
+ {c:"animali",q:"Cosa fa un pollo in un campo di calcio?",a:"Il gallo d'angolo!"},
+ {c:"animali",q:"Cosa segna la bussola in un pollaio?",a:"Il Pollo Nord!"},
+ {c:"animali",q:"I gatti neri portano sfortuna?",a:"Solo se sei un topo!"},
+ {c:"animali",q:"Perché la mucca va in palestra?",a:"Per fare il latte scremato!"},
+ {c:"animali",q:"Cosa dice un'oca con la febbre?",a:"«Mi serve un'aspirina... qua qua!»"},
+ {c:"colmi",q:"Qual è il colmo per due scheletri?",a:"Essere amici per la pelle!"},
+ {c:"colmi",q:"Qual è il colmo per un pasticcere?",a:"Avere un figlio che è un vero tiramisù."},
+ // Nuove dalla rete: Pierino
+ {c:"pierino",q:"«Pierino, dove si trova la Sicilia?»\n«In Italia.»\n«E l'Italia?»",a:"«Vicino alla Sicilia!»"},
+ {c:"pierino",q:"«Pierino, cosa viene dopo tre, due, uno...?»",a:"«La merenda!»"},
+ {c:"pierino",q:"«Maestra, si può punire qualcuno per una cosa che non ha fatto?»\n«No, Pierino, certo che no.»",a:"«Meno male: non ho fatto i compiti!»"},
+ {c:"pierino",q:"Pierino in farmacia: «Avete qualcosa per la memoria?»\n«Sì.»",a:"«Allora me lo scriva, sennò me lo scordo!»"},
+ {c:"pierino",q:"Cappuccetto Rosso: «Nonna, che orecchie grandi! Che occhi grandi! Che naso grande!»",a:"Il lupo: «Senti, sei venuta a trovarmi o a farmi le pulci?»"},
+ // Nuove dalla rete: indovina cos'è
+ {c:"cosae",q:"Ha un collo ma niente testa. Cos'è?",a:"La bottiglia!"},
+ {c:"cosae",q:"Ha tanti buchi, eppure trattiene l'acqua. Cos'è?",a:"La spugna!"},
+ {c:"cosae",q:"Ti segue ovunque quando c'è il sole, ma al buio sparisce. Chi è?",a:"La tua ombra!"},
+ {c:"cosae",q:"Basta dire una parola e scappa via. Chi è?",a:"Il silenzio!"},
+ {c:"cosae",q:"Più ne fai, più ne lasci dietro di te. Cosa sono?",a:"I passi!"},
+ {c:"cosae",q:"Più ce n'è, meno si vede. Cos'è?",a:"Il buio!"},
+ {c:"cosae",q:"Non ha né gambe né braccia, ma salta tantissimo. Cos'è?",a:"La palla!"},
+ {c:"cosae",q:"Ha sei facce, non si trucca mai e ha ventuno occhi che non vedono. Cos'è?",a:"Il dado!"},
+ {c:"cosae",q:"Mi gratto le orecchie con il naso. Chi sono?",a:"L'elefante!"},
+ {c:"cosae",q:"La salutano solo quando è alzata. Chi è?",a:"La bandiera!"}
+];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let cat = "tutte", deck = [], cur = null, read = store.get("mr_read",0);
+let ratings = store.get("mr_ratings",{});
+const key = j => j.q + "|" + j.a;
+
+// Categorie
+const catsEl = $("cats");
+Object.entries(CATS).forEach(([k,label])=>{
+  const b=document.createElement("button");
+  b.className="cat"; b.textContent=label; b.dataset.k=k;
+  b.setAttribute("aria-pressed", k===cat);
+  b.onclick=()=>{cat=k;deck=[];[...catsEl.children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===k));next()};
+  catsEl.appendChild(b);
+});
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pool(){return J.filter(j=>cat==="tutte"||j.c===cat)}
+
+function next(){
+  if(!deck.length){deck=shuffle(pool().slice()); if(cur&&deck.length>1&&deck[deck.length-1]===cur) deck.unshift(deck.pop());}
+  cur = deck.pop();
+  $("tag").textContent = TAG[cur.c];
+  const q=$("q"); q.textContent=cur.q; q.classList.remove("drop"); void q.offsetWidth; q.classList.add("drop");
+  $("a").hidden=true; $("rate").hidden=true; $("speak").hidden=true;
+  $("reveal").hidden=false;
+  read++; store.set("mr_read",read); $("counter").textContent="Lette: "+read;
+  syncRate();
+  if(autoOn) scheduleAuto();
+}
+
+function reveal(){
+  const a=$("a"); a.textContent=cur.a; a.hidden=false;
+  a.classList.remove("pop"); void a.offsetWidth; a.classList.add("pop");
+  $("reveal").hidden=true; $("rate").hidden=false;
+  if("speechSynthesis" in window) $("speak").hidden=false;
+}
+
+function syncRate(){
+  const r = ratings[key(cur)]||0;
+  $("rate").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.r===r));
+}
+$("rate").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  ratings[key(cur)] = +b.dataset.r; store.set("mr_ratings",ratings); syncRate(); renderFavs();
+});
+
+function renderFavs(){
+  const favs = J.filter(j=>ratings[key(j)]===3);
+  const el=$("favs");
+  if(!favs.length){el.innerHTML="<p>Vota 😂 una barzelletta e la ritrovi qui.</p>";return}
+  const ol=document.createElement("ol");
+  favs.forEach(j=>{const li=document.createElement("li");const b=document.createElement("b");b.textContent=j.q.replace(/\n/g," ");const s=document.createElement("span");s.textContent=j.a.replace(/\n/g," ");li.append(b,s);ol.appendChild(li)});
+  el.replaceChildren(ol);
+}
+
+// Lettura ad alta voce
+$("speak").onclick=()=>{
+  try{
+    speechSynthesis.cancel();
+    const clean=t=>t.replace(/[—«»]/g,"").replace(/\n/g,". ");
+    const u1=new SpeechSynthesisUtterance(clean(cur.q)); u1.lang="it-IT";
+    const u2=new SpeechSynthesisUtterance(clean(cur.a)); u2.lang="it-IT"; u2.pitch=1.3;
+    speechSynthesis.speak(u1); speechSynthesis.speak(u2);
+  }catch(e){$("speak").hidden=true}
+};
+
+// Modalità automatica: svela dopo 5 s, nuova dopo altri 5 s
+let autoOn=false, t1, t2, raf, t0;
+function clearAuto(){clearTimeout(t1);clearTimeout(t2);cancelAnimationFrame(raf)}
+function scheduleAuto(){
+  clearAuto(); t0=performance.now();
+  t1=setTimeout(()=>{ if($("a").hidden) reveal(); },5000);
+  t2=setTimeout(next,10000);
+  const tick=()=>{const p=Math.min(1,(performance.now()-t0)/10000);$("barFill").style.width=(p*100)+"%";if(p<1)raf=requestAnimationFrame(tick)};
+  tick();
+}
+$("auto").onchange=e=>{
+  autoOn=e.target.checked; $("bar").hidden=!autoOn;
+  if(autoOn) scheduleAuto(); else clearAuto();
+};
+
+$("reveal").onclick=()=>{reveal(); if(autoOn){clearTimeout(t1)}};
+$("next").onclick=next;
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,button")) return;
+  if(e.key===" "||e.key==="Enter"){e.preventDefault(); $("a").hidden?reveal():next();}
+});
+
+$("counter").textContent="Lette: "+read;
+next(); read--; store.set("mr_read",read); $("counter").textContent="Lette: "+read;
+renderFavs();
+</script>
+
+</body></html>

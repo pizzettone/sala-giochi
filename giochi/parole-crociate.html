@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parole crociate</title>
+<meta name="claude:search" content="Gioco di parole crociate in italiano che genera uno schema nuovo a ogni partita. Si sceglie il livello (facile, medio, difficile) e il tema (momenti del giorno, parole di oggi o misto), poi si riempie la griglia toccando le caselle. Griglia bianca e nera da giornale con caselle evidenziate in giallo, indizi orizzontali e verticali, controllo, aiuti e cronometro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#16181d,#f1f1f1);--mut:light-dark(#5c6270,#a2a7b3);--line:light-dark(#16181d,#3a3d45);--cell:light-dark(#ffffff,#1d1f24);--blk:light-dark(#16181d,#000000);--hi:light-dark(#fff3b8,#4a4320);--act:light-dark(#ffd23f,#b8901a);--acc:#e63946;--ok:light-dark(#1f7a45,#5fd08f);--soft:light-dark(#f3f4f6,#1b1d22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:0 auto;padding:20px 16px 6px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+h1{font:800 clamp(32px,6vw,48px)/1.05 Archivo,system-ui,sans-serif;margin:0}
+h1 span{color:var(--acc)}
+.stats{margin-left:auto;display:flex;gap:16px;font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px}
+.stats b{color:var(--ink)}
+.bar{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;cursor:pointer;font-size:15px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+select,.btn{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-size:15px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+</style>
+<header>
+  <h1>Parole <span>crociate</span></h1>
+  <div class="stats"><span>Tempo <b id="time">0:00</b></span><span>Parole <b id="prog">0/0</b></span></div>
+</header>
+<div class="bar">
+  <div class="seg" id="lvl" role="group" aria-label="Livello">
+    <button data-v="facile">Facile</button><button data-v="medio" class="on">Medio</button><button data-v="difficile">Difficile</button>
+  </div>
+  <select id="theme" aria-label="Tema">
+    <option value="tutto">Tema: misto</option>
+    <option value="g">Tema: momenti del giorno</option>
+    <option value="a">Tema: parole di oggi</option>
+  </select>
+  <button class="btn go" id="new">Nuovo schema</button>
+</div>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:6px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+.clue{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;min-height:56px;margin-bottom:12px}
+.clue b{color:var(--act);white-space:nowrap}
+.clue p{margin:0;flex:1;font-size:16px;line-height:1.3}
+.clue button{border:0;background:rgba(127,127,127,.3);color:inherit;width:44px;height:44px;border-radius:8px;cursor:pointer;font-size:18px;flex:none}
+.grid{display:grid;gap:1px;background:var(--line);border:2px solid var(--line);margin:0 auto;max-width:620px;touch-action:manipulation}
+.c{position:relative;aspect-ratio:1;background:var(--cell)}
+.c.x{background:var(--blk)}
+.c.w{background:var(--hi)}
+.c.a{background:var(--act)}
+.c.bad{background:light-dark(#ffd6d6,#5a1f22)}
+.c i{position:absolute;top:1px;left:3px;font:600 var(--ns,10px)/1 Inter,sans-serif;font-style:normal;color:var(--mut);pointer-events:none}
+.c.a i,.c.w i{color:light-dark(#3a3a3a,#ddd)}
+.c input{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;text-align:center;font:800 var(--fs,20px)/1 Archivo,sans-serif;color:var(--ink);text-transform:uppercase;caret-color:transparent;padding:var(--pt,2px) 0 0;outline:none;border-radius:0}
+.c.g input{color:var(--mut)}
+.c.r input{color:var(--acc)}
+.c.ok input{color:var(--ok)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.tools .btn{font-size:14px}
+.note{color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0}
+</style>
+<main>
+  <section>
+    <div class="clue"><b id="cn"></b><p id="ct">Tocca una casella per iniziare</p><button id="prev" aria-label="Indizio precedente">‹</button><button id="next" aria-label="Indizio successivo">›</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="tools">
+      <button class="btn" id="chk">Controlla</button>
+      <button class="btn" id="rl">Rivela lettera</button>
+      <button class="btn" id="rw">Rivela parola</button>
+      <button class="btn" id="clr">Cancella</button>
+      <button class="btn" id="sol">Soluzione</button>
+    </div>
+    <p class="note">Tocca due volte una casella per cambiare direzione. Nel livello facile alcune lettere sono già scritte.</p>
+  </section>
+<style>
+aside h2{font:800 20px/1.1 Archivo,sans-serif;margin:4px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+aside ol{list-style:none;margin:0 0 20px;padding:0}
+aside li{display:flex;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1.35}
+aside li b{min-width:1.6em;text-align:right}
+aside li.on{background:var(--hi)}
+aside li.done{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--acc)}
+</style>
+  <aside>
+    <h2>Orizzontali</h2><ol id="la"></ol>
+    <h2>Verticali</h2><ol id="ld"></ol>
+  </aside>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}
+.ov.on{display:grid}
+.box{background:var(--bg);color:var(--ink);border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center}
+.box h3{font:800 32px/1.05 Archivo,sans-serif;margin:0 0 8px;color:var(--acc)}
+.box p{margin:0 0 16px}
+.box .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+</style>
+<div class="ov" id="ov"><div class="box"><h3 id="ovh"></h3><p id="ovp"></p><div class="row" id="ovr"></div></div></div>
+
+<script>
+{
+// [parola, indizio facile, indizio difficile, categoria] g = momenti del giorno, a = attualità, c = comune
+const W=[
+["ALBA","Il sorgere del sole","Il cielo si tinge di rosa a oriente","g"],
+["AURORA","Luce che precede l'alba","Boreale, nel cielo del Nord","g"],
+["MATTINA","Prima parte della giornata","Ha l'oro in bocca, dice il proverbio","g"],
+["MEZZOGIORNO","Le ore dodici","Anche il Sud d'Italia porta questo nome","g"],
+["POMERIGGIO","Tra pranzo e sera","Le ore del tè all'inglese","g"],
+["SERA","Quando il sole è tramontato","Si augura buona dopo il tramonto","g"],
+["NOTTE","Il buio tra sera e mattina","Bianca, se non si chiude occhio","g"],
+["MEZZANOTTE","Le ore ventiquattro","Ora in cui Cenerentola lascia il ballo","g"],
+["TRAMONTO","Il sole scende all'orizzonte","Viale del..., film di Billy Wilder","g"],
+["CREPUSCOLO","Luce fioca dopo il tramonto","Quello degli dei chiude il Ring di Wagner","g"],
+["MERENDA","Spuntino del pomeriggio","Pausa golosa delle cinque","g"],
+["COLAZIONE","Primo pasto della giornata","All'inglese prevede uova e bacon","g"],
+["PRANZO","Il pasto di mezzogiorno","Quello della domenica si fa in famiglia","g"],
+["CENA","Il pasto della sera","Ultima, nel dipinto di Leonardo","g"],
+["APERITIVO","Si beve prima di cena","Rito milanese da happy hour","g"],
+["SVEGLIA","Suona la mattina","In campagna la dà il gallo","g"],
+["GIORNO","Ventiquattro ore","Il contrario della notte","g"],
+["ORA","Sessanta minuti","Quella legale si cambia in primavera","g"],
+["DOMANI","Il giorno dopo oggi","Non rimandarci ciò che puoi fare oggi","g"],
+["IERI","Il giorno prima di oggi","Era oggi ventiquattro ore fa","g"],
+["OGGI","Questo giorno","Il presente, in un giorno solo","g"],
+["SIESTA","Riposino dopo pranzo","Pennichella alla spagnola","g"],
+["BRUNCH","Colazione e pranzo insieme","Pasto domenicale di metà mattina","g"],
+["ORARIO","Tabella delle ore","Si consulta in stazione","g"],
+["SERATA","Le ore della sera","Di gala, se elegante","g"],
+["NOTTATA","Una notte intera","Ha da passà, diceva Eduardo","g"],
+["ALBEGGIA","Sta sorgendo il sole","Il cielo comincia a schiarire","g"],
+["SMARTPHONE","Telefono intelligente","Lo tocchiamo centinaia di volte al giorno","a"],
+["PODCAST","Programma audio da ascoltare quando vuoi","Si segue a puntate, magari correndo","a"],
+["SELFIE","Foto scattata a se stessi","Autoscatto a braccio teso","a"],
+["STREAMING","Vedere film online senza scaricarli","Trasmissione in flusso continuo","a"],
+["EMOJI","Faccina nei messaggi","Pittogramma nato in Giappone","a"],
+["HASHTAG","Parola preceduta da #","Cancelletto che raggruppa i post","a"],
+["INFLUENCER","Personaggio molto seguito sui social","Orienta i gusti dei suoi seguaci","a"],
+["WIFI","Connessione senza fili","Al bar se ne chiede la password","a"],
+["APP","Programma per lo smartphone","Si scarica dallo store","a"],
+["CLOUD","Archivio online dei file","La nuvola dell'informatica","a"],
+["ROBOT","Macchina automatica","Parola inventata da Karel Capek","a"],
+["DRONE","Velivolo senza pilota","Fa riprese aeree comandato a distanza","a"],
+["CHATBOT","Programma che risponde in chat","Assistente virtuale fatto di testo","a"],
+["ALGORITMO","Decide cosa vedi sui social","Sequenza finita di istruzioni","a"],
+["MONOPATTINO","Si guida in piedi, anche elettrico","Si noleggia in città con un'app","a"],
+["RICICLO","Riuso dei rifiuti","Lo favorisce la differenziata","a"],
+["PASSWORD","Parola d'accesso","Meglio se lunga e piena di simboli","a"],
+["BLOG","Diario online","Web log, accorciato","a"],
+["MEME","Immagine ironica che gira in rete","Termine coniato da Richard Dawkins","a"],
+["TREND","Tendenza del momento","Ciò che va forte sui social","a"],
+["FOLLOWER","Chi ti segue sui social","Seguace digitale","a"],
+["SPOILER","Rivela il finale di una serie","Rovina la sorpresa a chi non ha visto","a"],
+["BITCOIN","Moneta digitale famosa","Creata dal misterioso Satoshi Nakamoto","a"],
+["PIXEL","Punto di uno schermo","Unità minima dell'immagine digitale","a"],
+["TABLET","Schermo tattile più grande di un telefono","Tavoletta digitale","a"],
+["WEBCAM","Telecamera del computer","C'è chi la copre con un adesivo","a"],
+["ONLINE","Connesso a internet","Il contrario di offline","a"],
+["SOCIAL","Instagram, TikTok e simili","Reti che uniscono milioni di profili","a"],
+["CLIMA","Il suo cambiamento preoccupa il pianeta","Media delle condizioni meteo","a"],
+["SOLARE","Pannello che fa energia dal sole","Energia rinnovabile per eccellenza","a"],
+["ELETTRICA","Auto che si ricarica alla colonnina","Tipo d'auto a zero emissioni allo scarico","a"],
+["VIRALE","Video che si diffonde in fretta","Detto di un contenuto condiviso da milioni","a"],
+["NOTIFICA","Avviso che compare sul telefono","Lo fa vibrare in tasca","a"],
+["CHAT","Conversazione scritta online","Ce n'è una di gruppo per ogni classe","a"],
+["SERIE","Si guarda a stagioni sulle piattaforme","Televisiva, a episodi","a"],
+["SCROLL","Scorrere lo schermo col dito","Infinito, quello dei social","a"],
+["AVATAR","Personaggio che ti rappresenta online","Tuo alter ego digitale","a"],
+["DIGITALE","Il contrario di analogico","Fatto di bit","a"],
+["CASA","Dove si abita","Si dice che sia dove sta il cuore","c"],
+["MARE","Grande distesa d'acqua salata","Nostrum per gli antichi romani","c"],
+["SOLE","La stella del nostro sistema","Splende alto a mezzogiorno","c"],
+["LUNA","Satellite della Terra","Ha le sue fasi","c"],
+["STELLA","Brilla in cielo di notte","Cadente, a San Lorenzo","c"],
+["CAFFE","Bevanda nera del mattino","Ristretto, lungo o macchiato","c"],
+["TRENO","Viaggia sui binari","Ad alta velocità, Roma Milano in tre ore","c"],
+["AMICO","Persona cara","Chi lo trova trova un tesoro","c"],
+["LIBRO","Si legge sfogliando pagine","Ha copertina, dorso e capitoli","c"],
+["PIZZA","Piatto napoletano con pomodoro e mozzarella","La Margherita è la regina","c"],
+["ESTATE","La stagione più calda","Comincia col solstizio di giugno","c"],
+["INVERNO","La stagione più fredda","Comincia col solstizio di dicembre","c"],
+["SCUOLA","Ci vanno gli studenti","Ha banchi, lavagna e campanella","c"],
+["ITALIA","Il paese a forma di stivale","Repubblica dal 1946","c"],
+["ROMA","La capitale","Città eterna","c"],
+["GATTO","Animale che fa le fusa","Ha sette vite, si dice","c"],
+["CANE","Il migliore amico dell'uomo","Abbaia ma non morde","c"],
+["FIORE","Sboccia in primavera","Petali e corolla","c"],
+["MUSICA","Arte dei suoni","Si legge sul pentagramma","c"],
+["TEMPO","Lo misura l'orologio","Galantuomo, dice il proverbio","c"],
+["ACQUA","Si beve per dissetarsi","Formula H2O","c"],
+["NEVE","Fiocchi bianchi d'inverno","Si scia sopra","c"],
+["ORO","Metallo prezioso giallo","Simbolo chimico Au","c"],
+["TE","Bevanda calda inglese","Si beve alle cinque","c"],
+["RE","Sovrano di un regno","Il pezzo più importante degli scacchi","c"],
+["ARTE","Pittura, scultura e simili","Per amor suo, gratis","c"],
+["NIDO","Casa degli uccelli","Lo lasciano i figli cresciuti","c"],
+["LATTE","Bevanda bianca della colazione","Si munge","c"],
+["PANE","Si fa con farina e lievito","Al pane si dice pane, al vino vino","c"],
+["VINO","Si fa con l'uva","Rosso, bianco o rosato","c"],
+["TORTA","Dolce di compleanno","Ci si spengono le candeline","c"],
+["RADIO","Si ascolta in auto","Inventata da Marconi","c"],
+["META","Destinazione","Traguardo da raggiungere","c"],
+["IDEA","Pensiero nuovo","Lampadina accesa nei fumetti","c"],
+["ESTATE","La stagione più calda","Comincia col solstizio di giugno","c"],
+["AEREO","Vola con le ali","Decolla dalla pista","c"],
+["TRAM","Mezzo pubblico su rotaie in città","Si chiama anche tranvai","c"],
+["OTTO","Il numero dopo sette","Volante, nelle montagne russe","c"],
+["NOTE","Do, re, mi, fa...","Stanno sul pentagramma","c"],
+["ORSO","Animale che va in letargo","Bruno o polare","c"],
+["ALI","Servono a volare","Le hanno uccelli e aerei","c"],
+["ETERE","Cielo poetico","Via ..., trasmettere in TV","c"],
+["ISOLA","Terra circondata dal mare","La Sicilia è la più grande d'Italia","c"],
+["TAVOLO","Mobile da pranzo","Rotondo, nelle trattative","c"],
+["LAGO","Acqua dolce tra le montagne","Di Como o di Garda","c"],
+["SEDIA","Ci si siede","Ha quattro gambe e uno schienale","c"],
+["CIELO","Sopra di noi, azzurro","A pecorelle, prima della pioggia","c"],
+["ANNO","Dodici mesi","Bisestile ogni quattro","c"],
+["NATALE","Festa del 25 dicembre","Si fa l'albero e il presepe","c"],
+["REGALO","Si scarta","Dono sotto l'albero","c"],
+["TELEFONO","Serve per chiamare","Lo brevettò anche Meucci","c"],
+["PARCO","Giardino pubblico","Nazionale, quello del Gran Paradiso","c"],
+["STRADA","Ci passano le auto","Maestra, la via più battuta","c"]
+];
+// rimuove doppioni
+const BANK=[];const seen=new Set();for(const e of W){if(!seen.has(e[0])){seen.add(e[0]);BANK.push(e)}}
+
+const LV={facile:{min:3,max:7,n:8,size:10,hard:0,given:.3},medio:{min:3,max:9,n:12,size:12,hard:0,given:0},difficile:{min:4,max:11,n:16,size:14,hard:1,given:0}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function build(level,theme){
+  const L=LV[level];let best=null;
+  for(let t=0;t<80;t++){
+    const ok=BANK.filter(e=>e[0].length>=L.min&&e[0].length<=L.max);
+    let pool=theme==='tutto'?shuf(ok.slice()):shuf(ok.filter(e=>e[3]===theme)).concat(shuf(ok.filter(e=>e[3]==='c')));
+    const r=place(pool,L);
+    const sc=r.words.length*1000-r.w*r.h;
+    if(!best||sc>best.sc)best={...r,sc};
+    if(best.words.length>=L.n&&t>25)break;
+  }
+  return best;
+}
+function place(pool,L){
+  const g=new Map(),k=(r,c)=>r+','+c,words=[];
+  let b={r0:0,r1:0,c0:0,c1:0};
+  const fit=(w,r,c,d)=>{
+    const dr=d?1:0,dc=d?0:1,n=w.length;
+    if(g.has(k(r-dr,c-dc))||g.has(k(r+dr*n,c+dc*n)))return -1;
+    let x=0;
+    for(let i=0;i<n;i++){
+      const rr=r+dr*i,cc=c+dc*i,cell=g.get(k(rr,cc));
+      if(cell){if(cell.ch!==w[i]||cell[d])return -1;x++}
+      else if(g.has(k(rr+dc,cc+dr))||g.has(k(rr-dc,cc-dr)))return -1;
+    }
+    if(words.length&&(x===0||x===n))return -1;
+    const r1=Math.max(b.r1,r+dr*(n-1)),c1=Math.max(b.c1,c+dc*(n-1)),r0=Math.min(b.r0,r),c0=Math.min(b.c0,c);
+    if(r1-r0+1>L.size||c1-c0+1>L.size)return -1;
+    return x*10-((r1-r0+1)*(c1-c0+1))/20+Math.random();
+  };
+  const put=(e,r,c,d)=>{
+    const w=e[0],dr=d?1:0,dc=d?0:1;
+    for(let i=0;i<w.length;i++){const key=k(r+dr*i,c+dc*i);const cell=g.get(key)||{ch:w[i],0:0,1:0};cell[d]=1;g.set(key,cell)}
+    b={r0:Math.min(b.r0,r),c0:Math.min(b.c0,c),r1:Math.max(b.r1,r+dr*(w.length-1)),c1:Math.max(b.c1,c+dc*(w.length-1))};
+    words.push({e,r,c,d});
+  };
+  // prima parola: la più lunga tra le prime sei
+  const head=pool.slice(0,6).sort((a,b)=>b[0].length-a[0].length)[0];
+  put(head,0,0,0);
+  const rest=pool.filter(e=>e!==head);
+  for(let pass=0;pass<2;pass++)for(const e of rest){
+    if(words.length>=L.n)break;
+    if(words.some(p=>p.e===e))continue;
+    const w=e[0];let top=null;
+    for(const [key,cell] of g){
+      const [r,c]=key.split(',').map(Number);
+      for(let j=0;j<w.length;j++){if(w[j]!==cell.ch)continue;
+        for(const d of [0,1]){if(cell[d])continue;
+          const sr=d?r-j:r,sc=d?c:c-j,s=fit(w,sr,sc,d);
+          if(s>=0&&(!top||s>top.s))top={s,r:sr,c:sc,d};
+        }}
+    }
+    if(top)put(e,top.r,top.c,top.d);
+  }
+  const H=b.r1-b.r0+1,Wd=b.c1-b.c0+1;
+  return {words:words.map(p=>({...p,r:p.r-b.r0,c:p.c-b.c0})),h:H,w:Wd};
+}
+
+// ---- stato e interfaccia ----
+const $=id=>document.getElementById(id);
+const gridEl=$('grid');
+let P,sol,cells,ents,cur={r:0,c:0,d:0},level='medio',theme='tutto',t0=0,tick=null,cheated=false,done=false;
+
+function start(){
+  const L=LV[level];
+  P=build(level,theme);done=false;cheated=false;
+  sol=Array.from({length:P.h},()=>Array(P.w).fill(null));
+  P.words.forEach(p=>{const w=p.e[0];for(let i=0;i<w.length;i++)sol[p.r+(p.d?i:0)][p.c+(p.d?0:i)]=w[i]});
+  // numerazione
+  const starts=[...new Set(P.words.map(p=>p.r*100+p.c))].sort((a,b)=>a-b);
+  ents=P.words.map(p=>({num:starts.indexOf(p.r*100+p.c)+1,d:p.d,r:p.r,c:p.c,w:p.e[0],clue:L.hard?p.e[2]:p.e[1],cells:[...p.e[0]].map((_,i)=>[p.r+(p.d?i:0),p.c+(p.d?0:i)])}))
+    .sort((a,b)=>a.d-b.d||a.num-b.num);
+  gridEl.style.gridTemplateColumns=`repeat(${P.w},minmax(0,1fr))`;
+  gridEl.innerHTML='';cells=[];
+  for(let r=0;r<P.h;r++){cells[r]=[];for(let c=0;c<P.w;c++){
+    const d=document.createElement('div');d.className='c';
+    if(!sol[r][c]){d.classList.add('x');gridEl.appendChild(d);cells[r][c]=null;continue}
+    const s=starts.indexOf(r*100+c);
+    if(s>=0){const i=document.createElement('i');i.textContent=s+1;d.appendChild(i)}
+    const inp=document.createElement('input');
+    inp.setAttribute('maxlength','2');inp.setAttribute('autocomplete','off');inp.setAttribute('autocorrect','off');inp.setAttribute('autocapitalize','characters');inp.setAttribute('spellcheck','false');
+    inp.setAttribute('aria-label',`Riga ${r+1}, colonna ${c+1}`);
+    d.appendChild(inp);gridEl.appendChild(d);
+    cells[r][c]={d,inp,given:false};
+    inp.addEventListener('pointerdown',()=>{inp._tap=(cur.r===r&&cur.c===c)});
+    inp.addEventListener('focus',()=>{if(!(cur.r===r&&cur.c===c))sel(r,c,cur.d)});
+    inp.addEventListener('click',()=>{if(inp._tap){sel(r,c,1-cur.d)}inp._tap=true});
+    inp.addEventListener('input',()=>onInput(r,c));
+    inp.addEventListener('keydown',e=>onKey(e,r,c));
+  }}
+  if(L.given){const all=[];for(let r=0;r<P.h;r++)for(let c=0;c<P.w;c++)if(sol[r][c])all.push([r,c]);
+    shuf(all).slice(0,Math.round(all.length*L.given)).forEach(([r,c])=>{const o=cells[r][c];o.given=true;o.inp.value=sol[r][c];o.inp.readOnly=true;o.d.classList.add('g')})}
+  renderClues();size();
+  const e0=ents[0];cur={r:e0.r,c:e0.c,d:e0.d};paint();
+  t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);clock();prog();
+}
+function size(){if(!P)return;const px=gridEl.clientWidth/P.w;gridEl.style.setProperty('--fs',Math.max(12,px*.55)+'px');gridEl.style.setProperty('--ns',Math.max(8,px*.24)+'px');gridEl.style.setProperty('--pt',px*.12+'px')}
+window.addEventListener('resize',size);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function clock(){$('time').textContent=fmt(Math.floor((Date.now()-t0)/1000))}
+const entAt=(r,c,d)=>ents.find(e=>e.d===d&&e.cells.some(([a,b])=>a===r&&b===c));
+function sel(r,c,d){if(!entAt(r,c,d))d=1-d;cur={r,c,d};paint();const o=cells[r][c];if(document.activeElement!==o.inp)o.inp.focus({preventScroll:true})}
+function paint(){
+  const e=entAt(cur.r,cur.c,cur.d);
+  for(const row of cells)for(const o of row)if(o)o.d.classList.remove('w','a');
+  if(e)e.cells.forEach(([r,c])=>cells[r][c].d.classList.add('w'));
+  cells[cur.r][cur.c].d.classList.add('a');
+  if(e){$('cn').textContent=e.num+(e.d?' vert.':' orizz.');$('ct').textContent=e.clue+` (${e.w.length})`}
+  document.querySelectorAll('aside li').forEach(li=>li.classList.toggle('on',+li.dataset.i===ents.indexOf(e)));
+}
+function renderClues(){
+  const li=(e,i)=>`<li data-i="${i}"><b>${e.num}</b><span>${e.clue} (${e.w.length})</span></li>`;
+  $('la').innerHTML=ents.map((e,i)=>e.d?'':li(e,i)).join('');
+  $('ld').innerHTML=ents.map((e,i)=>e.d?li(e,i):'').join('');
+}
+document.querySelector('aside').addEventListener('click',ev=>{const li=ev.target.closest('li');if(!li)return;const e=ents[+li.dataset.i];const f=e.cells.find(([r,c])=>!cells[r][c].inp.value)||e.cells[0];sel(f[0],f[1],e.d)});
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+function onInput(r,c){
+  const o=cells[r][c];if(o.given)return;
+  const v=norm(o.inp.value);o.inp.value=v.slice(-1);
+  o.d.classList.remove('bad','r','ok');
+  if(o.inp.value)advance(r,c);
+  prog();win();
+}
+function advance(r,c){
+  const e=entAt(r,c,cur.d);if(!e)return;
+  const i=e.cells.findIndex(([a,b])=>a===r&&b===c);
+  for(let j=i+1;j<e.cells.length;j++){const [a,b]=e.cells[j];if(!cells[a][b].given){sel(a,b,cur.d);return}}
+  // fine parola: passa alla prossima parola incompleta
+  const k=ents.indexOf(e);
+  for(let s=1;s<=ents.length;s++){const n=ents[(k+s)%ents.length];const f=n.cells.find(([a,b])=>!cells[a][b].inp.value);if(f){sel(f[0],f[1],n.d);return}}
+}
+function onKey(ev,r,c){
+  const mv={ArrowRight:[0,1,0],ArrowLeft:[0,-1,0],ArrowDown:[1,0,1],ArrowUp:[-1,0,1]}[ev.key];
+  if(mv){ev.preventDefault();if(cur.d!==mv[2]&&entAt(r,c,mv[2])){sel(r,c,mv[2]);return}let a=r+mv[0],b=c+mv[1];while(a>=0&&b>=0&&a<P.h&&b<P.w){if(cells[a][b]){sel(a,b,mv[2]);return}a+=mv[0];b+=mv[1]}return}
+  if(ev.key==='Backspace'){
+    const o=cells[r][c];
+    if(o.inp.value&&!o.given){o.inp.value='';ev.preventDefault();prog();return}
+    ev.preventDefault();const e=entAt(r,c,cur.d);if(!e)return;const i=e.cells.findIndex(([a,b])=>a===r&&b===c);
+    for(let j=i-1;j>=0;j--){const [a,b]=e.cells[j];if(!cells[a][b].given){cells[a][b].inp.value='';cells[a][b].d.classList.remove('bad','r');sel(a,b,cur.d);prog();return}}
+  }
+  if(ev.key==='Enter'||ev.key==='Tab'){ev.preventDefault();jump(ev.shiftKey?-1:1)}
+}
+function jump(s){const e=entAt(cur.r,cur.c,cur.d);const k=(ents.indexOf(e)+s+ents.length)%ents.length;const n=ents[k];const f=n.cells.find(([a,b])=>!cells[a][b].inp.value)||n.cells[0];sel(f[0],f[1],n.d)}
+$('prev').onclick=()=>jump(-1);$('next').onclick=()=>jump(1);
+function prog(){
+  let n=0;ents.forEach((e,i)=>{const okw=e.cells.every(([a,b])=>cells[a][b].inp.value===sol[a][b]);const full=e.cells.every(([a,b])=>cells[a][b].inp.value);if(okw)n++;document.querySelectorAll(`aside li[data-i="${i}"]`).forEach(li=>li.classList.toggle('done',full))});
+  $('prog').textContent=n+'/'+ents.length;
+}
+function reveal(list){list.forEach(([r,c])=>{const o=cells[r][c];if(o.given||o.inp.value===sol[r][c])return;o.inp.value=sol[r][c];o.d.classList.remove('bad');o.d.classList.add('r')});cheated=true;prog();win()}
+$('rl').onclick=()=>{reveal([[cur.r,cur.c]]);advance(cur.r,cur.c)};
+$('rw').onclick=()=>{const e=entAt(cur.r,cur.c,cur.d);if(e)reveal(e.cells)};
+$('chk').onclick=()=>{let bad=0;for(let r=0;r<P.h;r++)for(let c=0;c<P.w;c++){const o=cells[r][c];if(!o||!o.inp.value||o.given)continue;const ok=o.inp.value===sol[r][c];o.d.classList.toggle('bad',!ok);if(ok&&!o.d.classList.contains('r'))o.d.classList.add('ok');if(!ok)bad++}
+  toast(bad?`${bad} ${bad===1?'lettera sbagliata':'lettere sbagliate'}, segnate in rosso`:'Finora tutto giusto!')};
+$('clr').onclick=()=>{for(const row of cells)for(const o of row)if(o&&!o.given){o.inp.value='';o.d.classList.remove('bad','r','ok')}prog()};
+$('sol').onclick=()=>dialog('Mostrare la soluzione?','Lo schema verrà riempito e il tempo non conterà per il record.',[['Annulla',close],['Mostra',()=>{close();const all=[];for(let r=0;r<P.h;r++)for(let c=0;c<P.w;c++)if(sol[r][c])all.push([r,c]);reveal(all)}]]);
+function win(){
+  if(done)return;
+  for(let r=0;r<P.h;r++)for(let c=0;c<P.w;c++)if(sol[r][c]&&cells[r][c].inp.value!==sol[r][c])return;
+  done=true;clearInterval(tick);const s=Math.floor((Date.now()-t0)/1000);
+  let rec=null;try{const k='cw-best-'+level;rec=+localStorage.getItem(k)||0;if(!cheated&&(!rec||s<rec)){localStorage.setItem(k,s);rec=s}}catch(e){}
+  dialog(cheated?'Schema completato':'Complimenti!',`Tempo: ${fmt(s)}${rec?` · Record ${level}: ${fmt(rec)}`:''}${cheated?' · con aiuti':''}`,[['Chiudi',close],['Nuovo schema',()=>{close();start()}]]);
+}
+function dialog(h,p,btns){$('ovh').textContent=h;$('ovp').textContent=p;const r=$('ovr');r.innerHTML='';btns.forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i===btns.length-1?' go':'');b.textContent=t;b.onclick=f;r.appendChild(b)});$('ov').classList.add('on')}
+function close(){$('ov').classList.remove('on')}
+let tt;function toast(m){$('cn').textContent='';$('ct').textContent=m;clearTimeout(tt);tt=setTimeout(paint,2200)}
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=b.dataset.v;document.querySelectorAll('#lvl button').forEach(x=>x.classList.toggle('on',x===b));start()});
+$('theme').onchange=e=>{theme=e.target.value;start()};
+$('new').onclick=start;
+start();
+}
+</script>
+</body>
+</html>

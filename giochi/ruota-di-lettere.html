@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruota di lettere</title>
+<meta name="claude:search" content="Gioco di parole in italiano con livelli infiniti, simile a Wordscapes o Word Connect. Si trascina il dito sulle lettere di una ruota per formare parole che riempiono un piccolo schema incrociato; le parole extra valgono monete bonus. Sfondo blu profondo, tessere gialle, aiuti, mescola lettere e progressi salvati.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#10345c,#0a1f38);--ink:#ffffff;--mut:light-dark(#b9cde4,#8fa6c2);--tile:#ffc94a;--tink:#10243c;--empty:light-dark(rgba(255,255,255,.16),rgba(255,255,255,.1));--wheel:light-dark(rgba(255,255,255,.12),rgba(255,255,255,.08));--acc:#ff6b5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 16px 20px;gap:10px}
+header{display:flex;align-items:center;gap:10px}
+h1{font:800 clamp(26px,6vw,34px)/1.05 Archivo,system-ui,sans-serif;margin:0}
+h1 span{color:var(--tile)}
+.pill{margin-left:auto;display:flex;gap:8px}
+.pill div{background:rgba(0,0,0,.25);border-radius:999px;padding:4px 12px;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.pill i{font-style:normal;color:var(--tile)}
+.lvl{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px}
+.lvl b{color:var(--ink);font:800 20px/1 Archivo,sans-serif}
+</style>
+<div class="app">
+<header>
+  <h1>Ruota di <span>lettere</span></h1>
+  <div class="pill"><div>● <i id="coins">0</i></div></div>
+</header>
+<div class="lvl"><span>Livello <b id="lv">1</b></span><span id="info"></span></div>
+
+<style>
+.board{flex:1;display:grid;place-items:center;min-height:200px}
+.grid{display:grid;gap:4px;width:100%;max-width:var(--gw,420px)}
+.t{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:800 var(--fs,22px)/1 Archivo,sans-serif;color:var(--tink)}
+.t.e{background:var(--empty)}
+.t.f{background:var(--tile);animation:pop .35s}
+.t.h{background:var(--empty);color:var(--tile)}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.1)}}
+</style>
+<div class="board"><div class="grid" id="grid"></div></div>
+
+<style>
+.word{height:46px;display:flex;justify-content:center;align-items:center}
+.word span{background:var(--tile);color:var(--tink);font:800 26px/1 Archivo,sans-serif;padding:8px 14px;border-radius:10px;letter-spacing:2px;min-width:2ch;text-align:center}
+.word span:empty{display:none}
+.word span.no{background:var(--acc);color:#fff;animation:shake .35s}
+.word span.dup{background:#7fb4ff}
+.word span.bon{background:#8be39b}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.wheelrow{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:8px}
+.wheel{position:relative;width:100%;max-width:300px;aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--wheel);touch-action:none}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.L{position:absolute;width:22%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);font:800 clamp(24px,7vw,34px)/1 Archivo,sans-serif;transition:background .1s,color .1s,left .25s,top .25s}
+.L.on{background:var(--tile);color:var(--tink)}
+.side{display:flex;flex-direction:column;gap:10px;align-items:center}
+.ib{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.25);cursor:pointer;font-size:22px;display:grid;place-items:center;position:relative}
+.ib small{position:absolute;bottom:-6px;right:-6px;background:var(--tile);color:var(--tink);font:700 11px/1 Inter,sans-serif;padding:3px 5px;border-radius:999px}
+.ib:disabled{opacity:.4}
+.tip{text-align:center;color:var(--mut);font-size:13px;margin:4px 0 0}
+</style>
+<div class="word"><span id="cur"></span></div>
+<div class="wheelrow">
+  <div class="side"><button class="ib" id="bonus" aria-label="Parole bonus trovate">★<small id="bn">0</small></button></div>
+  <div class="wheel" id="wheel"><svg id="lines"></svg></div>
+  <div class="side"><button class="ib" id="mix" aria-label="Mescola lettere">⟳</button><button class="ib" id="hint" aria-label="Rivela una lettera, costa 25 monete">💡<small>25</small></button></div>
+</div>
+<p class="tip">Trascina il dito sulle lettere per formare le parole. Le parole valide che non sono nello schema valgono una moneta.</p>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:20;padding:16px}
+.ov.on{display:grid}
+.box{background:#fff;color:#10243c;border-radius:18px;padding:24px;max-width:360px;width:100%;text-align:center}
+.box h3{font:800 32px/1.05 Archivo,sans-serif;margin:0 0 8px;color:#10345c}
+.box p{margin:0 0 16px}
+.box .list{font-size:14px;color:#4a5a70;max-height:40vh;overflow:auto}
+.box button{min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#10345c;color:#fff;font-weight:600;cursor:pointer}
+</style>
+<div class="ov" id="ov"><div class="box"><h3 id="ovh"></h3><p id="ovp"></p><button id="ovb">Avanti</button></div></div>
+
+<script>
+{
+const WORDS="ACERO ACRE ADORA ADORO AEREO AGHI AGILE AGIO AGO AIA ALA ALBA ALBERI ALBERO ALETTA ALGORITMO ALI ALIENO ALTA ALTARE ALTARI ALTE ALTI ALTO AMA AMANTE AMARA AMARE AMARO AMI AMICA AMICHE AMICI AMICO AMO AMORE AMORI ANCA ANCHE ANELLO ANIMA ANIME ANNI ANNO ANTE ANTENNA ANTICO AORTA APE APERITIVO APERTO API APNEA ARA ARCHI ARCO ARE ARENA ARIA ARIE ARIETE ARIOSO ARMA ARMATA ARME ARMI ARO ARPA ARPE ARRESTO ARROSTO ARTE ARTI ASCIA ASINO ASSE ASSO ASTA ASTE ASTI ASTRI ASTRO ATLETA ATLETE ATLETI ATRI ATRIO ATTENTO ATTESA ATTESO ATTORE AULA AULE AURORA AUTO AUTORE AVARO AVATAR AVE AVENA AVERE BACI BACIO BAGNO BALLE BALLO BANCA BANCO BAR BARCA BASE BASI BASSO BELLA BELLE BELLI BELLO BENE BIRRA BIRRE BLOG BOCCA BOSCO BRACCIO BRACE BREVE BRILLO BRINA BRODO BRUNCH BUE BUONA BUONO BURRO CALDO CALMA CALMO CALZE CAMERA CAMICIA CAMINO CAMION CAMMINO CAMPO CANE CANI CANNE CANOTTO CANTA CANTARE CANTATA CANTATE CANTIERE CANTINA CANTINE CANTO CAPANNA CAPO CARA CARE CARI CARNE CARO CARRO CARTA CARTE CARTONE CASA CASE CASO CASSA CASSE CASSETTA CASTELLO CATENA CATENE CATTEDRA CENA CENE CENTO CENTRI CENTRO CERA CERNIA CERTO CESTO CHAT CHATBOT CHE CHI CIELI CIELO CIMA CIME CIOCCOLATO CIRCO CITARE CLIMA CLOUD COL COLA COLAZIONE COLLA COLLE COLLO COLORE CON CONTA CONTE CONTI CONTO CONTRO CORNETTI CORNETTO CORO CORONA CORPO CORSA CORSE CORSO CORTE CORTI CORTILE CORTO COSA COSE COSTA COSTO COTONE COTTA CRATERE CREARE CREMA CREPUSCOLO CRESTA CRETA CROCE CROSTA CROSTATA CUI CULLA CULLE CUORE CURA CURE DADI DADO DAI DAL DAMA DAME DANNO DARE DATA DATE DATI DATO DEI DEL DENARO DENTE DENTI DESTRA DETTE DETTI DETTO DIETA DIGITALE DIO DIRE DIRETTO DISCO DITA DITO DITTA DITTE DOLCE DOLORE DOLORI DOMANDA DOMANI DONA DONNA DONO DORATO DORMI DORSO DOSE DOSI DOTE DOTI DOVE DRONE DUE DUNA DUNE DURO ECCO ECO EDEN EMOJI ENTE ENTI ENTRARE ENTRATA ENTRO ERA ERBA ERBE ERE ERO EROE EROI ERRATO ERRORE ESATTO ESCA ESSERE ESTATE ESTERNI ESTERNO ESTERO ESTRO ETERE EVENTI EVENTO FAME FARE FARINA FARO FATA FATE FATO FATTI FATTO FERRI FERRO FESTA FESTE FIASCO FIATO FIERA FIERO FILA FILE FILO FILTRO FINALE FINE FINESTRA FINESTRE FINO FINTA FINTO FIORE FIORI FIRMA FOCA FOGLIA FOLLOWER FONTE FORI FORNO FORO FORSE FORTE FOTO FRA FRASE FRATE FREDDO FRONTE FRUTTO FUGA FUMO FUOCO GALA GALERA GALLINA GALLO GAMBA GAMBE GARA GARE GAS GATTA GATTI GATTO GELATA GELATI GELATO GELO GENERE GENTE GESTI GESTO GIARDINO GIOCARE GIOCATORE GIOCHI GIOCO GIORNO GIRO GLI GOLA GOLE GONNA GRANDE GRANDI GRANO GRATE GRATO GUERRA GUSTO HASHTAG IDEA IDEE IERI INNO INSETTO INTERO INVERNO IRA IRIS ISOLA ISOLE ITER LABBRA LABBRO LAGO LAMA LAME LANA LASCIA LASSO LASTRA LASTRE LATI LATO LATTE LEGA LEGATI LEGATO LEGGE LEI LEONE LEPRE LETTA LETTERA LETTO LETTORE LIBERA LIBERI LIBERO LIBRI LIBRO LIMA LIME LIMONE LIMONI LINEA LIRA LIRE LISTA LITE LITRO LODE LODI LONTANO LORDO LOTTA LOTTE LOTTO LUCE LUCERNA LUCI LUI LUNA LUNE LUNGO LUOGO LUPI LUPO MACINA MADRE MAESTRO MAGHI MAGIA MAGIE MAGLIA MAGO MAI MALE MANI MANO MANTO MARE MARI MARINO MARMO MARTE MASSA MATITA MATITE MATTINA MATTO MELA MELE MELONE MELONI MEME MENSA MENSE MENTE MERENDA MERITO MESE MESI META METALLO METE METRO MEZZANOTTE MEZZOGIORNO MIA MIE MIELE MINA MINE MINUTO MIO MIRA MIRO MITE MITO MITRA MODA MODE MODELLI MODELLO MODO MOINE MOLA MOLE MOLLA MOLLE MONDI MONDO MONTA MONTE MORA MORALE MORE MORSI MORSO MORTE MOSTRA MOSTRI MOSTRO MOTO MOTORE MURA MURO MUSA MUSE MUTO NAPPA NASO NASTRI NASTRO NATALE NATURA NAVE NAVETTA NAVETTE NAVI NEI NEL NEO NERO NEVE NIDI NIDO NIENTE NODI NODO NOI NOME NOMI NOMINA NON NONNA NONNE NONNO NORD NOTA NOTAI NOTARE NOTE NOTIFICA NOTIZIA NOTO NOTTATA NOTTE NOVE NUMERO NUOTO NUOVE NUOVO OASI OCA OCHE ODE ODI ODIO ODO ODORE ODORI OGGI OLIO OLIVA OLIVE ONDA ONDE ONESTO ONLINE ONORE ONTA OPERA OPERE ORA ORARIO ORATA ORATE ORATORE ORCA ORDINE ORE ORECCHIO ORIENTALE ORIENTE ORIGINE ORMA ORME ORNARE ORNATE ORNATO ORO ORSA ORSI ORSO ORTICA ORTICHE ORTO OSA OSO OSSA OSSO OSTE OSTILE OTTAVA OTTAVO OTTO OVE PACE PADRE PADRONE PAESE PAGINA PALA PALAZZO PALE PALLA PALLE PALO PANCIA PANE PANNA PANNE PARA PARATA PARATE PARCO PARE PARETE PARI PARLARE PARLATA PARLATO PARO PAROLA PARTE PARTIRE PARTO PASSATO PASSO PASTA PASTE PASTO PASTORE PATATA PATENTE PATINA PATTI PATTO PAZZA PAZZO PELLE PELO PENA PENE PENNA PENNE PENSARE PER PERA PERE PERLA PERLE PERO PERSA PERSO PERSONA PERSONE PESCA PESCE PESI PESO PESTE PESTO PEZZI PEZZO PIANETA PIANO PIANTA PIANTE PIATTI PIATTO PIEDE PIETRA PINI PINO PINTA PIRATA PIRATI PISTA PISTE PIXEL PIZZA PIZZE PODCAST POESIA POESIE POETA POETI POLO POMERIGGIO PONTE PORTA PORTARE PORTATA PORTE PORTI PORTO POSATA POSATE POSTA POSTE POSTI POSTO POTERE POZZI POZZO PRANZO PRATI PRATO PRESA PRESE PRESO PRESTO PRETE PRIMA PROSA PROVA PUNTO RABBIA RADIO RAGIONE RAGNO RAMI RAMO RANA RANE RAPA RAPE RARO RASATO RATA RATE RATTI RATTO REGATA REMA REMI REMO RENA REO RESA RESE RESO RESTA RESTARE RESTO RETE RETI RETRO RETTA RICCO RICICLO RICORDO RIDE RIDERE RIENTRO RILASSO RIMA RIME RIO RIPOSO RISA RISE RISO RISPOSTA RITO RITORNO RIVA RIVALE RIVE ROBOT ROCCA ROCCE ROMANA ROMANO ROMANTICO RONDINE RONDINI ROSA ROSE ROSSA ROSSE ROSSI ROSSO ROSTRI ROSTRO ROTA ROTTA ROTTE ROTTO RUOTA RUOTE SACCO SALA SALATO SALE SALI SALIRE SALITA SALITE SALSA SALTO SALUTE SANO SANTA SANTO SAPERE SARTE SARTI SARTO SASSI SASSO SCALA SCARPA SCATOLA SCATTO SCENA SCIA SCIARE SCORTA SCROLL SCUOLA SECOLO SEDE SEDI SEDIA SEGNO SEGRETA SEGRETO SEI SELFIE SEME SEMI SEMINA SEMINE SENATO SENTIRE SERA SERATA SERE SERENA SERENI SERENO SERIE SERRA SESTO SETA SETE SETOLA SETTA SETTE SIA SIERO SIESTA SILENZIO SIRE SIRENA SOCIAL SOL SOLA SOLAI SOLAIO SOLARE SOLDATO SOLE SOLI SOLITA SOLITO SOLO SONNO SOPRA SORELLA SORRISO SORSI SORSO SORTE SORTI SOSTA SPARO SPATOLA SPAZIO SPESA SPESE SPESO SPIA SPIE SPINA SPINE SPIRITO SPOILER SPORE SPORT SPORTA SPOSA SPOSATI SPOSO STAGIONE STALLA STALLE STANZA STARE STATE STATI STATO STATUA STELLA STELLE STESSA STESSO STILE STILO STOLA STOLE STOLTO STOP STORIA STORTO STRADA STRADE STRALE STRANO STRAPPO STRATI STRATO STREAMING STRETTO STUDENTE SUA SUE SUI SUL SUO SUONO SVEGLIA TABLET TACCO TAGLIO TALE TALI TALLONE TANA TANTE TANTI TANTO TAPPETO TARDI TASSA TAVOLA TAVOLI TAVOLO TEATRO TELA TELAIO TELE TELO TEMA TEME TEMI TEMO TEMPO TENDA TENERE TENNE TENNI TENNIS TENORE TENTA TENTO TERNA TERNO TERRA TERRE TERRENO TESI TESORO TESTA TESTE TESTO TETTI TETTO TIEPIDO TIMIDA TIMIDO TIMORE TIRARE TIRO TOMBA TONNO TONO TONTO TOPI TOPO TORCE TORCIA TORNARE TORO TORRE TORRENTE TORSO TORTA TORTE TORTO TOSTO TOTALE TOTALI TRA TRACCE TRACCIA TRAMA TRAME TRAMONTO TRATTI TRATTO TRE TREMA TREMO TREND TRENO TRENTA TRISTE TRONO TROTA TROTE TROTTO TUA TUE TUO TUONO UNA UNO UOMO UOVO URNA USATO USO UVA UVE VAI VALORE VANO VASO VELA VELE VENA VENE VENTI VENTO VERDE VERO VERSO VESTE VESTITO VETRO VIA VIAGGIO VIALE VIE VILLA VILLE VINCERE VINO VIOLA VIOLE VIRALE VISO VISTA VITA VITE VOCE VOI VOLARE VOLI VOLO VOLTA VOLTE VOLTO VOTATO VOTI VOTO WEBCAM ZAINO ZIA ZIE ZII ZIO ZONA ZONE ZUPPA".split(' ');
+const DICT=new Set(WORDS);
+const $=id=>document.getElementById(id);
+// RNG con seme
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cnt=s=>{const m={};for(const c of s)m[c]=(m[c]||0)+1;return m};
+const fits=(a,m0)=>{const m={...m0};for(const c of a){if(!m[c])return false;m[c]--}return true};
+function subs(base){const m=cnt(base);return WORDS.filter(w=>w.length>=3&&w.length<=base.length&&fits(w,m))}
+const BASES={};for(const L of [4,5,6,7])BASES[L]=WORDS.filter(w=>w.length===L&&subs(w).length>=(L===4?3:L===5?4:5));
+const lenFor=n=>n<=10?4:n<=40?5:n<=120?6:(n%3?7:6);
+const maxW=L=>({4:4,5:6,6:7,7:9})[L];
+
+function makeLevel(n){
+  const L=lenFor(n),list=BASES[L],R=rng(n*7919+13);
+  // ordine pseudocasuale dei base, ripetuto all'infinito con giri diversi
+  const round=Math.floor(n/list.length),ord=list.slice();
+  const R2=rng(round*104729+L);for(let i=ord.length-1;i>0;i--){const j=R2()*(i+1)|0;[ord[i],ord[j]]=[ord[j],ord[i]]}
+  let best=null;
+  for(let k=0;k<6;k++){
+    const base=ord[(n+k*37)%ord.length];
+    const all=subs(base);
+    for(let t=0;t<30;t++){
+      const g=layout(base,all,maxW(L),R);
+      const sc=g.words.length*100-g.w*g.h;
+      if(!best||sc>best.sc)best={...g,sc,base,all};
+    }
+    if(best.words.length>=Math.min(maxW(L),all.length)-1&&best.words.length>=3)break;
+  }
+  return best;
+}
+function layout(base,all,max,R){
+  const g=new Map(),k=(r,c)=>r+','+c,words=[];let b={r0:0,r1:0,c0:0,c1:0};
+  const fit=(w,r,c,d)=>{
+    const dr=d?1:0,dc=d?0:1,n=w.length;
+    if(g.has(k(r-dr,c-dc))||g.has(k(r+dr*n,c+dc*n)))return -1;let x=0;
+    for(let i=0;i<n;i++){const rr=r+dr*i,cc=c+dc*i,cell=g.get(k(rr,cc));
+      if(cell){if(cell.ch!==w[i]||cell[d])return -1;x++}
+      else if(g.has(k(rr+dc,cc+dr))||g.has(k(rr-dc,cc-dr)))return -1}
+    if(x===0||x===n)return -1;
+    const r0=Math.min(b.r0,r),c0=Math.min(b.c0,c),r1=Math.max(b.r1,r+dr*(n-1)),c1=Math.max(b.c1,c+dc*(n-1));
+    if(c1-c0+1>10||r1-r0+1>10)return -1;
+    return x*3-(r1-r0+1)*(c1-c0+1)/10+R();
+  };
+  const put=(w,r,c,d)=>{const dr=d?1:0,dc=d?0:1;for(let i=0;i<w.length;i++){const key=k(r+dr*i,c+dc*i);const cell=g.get(key)||{ch:w[i],0:0,1:0};cell[d]=1;g.set(key,cell)}
+    b={r0:Math.min(b.r0,r),c0:Math.min(b.c0,c),r1:Math.max(b.r1,r+dr*(w.length-1)),c1:Math.max(b.c1,c+dc*(w.length-1))};words.push({w,r,c,d})};
+  put(base,0,0,0);
+  const pool=all.filter(w=>w!==base).map(w=>[w,R()+w.length*.15]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  for(let pass=0;pass<2;pass++)for(const w of pool){
+    if(words.length>=max)break;if(words.some(p=>p.w===w))continue;
+    let top=null;
+    for(const [key,cell] of g){const [r,c]=key.split(',').map(Number);
+      for(let j=0;j<w.length;j++){if(w[j]!==cell.ch)continue;
+        for(const d of [0,1]){if(cell[d])continue;const sr=d?r-j:r,sc=d?c:c-j,s=fit(w,sr,sc,d);if(s>=0&&(!top||s>top.s))top={s,r:sr,c:sc,d}}}}
+    if(top)put(w,top.r,top.c,top.d);
+  }
+  return {words:words.map(p=>({...p,r:p.r-b.r0,c:p.c-b.c0})),h:b.r1-b.r0+1,w:b.c1-b.c0+1};
+}
+
+// ---- stato salvato ----
+let st={lv:1,coins:100,found:[],bonus:[],hints:[]};
+try{const s=JSON.parse(localStorage.getItem('ruota-v1')||'null');if(s&&s.lv)st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('ruota-v1',JSON.stringify(st))}catch(e){}};
+
+let G,letters=[],pos=[],path=[],drag=false;
+const wheel=$('wheel'),svg=$('lines'),gridEl=$('grid');
+
+function load(){
+  G=makeLevel(st.lv);
+  $('lv').textContent=st.lv;
+  letters=[...G.base];const R=rng(st.lv*31+7);
+  for(let i=letters.length-1;i>0;i--){const j=R()*(i+1)|0;[letters[i],letters[j]]=[letters[j],letters[i]]}
+  if(letters.join('')===G.base)letters.push(letters.shift());
+  drawWheel();drawGrid();ui();
+}
+function cellMap(){const m=new Map();G.words.forEach((p,wi)=>{for(let i=0;i<p.w.length;i++){const r=p.r+(p.d?i:0),c=p.c+(p.d?0:i);const key=r+','+c;const o=m.get(key)||{ch:p.w[i],ws:[]};o.ws.push(wi);m.set(key,o)}});return m}
+function drawGrid(){
+  const m=cellMap();
+  gridEl.style.gridTemplateColumns=`repeat(${G.w},minmax(0,1fr))`;
+  const bw=$('grid').parentElement.clientWidth||400;
+  const cell=Math.min(52,(Math.min(bw,520)-4*(G.w-1))/G.w);
+  gridEl.style.setProperty('--gw',(cell*G.w+4*(G.w-1))+'px');gridEl.style.setProperty('--fs',cell*.55+'px');
+  let h='';
+  for(let r=0;r<G.h;r++)for(let c=0;c<G.w;c++){
+    const o=m.get(r+','+c);
+    if(!o){h+='<div></div>';continue}
+    const f=o.ws.some(wi=>st.found.includes(G.words[wi].w)),hn=st.hints.includes(r+','+c);
+    h+=`<div class="t ${f?'f':hn?'h':'e'}" data-k="${r},${c}">${f||hn?o.ch:''}</div>`;
+  }
+  gridEl.innerHTML=h;
+}
+function drawWheel(){
+  wheel.querySelectorAll('.L').forEach(e=>e.remove());
+  const n=letters.length,rad=n<=4?30:n<=5?32:34;pos=[];
+  letters.forEach((ch,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=50+rad*Math.cos(a),y=50+rad*Math.sin(a);pos.push([x,y]);
+    const d=document.createElement('div');d.className='L';d.textContent=ch;d.style.left=x+'%';d.style.top=y+'%';d.dataset.i=i;wheel.appendChild(d)});
+}
+function ui(){
+  $('coins').textContent=st.coins;$('bn').textContent=st.bonus.length;
+  $('info').textContent=`${st.found.filter(w=>G.words.some(p=>p.w===w)).length} di ${G.words.length} parole`;
+  $('hint').disabled=st.coins<25;
+}
+// ---- trascinamento ----
+function hit(e){const r=wheel.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  for(let i=0;i<pos.length;i++){const dx=x-pos[i][0],dy=y-pos[i][1];if(dx*dx+dy*dy<11.5*11.5)return{i,x,y}}return{i:-1,x,y}}
+function lines(x,y){
+  const pts=path.map(i=>pos[i]);if(drag&&x!=null)pts.push([x,y]);
+  svg.setAttribute('viewBox','0 0 100 100');
+  svg.innerHTML=pts.length>1?`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ffc94a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`:'';
+  wheel.querySelectorAll('.L').forEach(d=>d.classList.toggle('on',path.includes(+d.dataset.i)));
+  const cur=$('cur');cur.className='';cur.textContent=path.map(i=>letters[i]).join('');
+}
+wheel.addEventListener('pointerdown',e=>{const h=hit(e);if(h.i<0)return;drag=true;path=[h.i];wheel.setPointerCapture(e.pointerId);lines(h.x,h.y)});
+wheel.addEventListener('pointermove',e=>{if(!drag)return;const h=hit(e);
+  if(h.i>=0){if(path.length>1&&path[path.length-2]===h.i)path.pop();else if(!path.includes(h.i))path.push(h.i)}
+  lines(h.x,h.y)});
+const end=()=>{if(!drag)return;drag=false;const w=path.map(i=>letters[i]).join('');path=[];lines();submit(w)};
+wheel.addEventListener('pointerup',end);wheel.addEventListener('pointercancel',end);
+// tastiera su computer
+let typed='';
+document.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('on')){if(e.key==='Enter')$('ovb').click();return}
+  const k=e.key.toUpperCase();
+  if(/^[A-Z]$/.test(k)){const m=cnt(letters.join(''));if(fits(typed+k,m)){typed+=k;$('cur').className='';$('cur').textContent=typed}}
+  else if(e.key==='Backspace'){typed=typed.slice(0,-1);$('cur').textContent=typed}
+  else if(e.key==='Enter'){const w=typed;typed='';submit(w)}
+});
+function flashWord(w,cls){const c=$('cur');c.textContent=w;c.className=cls;clearTimeout(c._t);c._t=setTimeout(()=>{c.textContent='';c.className=''},900)}
+function submit(w){
+  if(w.length<3){$('cur').textContent='';return}
+  const inGrid=G.words.some(p=>p.w===w);
+  if(inGrid){
+    if(st.found.includes(w)){flashWord(w,'dup');return}
+    st.found.push(w);save();drawGrid();ui();flashWord(w,'');
+    if(G.words.every(p=>st.found.includes(p.w)))setTimeout(win,600);
+    return;
+  }
+  if(DICT.has(w)&&fits(w,cnt(G.base))){
+    if(st.bonus.includes(w)){flashWord(w,'dup');return}
+    st.bonus.push(w);st.coins+=1;save();ui();flashWord(w,'bon');return;
+  }
+  flashWord(w,'no');
+}
+function win(){
+  const bonus=10+Math.max(0,st.lv/20|0);
+  st.coins+=bonus;
+  const extra=G.all.filter(w=>!G.words.some(p=>p.w===w));
+  $('ovh').textContent='Livello '+st.lv+' superato!';
+  $('ovp').textContent=`+${bonus} monete. `+(extra.length?`Altre parole possibili: ${extra.slice(0,12).join(', ')}${extra.length>12?'…':''}`:'');
+  st.lv++;st.found=[];st.bonus=[];st.hints=[];save();
+  $('ov').classList.add('on');
+}
+$('ovb').onclick=()=>{$('ov').classList.remove('on');load()};
+$('mix').onclick=()=>{for(let i=letters.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[letters[i],letters[j]]=[letters[j],letters[i]]}
+  wheel.querySelectorAll('.L').forEach(d=>{d.textContent=letters[+d.dataset.i]})};
+$('hint').onclick=()=>{
+  if(st.coins<25)return;
+  const m=cellMap();const free=[];
+  for(const [key,o] of m){if(st.hints.includes(key))continue;if(o.ws.some(wi=>st.found.includes(G.words[wi].w)))continue;free.push(key)}
+  if(!free.length)return;
+  const key=free[Math.random()*free.length|0];st.hints.push(key);st.coins-=25;
+  // se una parola è tutta rivelata, conta come trovata
+  G.words.forEach(p=>{if(st.found.includes(p.w))return;let all=true;for(let i=0;i<p.w.length;i++){const k=(p.r+(p.d?i:0))+','+(p.c+(p.d?0:i));const o=m.get(k);if(!st.hints.includes(k)&&!o.ws.some(wi=>st.found.includes(G.words[wi].w)))all=false}if(all)st.found.push(p.w)});
+  save();drawGrid();ui();
+  if(G.words.every(p=>st.found.includes(p.w)))setTimeout(win,600);
+};
+$('bonus').onclick=()=>{$('ovh').textContent='Parole bonus';$('ovp').textContent=st.bonus.length?st.bonus.join(', '):'Nessuna ancora: trova parole valide che non stanno nello schema.';$('ovb').textContent='Chiudi';$('ovb').onclick=()=>{$('ov').classList.remove('on');$('ovb').textContent='Avanti';$('ovb').onclick=()=>{$('ov').classList.remove('on');load()}};$('ov').classList.add('on')};
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawGrid,150)});
+load();
+}
+</script>
+</body>
+</html>

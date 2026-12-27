@@ -1,0 +1,661 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Museo dei Suoni PC</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Layout: desktop 1995 a tutto schermo, una finestra Esplora risorse + Registratore, barra delle applicazioni in basso. */
+:root{
+  --desk:#008080; --face:#c0c0c0; --navy:#000080; --navy2:#1084d0;
+  --hi:#ffffff; --lt:#dfdfdf; --sh:#808080; --dk:#0a0a0a;
+  --ink:#000000; --paper:#ffffff; --scope:#39ff6a; --scope-dim:#0f6a2c; --crt:#031006; --amber:#ffb000; --tip:#ffffe1;
+  --ui:"MS Sans Serif","Microsoft Sans Serif","Pixelated MS Sans Serif",Tahoma,Geneva,Arial,sans-serif;
+  --lcd:"VT323","Lucida Console",Consolas,monospace;
+  --out:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--sh),inset 2px 2px var(--lt);
+  --in:inset -1px -1px var(--hi),inset 1px 1px var(--sh),inset -2px -2px var(--lt),inset 2px 2px var(--dk);
+  --press:inset -1px -1px var(--hi),inset 1px 1px var(--dk),inset -2px -2px var(--lt),inset 2px 2px var(--sh);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+h3,p{margin:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:13px/1.25 var(--ui);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:none}
+button,select,input{font:inherit;color:var(--ink)}
+.desktop{flex:1;min-height:0;overflow:auto;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center}
+.win{background:var(--face);box-shadow:var(--out);padding:3px;display:flex;flex-direction:column;gap:3px;width:100%;max-width:1120px;min-height:500px;height:100%;min-width:0}
+.win[hidden]{display:none}
+.desktop.max{padding:0}.desktop.max .win{max-width:none}
+.bar{background:linear-gradient(90deg,var(--navy),var(--navy2));color:var(--hi);display:flex;align-items:center;gap:6px;padding:3px 3px 3px 4px;font-weight:700;min-width:0}
+.bar .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb{width:18px;height:16px;padding:0;background:var(--face);border:0;box-shadow:var(--out);display:grid;place-items:center;flex:none;cursor:pointer}
+.wb:active{box-shadow:var(--press)}
+.btn{background:var(--face);border:0;box-shadow:var(--out);padding:5px 10px;min-height:27px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:active,.btn[aria-pressed="true"]{box-shadow:var(--press)}
+.btn[aria-pressed="true"]{background:repeating-conic-gradient(var(--hi) 0 25%,var(--face) 0 50%) 0 0/2px 2px}
+.btn:disabled{color:var(--sh);text-shadow:1px 1px var(--hi);cursor:default}
+.btn.pri{outline:1px solid var(--dk);outline-offset:-1px;font-weight:700}
+:focus-visible{outline:1px dotted var(--ink);outline-offset:-4px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px}
+.sep{width:2px;align-self:stretch;margin:2px 3px;border-left:1px solid var(--sh);border-right:1px solid var(--hi)}
+.field{display:inline-flex;align-items:center;gap:5px}
+select,input[type=search]{background:var(--paper);border:0;box-shadow:var(--in);padding:4px 5px;height:25px;border-radius:0;min-width:0}
+input[type=range]{width:90px;accent-color:var(--navy)}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:4px;padding:2px}
+.scopewrap{box-shadow:var(--in);padding:2px;background:var(--crt);min-width:0}
+#scope{display:block;width:100%;height:112px;cursor:pointer;touch-action:none}
+.lcd{background:var(--crt);box-shadow:var(--in);color:var(--scope);font:18px/1.05 var(--lcd);padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;gap:3px}
+.lcd b{font-weight:400;font-size:40px;line-height:.95;font-variant-numeric:tabular-nums}
+.lcd .am{color:var(--amber)}
+.lcd span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:206px minmax(0,1fr);gap:3px}
+.tree,.list{background:var(--paper);box-shadow:var(--in);padding:3px;overflow:auto;min-height:0}
+.tree h3{font:inherit;font-weight:700;padding:6px 4px 3px;color:var(--sh)}
+.tree h3:first-child{padding-top:2px}
+.tree button{display:flex;gap:5px;align-items:center;background:none;border:0;padding:2px 4px 2px 10px;width:100%;text-align:left;cursor:pointer;min-height:22px}
+.tree button .c{margin-left:auto;color:var(--sh);font-variant-numeric:tabular-nums}
+.tree button[aria-current="true"]{background:var(--navy);color:var(--hi)}
+.tree button[aria-current="true"] .c{color:var(--lt)}
+.right{display:flex;flex-direction:column;gap:3px;min-height:0;min-width:0}
+.list{flex:1;padding:0 2px 2px}
+.lhead,.row{display:grid;grid-template-columns:20px minmax(0,1fr) 44px 52px 84px;gap:6px;align-items:center}
+.lhead{position:sticky;top:0;background:var(--face);box-shadow:var(--out);padding:3px 5px;z-index:1;font-weight:400}
+.row{background:none;border:0;width:100%;text-align:left;padding:2px 5px;min-height:23px;cursor:pointer}
+.row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .y,.row .d,.lhead .y,.lhead .d{text-align:right;font-variant-numeric:tabular-nums}
+.row[aria-selected="true"]{background:var(--navy);color:var(--hi)}
+.row.playing .n::after{content:" ♪"}
+.tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:18px;color:var(--sh)}
+.props{box-shadow:var(--in);background:var(--tip);padding:7px 9px;min-height:82px;max-height:112px;overflow:auto}
+.props strong{display:block}
+.props .g{color:#444;margin-bottom:3px}
+.props .ins{display:inline-block;background:var(--navy);color:var(--hi);padding:0 4px;margin-right:4px}
+.status{display:flex;gap:3px}
+.status div{box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi);padding:2px 6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status div:first-child{flex:1}
+.task{flex:none;background:var(--face);box-shadow:inset 0 1px var(--lt),inset 0 2px var(--hi);display:flex;align-items:center;gap:4px;padding-block:4px;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px));position:relative;z-index:5;min-width:0}
+.start{font-weight:700;padding:3px 7px}
+.tbtn{flex:0 1 220px;min-width:0;justify-content:flex-start;overflow:hidden}
+.tbtn span{overflow:hidden;text-overflow:ellipsis}
+.tray{margin-left:auto;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi);padding:4px 8px;display:flex;gap:7px;align-items:center;font-variant-numeric:tabular-nums;flex:none}
+.menu{position:fixed;left:max(4px,env(safe-area-inset-left,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));background:var(--face);box-shadow:var(--out);padding:3px;display:flex;z-index:20;max-height:calc(100% - 60px);width:250px;max-width:calc(100% - 16px)}
+.menu .band{background:linear-gradient(0deg,var(--navy),var(--navy2));color:var(--lt);writing-mode:vertical-rl;transform:rotate(180deg);font:700 19px var(--ui);padding:8px 5px;white-space:nowrap}
+.menu .its{flex:1;display:flex;flex-direction:column;overflow:auto;min-width:0}
+.menu button{background:none;border:0;display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--navy);color:var(--hi)}
+.menu hr{width:100%;border:0;border-top:1px solid var(--sh);border-bottom:1px solid var(--hi);margin:3px 0}
+.scrim{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px}
+.dlg{background:var(--face);box-shadow:var(--out),3px 3px 0 rgba(0,0,0,.35);padding:3px;width:420px;max-width:100%}
+.dlg .body{padding:12px;display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto}
+.dlg .acts{display:flex;justify-content:flex-end;gap:6px;padding:0 12px 12px}
+.prog{height:20px;box-shadow:var(--in);padding:3px;background:var(--face)}
+.prog i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--navy) 0 9px,transparent 9px 11px)}
+svg.i{width:16px;height:16px;flex:none;shape-rendering:crispEdges}
+@media (max-width:760px){
+  .desktop{padding-block:6px}
+  .win{min-height:560px}
+  .panes{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .tree{display:flex;overflow-x:auto;gap:2px;padding:3px}
+  .tree h3{display:none}
+  .tree button{width:auto;flex:none;padding:3px 8px}
+  .tree button .c{display:none}
+  .player{grid-template-columns:minmax(0,1fr)}
+  #scope{height:78px}
+  .lcd{flex-direction:row;align-items:center}
+  .lcd b{font-size:30px;flex:none}
+  .lhead,.row{grid-template-columns:20px minmax(0,1fr) 38px 44px}
+  .tag{display:none}
+  .props{min-height:64px;max-height:86px}
+  .hide-s{display:none}
+  .sep{display:none}
+  .tools .btn{padding:5px 8px}
+  input[type=range]{width:70px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="desktop" id="desktop">
+  <section class="win" id="win" aria-label="Museo dei Suoni PC">
+    <div class="bar">
+      <svg class="i" viewBox="0 0 16 16"><use href="#ic-ambiente"/></svg>
+      <div class="t" id="wintitle">Museo dei Suoni PC</div>
+      <button class="wb" id="bmin" aria-label="Riduci a icona"><svg width="8" height="8" viewBox="0 0 8 8"><rect y="6" width="6" height="2"/></svg></button>
+      <button class="wb" id="bmax" aria-label="Ingrandisci"><svg width="9" height="9" viewBox="0 0 9 9"><path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg></button>
+      <button class="wb" id="bclose" aria-label="Chiudi e ferma l'audio"><svg width="8" height="8" viewBox="0 0 8 8"><path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v2h1v1h1v1h1v1H6V7H5V6H3v1H2v1H0V7h1V6h1V5h1V3H2V2H1V1H0z"/></svg></button>
+    </div>
+
+    <div class="tools">
+      <button class="btn pri" id="bplay"><svg width="10" height="10" viewBox="0 0 10 10"><path id="bplayi" d="M1 0h2v1h2v1h2v1h2v1h1v2H9v1H7v1H5v1H3v1H1z"/></svg><span id="bplayt">Riproduci</span></button>
+      <button class="btn" id="bprev" aria-label="Suono precedente">|◄</button>
+      <button class="btn" id="bnext" aria-label="Suono successivo">►|</button>
+      <button class="btn" id="bloop" aria-pressed="false">Ripeti</button>
+      <button class="btn" id="bjourney" aria-pressed="false">Viaggio nel tempo</button>
+      <span class="sep"></span>
+      <label class="field"><span>Volume</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+      <label class="field"><span>Ascolta da</span>
+        <select id="env">
+          <option value="clean">Segnale pulito</option>
+          <option value="beige">Casse da PC beige</option>
+          <option value="room">Ufficio del 1995</option>
+          <option value="phone">Cornetta del telefono</option>
+        </select>
+      </label>
+      <span class="sep"></span>
+      <button class="btn pri" id="bexp"><svg class="i" viewBox="0 0 16 16"><use href="#ic-disco"/></svg>Esporta MP3</button>
+      <button class="btn" id="bexpall">Esporta cartella</button>
+    </div>
+
+    <div class="player">
+      <div class="scopewrap"><canvas id="scope" aria-label="Forma d'onda: clicca per spostarti nel suono"></canvas></div>
+      <div class="lcd" aria-live="off">
+        <b id="clock">00:00.0</b>
+        <span id="lcdname">—</span>
+        <span class="am" id="lcdinfo">44,1 kHz STEREO</span>
+      </div>
+    </div>
+
+    <div class="panes">
+      <nav class="tree" id="tree" aria-label="Cartelle"></nav>
+      <div class="right">
+        <div class="tools" style="padding:0">
+          <label class="field" style="flex:1;min-width:0"><span>Trova</span><input id="q" type="search" placeholder="modem, floppy, 1998…" style="flex:1;width:0;min-width:0"></label>
+        </div>
+        <div class="list" id="list" role="listbox" aria-label="Suoni" tabindex="-1"></div>
+        <div class="props" id="props" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="status"><div id="st1"></div><div id="st2" class="hide-s">MP3 192 kbps</div></div>
+  </section>
+</div>
+
+<div class="menu" id="menu" hidden></div>
+<footer class="task">
+  <button class="btn start" id="bstart" aria-expanded="false"><svg class="i" viewBox="0 0 16 16"><use href="#ic-ambiente"/></svg>Avvio</button>
+  <span class="sep"></span>
+  <button class="btn tbtn" id="btask" aria-pressed="true"><svg class="i" viewBox="0 0 16 16"><use href="#ic-ambiente"/></svg><span>Museo dei Suoni PC</span></button>
+  <div class="tray"><svg class="i" viewBox="0 0 16 16"><use href="#ic-musica"/></svg><span id="tclock">--:--</span></div>
+</footer>
+<div id="dlghost"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ic-boot" viewBox="0 0 16 16"><path fill="#008000" d="M2 2h12v9H2z"/><path fill="#fff" d="M4 4h4v1H4zM4 6h7v1H4zM4 8h2v1H4z"/><path fill="#808080" d="M1 12h14v2H1z"/><path d="M1 1h14v1H1zM1 2h1v9H1zM14 2h1v9h-1z"/></symbol>
+  <symbol id="ic-musica" viewBox="0 0 16 16"><path fill="#808080" d="M2 6h3v4H2z"/><path d="M5 5h1V4h1V3h1V2h1v12H8v-1H7v-1H6v-1H5z"/><path fill="#000080" d="M11 6h1v1h1v2h-1v1h-1V9h1V7h-1zM13 4h1v1h1v6h-1v1h-1v-1h1V5h-1z"/></symbol>
+  <symbol id="ic-modem" viewBox="0 0 16 16"><path fill="#c0c0c0" d="M1 7h14v6H1z"/><path d="M1 6h14v1H1zM0 7h1v6H0zM15 7h1v6h-1zM1 13h14v1H1z"/><path fill="#00c000" d="M3 10h1v1H3zM5 10h1v1H5z"/><path fill="#ff0000" d="M7 10h1v1H7z"/><path fill="#000080" d="M6 2h1v4H6zM9 3h1v3H9zM7 2h3v1H7z"/></symbol>
+  <symbol id="ic-disco" viewBox="0 0 16 16"><path fill="#000080" d="M2 2h12v12H2z"/><path fill="#c0c0c0" d="M5 2h6v4H5z"/><path fill="#000" d="M8 3h2v2H8z"/><path fill="#fff" d="M4 8h8v6H4z"/><path fill="#808080" d="M5 10h6v1H5zM5 12h6v1H5z"/></symbol>
+  <symbol id="ic-stampa" viewBox="0 0 16 16"><path fill="#fff" d="M4 1h8v5H4zM4 11h8v4H4z"/><path d="M4 1h8v1H4zM4 14h8v1H4z"/><path fill="#c0c0c0" d="M1 6h14v6H1z"/><path d="M1 6h14v1H1zM1 11h14v1H1zM0 7h1v4H0zM15 7h1v4h-1z"/><path fill="#00c000" d="M12 8h2v1h-2z"/></symbol>
+  <symbol id="ic-input" viewBox="0 0 16 16"><path fill="#c0c0c0" d="M1 5h14v8H1z"/><path d="M1 4h14v1H1zM0 5h1v8H0zM15 5h1v8h-1zM1 13h14v1H1z"/><path fill="#fff" d="M2 6h2v2H2zM5 6h2v2H5zM8 6h2v2H8zM11 6h3v2h-3zM3 9h10v2H3z"/></symbol>
+  <symbol id="ic-sistema" viewBox="0 0 16 16"><path fill="#c0c0c0" d="M1 2h14v12H1z"/><path fill="#000080" d="M2 3h12v2H2z"/><path fill="#fff" d="M2 6h12v7H2z"/><path d="M1 1h14v1H1zM1 14h14v1H1zM0 2h1v12H0zM15 2h1v12h-1z"/><path fill="#808080" d="M4 8h8v1H4zM4 10h5v1H4z"/></symbol>
+  <symbol id="ic-ambiente" viewBox="0 0 16 16"><path fill="#fff" d="M3 1h10v14H3z"/><path d="M2 1h1v14H2zM13 1h1v14h-1zM3 0h10v1H3zM3 15h10v1H3z"/><path fill="#808080" d="M5 3h6v1H5zM5 5h6v1H5z"/><path fill="#000080" d="M6 8h4v1H6zM5 9h1v4H5zM10 9h1v4h-1zM6 13h4v1H6z"/><path fill="#00c000" d="M7 10h2v2H7z"/></symbol>
+  <symbol id="ic-folder" viewBox="0 0 16 16"><path fill="#ffd34d" d="M1 4h14v10H1z"/><path fill="#c9a227" d="M1 3h6v1H1z"/><path d="M1 14h14v1H1zM15 5h1v9h-1z"/><path fill="#fff6c9" d="M1 5h14v1H1z"/></symbol>
+</defs></svg>
+
+<script>
+"use strict";
+/* ============ MOTORE AUDIO: tutto sintetizzato, nessun campione registrato ============ */
+const SR=44100;
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const midi=n=>{const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);const b={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]];return 12*(+m[3]+1)+b+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+const hz=n=>typeof n==='number'?n:440*Math.pow(2,(midi(n)-69)/12);
+
+class Synth{
+  constructor(ctx,id){
+    this.c=ctx;this.r=rng(hash(id));this.out=ctx.createGain();this.out.connect(ctx.destination);
+    const b=ctx.createBuffer(1,SR*3,SR),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=this.r()*2-1;this.nb=b;
+  }
+  rnd(a=1,b){return b===undefined?this.r()*a:a+this.r()*(b-a)}
+  pick(a){return a[Math.floor(this.r()*a.length)]}
+  gainEnv(t,d,g,o={}){
+    const n=this.c.createGain(),p=n.gain,a=o.a??.002,r=o.r??.004;
+    if(o.exp){p.setValueAtTime(.0001,t);p.linearRampToValueAtTime(g,t+a);p.exponentialRampToValueAtTime(.0005,t+Math.max(d,a+.001))}
+    else{p.setValueAtTime(0,t);p.linearRampToValueAtTime(g,t+a);p.setValueAtTime(g,t+Math.max(a,d-r));p.linearRampToValueAtTime(0,t+d)}
+    let last=n;
+    if(o.pan!==undefined){const q=this.c.createStereoPanner();q.pan.value=o.pan;n.connect(q);last=q}
+    last.connect(o.dest||this.out);return n;
+  }
+  tone(f,t,d,g=.2,o={}){
+    const s=this.c.createOscillator();s.type=o.type||'square';s.frequency.setValueAtTime(hz(f),t);
+    if(o.det)s.detune.value=o.det;
+    if(o.to)s.frequency.exponentialRampToValueAtTime(hz(o.to),t+(o.tt||d));
+    s.connect(this.gainEnv(t,d,g,o));s.start(t);s.stop(t+d+.01);return s;
+  }
+  nz(t,d,g=.2,o={}){
+    const s=this.c.createBufferSource();s.buffer=this.nb;s.loop=true;let last=s;
+    if(o.f){const fl=this.c.createBiquadFilter();fl.type=o.ft||'bandpass';fl.frequency.setValueAtTime(o.f,t);fl.Q.value=o.q??1;if(o.to)fl.frequency.exponentialRampToValueAtTime(o.to,t+(o.tt||d));s.connect(fl);last=fl}
+    last.connect(this.gainEnv(t,d,g,o));s.start(t,this.r()*2.5);s.stop(t+d+.01);return s;
+  }
+  hit(t,g=.3,f=2500,d=.015,o={}){return this.nz(t,d,g,{f,q:o.q??1.2,exp:true,a:.0004,...o})}
+  thump(t,g=.4,f=110,d=.09,o={}){this.tone(f*2.2,t,d,g,{type:'sine',to:f,tt:d*.5,exp:true,a:.001,...o});this.hit(t,g*.45,1400,.012,o)}
+  bus(type,f,q=.7,g=1,dest){const fl=this.c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const v=this.c.createGain();v.gain.value=g;v.connect(fl);fl.connect(dest||this.out);return v}
+  chain(...nodes){for(let i=0;i<nodes.length-1;i++)nodes[i].connect(nodes[i+1]);return nodes[0]}
+  shaper(k=3){const w=this.c.createWaveShaper(),c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}w.curve=c;return w}
+  /* altoparlantino del PC: piccolo cono, risonanza stretta e un filo di distorsione */
+  spk(){if(this._spk)return this._spk;const hp=this.c.createBiquadFilter();hp.type='highpass';hp.frequency.value=320;const pk=this.c.createBiquadFilter();pk.type='peaking';pk.frequency.value=1900;pk.gain.value=7;pk.Q.value=1.2;const lp=this.c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6200;this.chain(hp,pk,this.shaper(1.6),lp,this.out);return this._spk=hp}
+  /* linea telefonica: banda 300-3400 Hz */
+  line(){if(this._line)return this._line;const hp=this.c.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;hp.Q.value=.8;const lp=this.c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3500;lp.Q.value=.8;const lp2=this.c.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=3700;this.chain(hp,this.shaper(1.3),lp,lp2,this.out);return this._line=hp}
+  room(sec=2.2,wet=.35){
+    if(this._room)return this._room;const n=this.c.createGain(),cv=this.c.createConvolver(),w=this.c.createGain(),len=Math.floor(SR*sec),ir=this.c.createBuffer(2,len,SR);
+    for(let c=0;c<2;c++){const b=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const x=(this.r()*2-1)*Math.pow(1-i/len,3.2);lp+=(x-lp)*(.55-.42*i/len);b[i]=lp}}
+    cv.buffer=ir;w.gain.value=wet;n.connect(this.out);n.connect(cv);cv.connect(w);w.connect(this.out);return this._room=n;
+  }
+  pcm(t,d,fn,g=.3,o={}){
+    const n=Math.floor(d*SR),b=this.c.createBuffer(1,n,SR),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=fn(i/SR,i);
+    const s=this.c.createBufferSource();s.buffer=b;s.connect(this.gainEnv(t,d,g,{a:o.a??.003,r:o.r??.005,...o}));s.start(t);
+  }
+  fm(t,f,d,g=.2,ratio=2,idx=1.5,o={}){
+    f=hz(f);const c=this.c.createOscillator(),m=this.c.createOscillator(),mg=this.c.createGain();c.type=o.type||'sine';c.frequency.value=f;m.frequency.value=f*ratio;
+    mg.gain.setValueAtTime(f*idx,t);mg.gain.exponentialRampToValueAtTime(Math.max(1,f*idx*(o.fall??.15)),t+d);m.connect(mg);mg.connect(c.frequency);
+    c.connect(this.gainEnv(t,d,g,{exp:o.sustain?false:true,a:o.a??.004,r:o.r??.06,pan:o.pan,dest:o.dest}));c.start(t);m.start(t);c.stop(t+d+.01);m.stop(t+d+.01);
+  }
+  bell(f,t,d=1.8,g=.2,o={}){f=hz(f);const de=o.dest||this.room();this.tone(f,t,d,g,{type:'sine',exp:true,a:o.a??.006,dest:de,pan:o.pan});this.tone(f*2,t,d*.6,g*.3,{type:'sine',exp:true,a:.004,dest:de,pan:o.pan});this.tone(f*3.01,t,d*.3,g*.12,{type:'sine',exp:true,a:.003,dest:de,pan:o.pan})}
+  pad(notes,t,d,g=.08,o={}){
+    const lp=this.c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(o.cut0||400,t);lp.frequency.exponentialRampToValueAtTime(o.cut1||2600,t+d*.6);lp.frequency.exponentialRampToValueAtTime(o.cut0||500,t+d);lp.Q.value=o.q||.8;lp.connect(o.dest||this.room());
+    for(const n of notes)for(const det of[-7,7]){this.tone(n,t,d,g,{type:o.type||'sawtooth',det,a:o.a??d*.35,r:o.r??d*.45,dest:lp,pan:det<0?-.45:.45})}
+  }
+  motor(t,d,f0,f1,up,g,o={}){const lp=this.bus('lowpass',o.cut||700,.9,1);for(const[h,v]of[[1,1],[2,.55],[3,.3],[o.hh||6,o.hv??.18]])this.tone(f0*h,t,d,g*v,{type:h===1?'sawtooth':'triangle',to:f1*h,tt:up,a:o.a??Math.min(up,.25),r:o.r??.5,dest:h>3?this.out:lp,pan:o.pan})}
+  fan(t,d,g=.2,f=70,o={}){this.nz(t,d,g,{f:o.cut||1400,ft:'lowpass',q:.4,a:o.a??.9,r:o.r??.8});this.nz(t,d,g*.45,{f:o.air||420,q:.7,a:o.a??.9,r:o.r??.8});this.tone(f,t,d,g*.32,{type:'triangle',a:o.a??.9,r:o.r??.8});this.tone(f*5,t,d,g*.09,{type:'sine',a:o.a??.9,r:o.r??.8})}
+  /* FSK: un bit per volta, come i modem V.21 e Bell 103 */
+  fsk(t,d,f0,f1,baud,g,dest,alt){const s=this.c.createOscillator();s.type='sine';const n=Math.floor(d*baud);for(let i=0;i<n;i++){const bit=alt?(i%2):(this.r()>.5?1:0);s.frequency.setValueAtTime(bit?f1:f0,t+i/baud)}s.connect(this.gainEnv(t,d,g,{dest,a:.006,r:.008}));s.start(t);s.stop(t+d+.01)}
+  psk(t,d,fc,baud,g,dest,o={}){const self=this;let ph=0,last=-1;this.pcm(t,d,tt=>{const k=Math.floor(tt*baud);if(k!==last){last=k;ph=self.r()*(o.states||4)|0;ph*=2*Math.PI/(o.states||4)}return Math.sin(2*Math.PI*fc*tt+ph)*(o.am?.65+.35*Math.sin(tt*o.am):1)},g,{dest})}
+  mel(str,step,t,cb){for(const tok of str.trim().split(/\s+/)){const[n,m]=tok.split('*'),l=step*(+m||1);if(n!=='-')cb(n,t,l);t+=l}return t}
+  /* arpeggio rapidissimo su un solo canale, il trucco delle chiptune C64 */
+  arp(notes,t,d,g,rate=50,o={}){const s=this.c.createOscillator();s.type=o.type||'square';const n=Math.floor(d*rate);for(let i=0;i<n;i++)s.frequency.setValueAtTime(hz(notes[i%notes.length]),t+i/rate);s.connect(this.gainEnv(t,d,g,{a:.002,r:o.r??.03,dest:o.dest,pan:o.pan}));s.start(t);s.stop(t+d+.01)}
+}
+
+/* — blocchi riutilizzati — */
+const dtmfT={1:[697,1209],2:[697,1336],3:[697,1477],4:[770,1209],5:[770,1336],6:[770,1477],7:[852,1209],8:[852,1336],9:[852,1477],0:[941,1336]};
+function dial(s,t,num,on=.09,off=.07){const L=s.line();for(const ch of num){const[a,b]=dtmfT[ch];s.tone(a,t,on,.22,{type:'sine',dest:L});s.tone(b,t,on,.25,{type:'sine',dest:L});t+=on+off}return t}
+function offhook(s,t){s.thump(t,.25,180,.03);s.hit(t+.015,.3,2000,.02)}
+function ansam(s,t,d,g=.3){const L=s.line();let ph=1;s.pcm(t,d,tt=>{ph=Math.floor(tt/.45)%2?-1:1;return ph*Math.sin(2*Math.PI*2100*tt)*(.82+.18*Math.sin(2*Math.PI*15*tt))},g,{dest:L})}
+function multitone(s,t,d,g=.035){const L=s.line();for(let f=150;f<=3750;f+=150){if(f===900||f===1200||f===1800||f===2400)continue;s.tone(f,t,d,g,{type:'sine',dest:L,a:.004,r:.01})}}
+function hiss(s,t,d,g=.3,bright=1){const L=s.line();s.nz(t,d,g,{dest:L,f:1800*bright,q:.25,a:.01,r:.02})}
+function floppyMotor(s,t,d,f=5,g=.08){s.tone(f*18,t,d,g,{type:'sawtooth',a:.15,r:.2,dest:s.bus('lowpass',340)});s.nz(t,d,g*.25,{f:800,q:.7,a:.15,r:.2})}
+function floppySeek(s,t,steps,rate,g=.34,fr=1450){for(let i=0;i<steps;i++){const q=t+i/rate;s.hit(q,g,fr+s.rnd(-120,120),.008,{q:2.5});s.tone(rate*1.0,q,.006,g*.28,{type:'square'})}return t+steps/rate}
+function floppyRead(s,t,d,g=.1){const dx=s.bus('bandpass',1050,1.4);s.tone(90,t,d,g,{type:'sawtooth',dest:dx,a:.01,r:.01});s.nz(t,d,g*.2,{f:2500,q:.8})}
+function chatter(s,t,d,dens=22,g=.28,fr=3300){let q=t;const end=t+d;while(q<end){const b=s.r()<.25?s.rnd(.05,.2):0;q+=b+s.rnd(.2,1.6)/dens;if(q>=end)break;s.hit(q,g*s.rnd(.5,1),fr+s.rnd(-500,700),.006,{q:3,pan:s.rnd(-.15,.15)});if(s.r()<.3)s.hit(q+.0065,g*.5,fr*.6,.005,{q:2})}}
+function hddWhine(s,t,d,rpm,g,o={}){const f=rpm/60;s.tone(f,t,d,g,{type:'sine',a:o.a??.2,r:.2});s.tone(f*2,t,d,g*.45,{type:'sine',a:o.a??.2,r:.2});s.tone(f*30,t,d,g*.09,{type:'sine',a:o.a??.2,r:.2});s.nz(t,d,g*.22,{f:3200,q:.5,a:o.a??.2,r:.2})}
+function matrix(s,t,d,o={}){
+  const{colHz=800,f1=2300,f2=4300,g=.45,lines=3,pause=.34}=o;const lineD=(d-(lines*pause))/lines;let ty=t;
+  for(let l=0;l<lines;l++){
+    const pat=[];let amp=0,col=-1;const rr=s.r;let word=rr()>.15;
+    s.pcm(ty,lineD,(tt)=>{const k=Math.floor(tt*colHz);if(k!==col){col=k;if(k%32===0)word=rr()>.14;amp=word?(.25+rr()*.75):0}const ph=(tt*colHz)%1;return amp*Math.exp(-ph*5.5)*(Math.sin(2*Math.PI*f1*ph/colHz)*.8+Math.sin(2*Math.PI*f2*ph/colHz)*.45)},g,{pan:-.5+l%2});
+    s.tone(colHz/8,ty,lineD,g*.09,{type:'sawtooth',dest:s.bus('lowpass',900)});
+    ty+=lineD;
+    s.tone(180,ty,pause*.85,g*.18,{type:'sawtooth',to:90,dest:s.bus('lowpass',1200)});
+    for(let i=0;i<4;i++)s.hit(ty+pause*.5+i*.022,g*.38,1400,.01);
+    ty+=pause;
+  }
+}
+function keys(s,t,d,o={}){const{rate=7,dn=[.5,2300,.018],up=[.32,3100,.012],low=.3,lowF=240,spaceP=.12,lvl=.42}=o;let q=t;while(q<t+d){const sp=s.r()<spaceP,g=lvl*s.rnd(.72,1);s.hit(q,g*dn[0]*(sp?1.3:1),dn[1]*(sp?.72:1),dn[2],{q:1.5,pan:s.rnd(-.25,.25)});s.tone(lowF*(sp?.75:1),q,.03,g*low,{type:'sine',exp:true,a:.001});if(up)s.hit(q+s.rnd(.055,.09),g*up[0],up[1],up[2],{q:2});q+=(.6+s.r()*.9)/rate+(s.r()<.08?.3:0)}}
+function handshake(s,t,kind){
+  const L=s.line();
+  if(kind===56){
+    offhook(s,t);t+=.1;s.tone(425,t,.2,.25,{type:'sine',dest:L});s.tone(425,t+.4,.6,.25,{type:'sine',dest:L});t+=1.2;
+    t=dial(s,t,'0226415')+.2;
+    s.tone(425,t,1,.2,{type:'sine',dest:L});t+=1.6;
+    s.hit(t,.25,1800,.02);t+=.2;
+    ansam(s,t,2.6);t+=2.7;
+    s.fsk(t,.75,980,1180,300,.25,L);t+=.15;s.fsk(t,.6,1650,1850,300,.2,L);t+=.7;
+    s.tone(2400,t,.32,.2,{type:'sine',dest:L});s.tone(1200,t+.32,.26,.2,{type:'sine',dest:L});t+=.6;
+    s.psk(t,.35,1200,600,.2,L,{states:2});s.psk(t+.2,.3,2400,600,.13,L,{states:2});t+=.55;
+    s.tone(1200,t,.18,.2,{type:'sine',dest:L});t+=.25;
+    multitone(s,t,.17,.05);t+=.32;multitone(s,t,.17,.05);t+=.32;multitone(s,t,.42,.045);t+=.5;
+    s.tone(2743,t,.34,.18,{type:'sine',dest:L});s.tone(1829,t+.12,.22,.12,{type:'sine',dest:L});t+=.42;
+    s.psk(t,1.05,1920,2400,.24,L);t+=1.1;
+    hiss(s,t,.5,.3,1.25);t+=.55;
+    s.psk(t,.32,1000,8000/3,.26,L,{states:2});s.psk(t+.3,.3,3000,3429,.22,L);t+=.62;
+    hiss(s,t,1.4,.3,1);s.pcm(t,1.4,tt=>Math.sin(2*Math.PI*(2000+900*Math.sin(tt*9))*tt),.04,{dest:L});t+=1.42;
+    hiss(s,t,1.15,.33,1.4);t+=1.15;
+    s.hit(t,.2,1800,.02);
+    return t;
+  }
+  if(kind===28){offhook(s,t);t+=.15;s.tone(425,t,.8,.24,{type:'sine',dest:L});t+=1;t=dial(s,t,'065432')+1;ansam(s,t,1.8);t+=1.9;s.fsk(t,.5,980,1180,300,.25,L);t+=.55;s.tone(2400,t,.2,.2,{type:'sine',dest:L});s.tone(1200,t+.2,.18,.2,{type:'sine',dest:L});t+=.45;multitone(s,t,.18,.05);t+=.32;multitone(s,t,.45,.045);t+=.55;s.psk(t,.9,1920,2400,.25,L);t+=.95;hiss(s,t,2.2,.33,1.1);t+=2.2;s.hit(t,.2,1800,.02);return t}
+  if(kind===14){offhook(s,t);t+=.15;s.tone(425,t,.7,.24,{type:'sine',dest:L});t+=.9;t=dial(s,t,'0815')+.9;s.tone(2100,t,1.6,.3,{type:'sine',dest:L});t+=1.7;s.tone(1800,t,.25,.2,{type:'sine',dest:L});s.tone(600,t,.25,.2,{type:'sine',dest:L});t+=.3;s.psk(t,.6,1800,2400,.23,L);s.tone(3000,t+.1,.3,.08,{type:'sine',dest:L});t+=.65;hiss(s,t,1.5,.32,.95);t+=1.5;s.fsk(t,.9,1300,2100,1200,.22,L);return t+.9}
+  return t;
+}
+
+/* ============ CATALOGO ============ */
+const KIND={boot:'Avvio e BIOS',musica:'Musica e chip audio',modem:'Modem e telefono',disco:'Dischi e floppy',stampa:'Stampanti e scanner',input:'Tastiere e mouse',sistema:'Suoni di sistema',ambiente:'Accensione, ventole, monitor'};
+const SOUNDS=[];
+const add=(id,name,year,kind,dur,gear,info,fn,o={})=>SOUNDS.push({id,name,year,kind,dur,gear,info,fn,lvl:o.lvl??.86,inspired:!!o.ins});
+
+/* --- Avvio e BIOS --- */
+const pcb=(s,t,d,f=896,g=.5)=>s.tone(f,t,d,g,{dest:s.spk(),a:.001,r:.002});
+add('post-5150','Beep di avvio IBM PC',1981,'boot',0.8,'PC speaker, Intel 8253','Il timer 8253 divide 1,19 MHz e pilota direttamente un altoparlantino da 2 pollici. Un beep breve significa che il test POST è andato bene.',(s,t)=>{pcb(s,t+.15,.34)});
+add('ram-count','Conteggio RAM con click',1985,'boot',3.4,'Clone 286, memoria da 640 KB','Il BIOS contava la memoria a blocchi da 64 KB e ogni passo faceva scattare un piccolo tick del cicalino. Il beep finale chiude il POST.',(s,t)=>{for(let i=0;i<40;i++)s.hit(t+.1+i*.066,.45,3100,.006,{q:4});pcb(s,t+2.95,.2,1050)});
+add('ami-3','AMI: tre beep, errore di memoria',1989,'boot',1.5,'AMI BIOS','Tre beep brevi nel codice AMI segnalano un guasto nei primi 64 KB di RAM. Era il momento di riassettare le SIMM.',(s,t)=>{for(let i=0;i<3;i++)pcb(s,t+.2+i*.32,.2,1000)});
+add('phoenix','Phoenix: codice 1-3-3',1991,'boot',3.2,'Phoenix BIOS','Phoenix usava gruppi di beep bassi separati da pause: 1-3-3 indica un errore sulla RAM di base. Si annotavano i gruppi su un foglio per leggerli nel manuale.',(s,t)=>{let q=t+.2;for(const n of[1,3,3]){for(let i=0;i<n;i++){pcb(s,q,.17,440,.55);q+=.26}q+=.5}});
+add('award-video','Award: errore scheda video',1994,'boot',2.5,'Award BIOS','Un beep lungo e due corti: la scheda video non risponde. Il monitor resta nero, quindi il cicalino è l’unica diagnostica disponibile.',(s,t)=>{pcb(s,t+.15,1.1,750);pcb(s,t+1.55,.2,750);pcb(s,t+2,.2,750)});
+add('siren','Sirena CPU surriscaldata',2001,'boot',3.4,'Scheda madre Socket A','Due toni alternati dal cicalino piezo: la scheda madre avvisa che il processore ha superato la soglia. Senza dissipatore, un Athlon di allora bruciava in pochi secondi.',(s,t)=>{for(let i=0;i<8;i++)s.tone(i%2?1500:2200,t+i*.4,.38,.24,{a:.002,r:.004})});
+add('uefi-beep','Beep piezo di un PC moderno',2014,'boot',0.6,'Scheda madre UEFI','Oggi resta un piccolo buzzer saldato sulla scheda madre. Molti modelli recenti non lo montano più e diagnosticano con LED a 7 segmenti.',(s,t)=>{s.tone(2600,t+.15,.11,.28,{a:.001,r:.002})});
+add('tandy-post','Accensione doppio beep Tandy',1984,'boot',1,'Tandy 1000','I compatibili domestici davano spesso un doppio beep più nasale, per colpa del cono più piccolo montato nello chassis.',(s,t)=>{pcb(s,t+.2,.11,1200);pcb(s,t+.42,.2,800)});
+
+/* --- Modem e telefono --- */
+add('coupler-300','Accoppiatore acustico 300 baud',1981,'modem',8,'Bell 103, cornetta nelle coppe di gomma','Niente presa telefonica: la cornetta si appoggiava su due coppe. Il chiamante trasmette su 1070/1270 Hz, chi risponde su 2025/2225 Hz. Uno scambio vero a 30 caratteri al secondo.',(s,t)=>{const L=s.bus('bandpass',1600,.6,1,s.line());s.tone(2225,t+.3,2,.28,{type:'sine',dest:L});s.tone(1270,t+1.6,.8,.2,{type:'sine',dest:L});s.fsk(t+2.5,2.6,2025,2225,300,.28,L);s.fsk(t+5.2,2.5,1070,1270,300,.24,L)});
+add('v22','Modem 2400 V.22bis',1987,'modem',7.8,'Hayes Smartmodem 2400','Comando ATDT e poi 2100 Hz di risposta, seguiti dal guard tone e dai dati in QAM. Sui BBS era la velocità di riferimento della fine degli anni ’80.',(s,t)=>{const L=s.line();offhook(s,t);let q=t+.15;s.tone(425,q,.8,.24,{type:'sine',dest:L});q=dial(s,q+1,'0255')+1;s.tone(2100,q,2,.3,{type:'sine',dest:L});q+=2.1;s.tone(2250,q,.8,.22,{type:'sine',dest:L});s.tone(1800,q+.2,.6,.13,{type:'sine',dest:L});q+=.85;s.psk(q,1.6,1200,600,.23,L);s.psk(q+.4,1.2,2400,600,.18,L)});
+add('v32','Modem 14.4k V.32bis',1992,'modem',8.6,'US Robotics Sportster','Dopo i 2100 Hz arriva la cancellazione d’eco con un soffio breve. A 14.400 bit/s ci volevano circa 45 minuti per scaricare 5 MB.',(s,t)=>{handshake(s,t+.05,14)});
+add('v34','Modem 28.8k V.34',1995,'modem',10.6,'Modem interno ISA','V.34 aggiunge la sonda di linea: due toni multipli da 150 Hz a 3750 Hz misurano la qualità della tratta. È il “ding-dong” che molti ricordano.',(s,t)=>{handshake(s,t+.05,28)});
+add('v90','Modem 56k V.90: connessione completa',1998,'modem',16.4,'Modem PCI 56k, centrale italiana','L’intera chiamata: linea a 425 Hz, composizione DTMF, squillo, ANSam a 2100 Hz con inversione di fase ogni 450 ms, V.8, sonda di linea, apprendimento delle distorsioni PCM e infine il soffio dei dati prima che l’altoparlante si spenga.',(s,t)=>{handshake(s,t+.05,56)});
+add('v92-hold','Modem 56k V.92: riconnessione rapida',2001,'modem',6,'Modem V.92 Quick Connect','V.92 ricordava i parametri dell’ultima connessione e saltava gran parte della sonda. La stretta di mano scende sotto i 10 secondi.',(s,t)=>{const L=s.line();offhook(s,t);let q=dial(s,t+.5,'0226415')+.45;ansam(s,q,1);q+=1.05;s.fsk(q,.45,980,1180,300,.25,L);q+=.5;s.psk(q,.5,1920,2400,.23,L);q+=.55;hiss(s,q,1.4,.32,1.2)});
+add('fax','Fax T.30: chiamata e pagina',1993,'modem',11,'Fax Gruppo 3','Il fax chiamante suona a 1100 Hz ogni tre secondi (CNG), il ricevente risponde con 2100 Hz (CED). Seguono V.21 a 300 baud per i parametri e V.29 per i pixel.',(s,t)=>{const L=s.line();s.tone(1100,t+.2,.5,.3,{type:'sine',dest:L});s.tone(1100,t+1.7,.5,.3,{type:'sine',dest:L});s.tone(2100,t+2.6,2,.3,{type:'sine',dest:L});s.fsk(t+4.8,1.4,1650,1850,300,.26,L);s.fsk(t+6.3,.9,1650,1850,300,.26,L,true);s.psk(t+7.3,3.3,1700,2400,.24,L)});
+add('dial-it','Segnale di linea libera italiano',1990,'modem',3.5,'Rete fissa italiana','Il “tu-tuuu” italiano: 425 Hz con cadenza 200 ms acceso, 200 spento, 600 acceso, 1 secondo spento. È quello che il modem ascoltava prima di comporre.',(s,t)=>{const L=s.line();let q=t+.1;for(let i=0;i<2;i++){s.tone(425,q,.2,.3,{type:'sine',dest:L});s.tone(425,q+.4,.6,.3,{type:'sine',dest:L});q+=2}});
+add('busy-it','Linea occupata, nessuna connessione',1997,'modem',5,'Provider sempre occupato','Toni brevi a 425 Hz da 200 ms ogni 400. Di sera, con la tariffa ridotta, si poteva ascoltare a lungo prima di entrare in rete.',(s,t)=>{const L=s.line();offhook(s,t);let q=t+.12;while(q<t+4.8){s.tone(425,q,.2,.3,{type:'sine',dest:L});q+=.4}});
+add('no-carrier','Caduta di linea, NO CARRIER',1997,'modem',3.9,'Qualcuno ha alzato il telefono','Qualcuno in casa solleva la cornetta, il soffio dei dati si spegne e sullo schermo compare NO CARRIER. Il relè si stacca con un clack.',(s,t)=>{hiss(s,t+.05,1.8,.3,1.3);const L=s.line();s.hit(t+1.85,.5,1500,.04,{dest:L});s.nz(t+1.85,.6,.2,{f:900,q:.8,dest:L,exp:true});s.tone(425,t+2.4,.8,.08,{type:'sine',dest:L});s.thump(t+3.4,.45,150,.05);s.hit(t+3.42,.4,2400,.02)});
+add('isdn','Adattatore ISDN',1999,'modem',1.7,'TA ISDN, 64 kbit/s','L’ISDN era digitale: nessun ululato, solo un paio di relè e la linea attiva in un secondo. Dopo il 56k sembrava magia.',(s,t)=>{s.thump(t+.2,.5,170,.04);s.hit(t+.21,.5,2600,.018);s.thump(t+1,.35,210,.03);s.hit(t+1.01,.4,3100,.012);s.thump(t+1.2,.35,210,.03);s.hit(t+1.21,.4,3100,.012)});
+add('adsl','Router ADSL: spunto di sincronizzazione',2004,'modem',5,'Router ADSL','ADSL resta sopra i 25 kHz, inudibile. Ciò che si sente sul telefono senza filtro è il fruscio dei toni DMT che si infiltrano, insieme al sottile ronzio dell’alimentatore.',(s,t)=>{s.tone(100,t,5,.05,{type:'sawtooth',a:.1,r:.2,dest:s.bus('highpass',800)});s.nz(t+.8,3.8,.14,{f:3300,q:1.2,a:.2,r:.4,dest:s.line()});for(let i=0;i<6;i++)s.tone(3400-i*150,t+.8+i*.35,.15,.03,{type:'sine',dest:s.line()})},{lvl:.55});
+
+/* --- Dischi --- */
+add('floppy-525','Floppy 5,25" ad altezza piena',1983,'disco',7,'Tandon TM100, IBM PC','Il motore gira a 300 giri e la testina si muove a passi. Il rumore arriva dal cilindro metallico e dalla levetta: si sentiva da un’altra stanza.',(s,t)=>{s.thump(t+.1,.5,90,.09);floppyMotor(s,t+.1,6.7,5,.1);let q=t+.7;q=floppySeek(s,q,10,90,.42,1050)+.1;floppyRead(s,q,1.1,.14);q+=1.2;q=floppySeek(s,q,20,110,.4,1050)+.1;floppyRead(s,q,1.7,.14);q+=1.9;floppySeek(s,q,28,120,.38,1050);s.thump(t+6.6,.5,100,.09)});
+add('floppy-35','Floppy 3,5" all’avvio',1990,'disco',6.5,'Drive 1,44 MB','L’inconfondibile “grrr-tac” del PC che cerca il settore di avvio: il drive riallinea la testina sulla traccia 0 prima di leggere.',(s,t)=>{floppyMotor(s,t+.1,6.2,5,.08);let q=t+.25;q=floppySeek(s,q,6,160,.5)+.1;q=floppySeek(s,q,16,180,.46)+.15;floppyRead(s,q,.9,.16);q+=1;q=floppySeek(s,q,8,150,.44)+.1;floppyRead(s,q,1.2,.16);q+=1.3;floppySeek(s,q,12,180,.42);s.hit(t+6.1,.3,1800,.015)});
+add('floppy-format','Formattazione floppy',1992,'disco',8,'DOS: FORMAT A:','Un passo a ogni traccia e un giro per ciascuna: il comando FORMAT occupava il PC per un minuto buono. Qui ne senti un tratto.',(s,t)=>{floppyMotor(s,t+.05,7.9,5,.08);for(let i=0;i<20;i++){const q=t+.25+i*.38;s.hit(q,.5,1500,.012,{q:2});s.tone(92,q+.03,.31,.1,{type:'sawtooth',dest:s.bus('bandpass',900,1.2),a:.01,r:.02})}});
+add('floppy-eject','Espulsione floppy',1993,'disco',0.9,'Pulsante del drive 3,5"','La molla del carrello spinge fuori il dischetto con uno scatto secco, seguito dallo sportellino metallico che si richiude.',(s,t)=>{s.hit(t+.15,.6,1600,.02,{q:1.5});s.thump(t+.16,.5,180,.05);s.nz(t+.2,.13,.14,{f:3800,q:1,exp:true});s.hit(t+.38,.5,3400,.012,{q:2.5})});
+add('hdd-mfm','Disco MFM da 20 MB',1986,'disco',9,'Seagate ST-225, 3600 giri','La partenza è lenta, con un gemito crescente e la testina a motore passo-passo che scatta a ogni traccia. Ogni seek durava decine di millisecondi e lo sentivi.',(s,t)=>{s.motor(t+.1,8.8,8,60,3,.3,{cut:900,hh:12,hv:.15});s.thump(t+3,.42,120,.09);chatter(s,t+3.2,5.4,9,.4,1500)});
+add('tape-qic','Backup su nastro QIC',1992,'disco',7,'Colorado Jumbo 120 MB','Il nastro corre a tutta velocità avanti e indietro. Il sibilo sale fino a una nota stabile, poi la meccanica inverte con un clack.',(s,t)=>{const up=3;s.motor(t,up+.2,60,600,up*.75,.22,{cut:2800});s.thump(t+up+.2,.5,160,.05);s.motor(t+up+.3,3.2,60,520,2.2,.2,{cut:2600})});
+add('hdd-ide','Disco IDE al caricamento di sistema',1996,'disco',8,'Quantum Fireball, 5400 giri','Il carosello dei seek durante il caricamento: decine di piccoli tic irregolari sopra il sibilo costante del piatto.',(s,t)=>{hddWhine(s,t,8,5400,.05);chatter(s,t+.2,7.5,24,.38,3100)});
+add('zip-death','Iomega Zip: Click of Death',1998,'disco',5.5,'Zip Drive 100 MB','Il famoso guasto: la testina non trovava la traccia e ripeteva il tentativo con un secco “tac-tac” ritmico. Poteva rovinare anche altre cartucce inserite.',(s,t)=>{s.motor(t,5.4,50,330,.5,.05,{cut:2000});for(let i=0;i<9;i++){const q=t+.5+i*.54;s.hit(q,.6,1900,.02,{q:1.8});s.thump(q,.45,180,.04);s.hit(q+.1,.4,2800,.012)}});
+add('cd-2x','CD-ROM 2x: lettura',1994,'disco',7,'Drive Mitsumi, 300 KB/s','La velocità del piatto cambia da traccia a traccia e il motore lo fa sentire. Il laser che si sposta aggiunge piccoli scatti.',(s,t)=>{s.hit(t+.1,.3,1600,.02);s.motor(t+.15,6.6,20,70,1.4,.26,{cut:1100});for(let i=0;i<7;i++)s.hit(t+1.8+s.rnd(4.8),.2,2200,.01);});
+add('cd-tray','Vassoio CD: apri e chiudi',1997,'disco',3.6,'Lettore ATAPI','Il motorino spinge il cassetto con un ronzio, la corsa finisce contro il fermo e poi riparte in senso inverso. Una tazza da caffè l’ha evitato solo in parte.',(s,t)=>{s.thump(t+.12,.45,190,.04);s.tone(240,t+.15,1.1,.16,{type:'sawtooth',to:280,dest:s.bus('bandpass',850,1.1)});s.thump(t+1.25,.5,130,.08);s.hit(t+1.27,.3,2100,.02);s.tone(250,t+1.95,1.1,.16,{type:'sawtooth',to:220,dest:s.bus('bandpass',850,1.1)});s.thump(t+3.05,.55,120,.09)});
+add('cd-52x','CD 52x al massimo',2001,'disco',7,'Lettore CD-ROM 52x','A 10.000 giri e passa un CD si comportava come una turbina. Quelli sbilanciati vibravano forte e in rari casi esplodevano.',(s,t)=>{s.motor(t,6.8,18,172,4,.3,{cut:3000,hh:8,hv:.22,r:1.1});s.nz(t+.3,6.3,.15,{f:900,q:.5,a:3,r:1});s.pcm(t+2,4.2,tt=>Math.sin(2*Math.PI*160*tt)*(.6+.4*Math.sin(tt*11)),.07)});
+add('hdd-death','Disco rotto: click e arresto',2004,'disco',7,'Disco IDE da 120 GB','Il ciclo di recupero fallisce: la testina batte, il motore rallenta e riparte. Di solito è l’ultimo suono prima di perdere le foto.',(s,t)=>{hddWhine(s,t,3,7200,.06);for(let i=0;i<4;i++){const q=t+.3+i*.72;s.hit(q,.5,1400,.03,{q:1.2});s.thump(q,.5,110,.06);s.hit(q+.1,.45,2100,.016)}s.motor(t+3,1.7,120,20,1.5,.16,{cut:700,r:.2});s.tone(420,t+4.6,2.2,.03,{type:'sine',to:7200/60,tt:1.5,a:.2,r:.3});s.thump(t+6.3,.45,120,.07)});
+add('dvd-burn','Masterizzatore DVD 16x',2006,'disco',8,'Drive SATA, 22 MB/s','Parte piano, accelera con il cambio di zona CAV e si stabilizza su un sibilo pieno. Ogni tanto il laser ricalibra con un tic.',(s,t)=>{s.hit(t+.1,.25,1800,.015);s.motor(t+.15,7.7,15,70,2,.18,{cut:1300});s.motor(t+3,4.8,70,130,2.8,.18,{cut:2600,a:.5});for(let i=0;i<6;i++)s.hit(t+1+i*1.1,.2,2700,.008,{q:2.5});});
+add('hdd-sata','Disco SATA 7200 giri',2009,'disco',7,'Western Digital 1 TB','Una ronda di indicizzazione: seek molto più morbidi, quasi rimbalzi. Il piatto a 7200 giri tiene una nota sui 120 Hz.',(s,t)=>{hddWhine(s,t,7,7200,.08);chatter(s,t+.3,6.2,20,.2,2100)});
+add('ssd','SSD: quasi silenzio',2013,'disco',5,'SSD SATA da 256 GB','Niente parti meccaniche. Con l’orecchio vicino si sente solo un sottile fischio dei condensatori sotto carico. Il volume resta basso di proposito.',(s,t)=>{const f=[9200,10300,8700];for(let i=0;i<14;i++){const q=t+.3+s.rnd(4.2);s.tone(s.pick(f),q,s.rnd(.02,.09),.03,{type:'sine'})}s.nz(t,5,.002,{f:6000,q:.5,a:.1,r:.1})},{lvl:.12});
+add('nvme','NVMe sotto carico: coil whine',2021,'disco',5.5,'SSD PCIe 4.0','Le bobine di alimentazione cantano in sincrono con le code di I/O. Si sente solo a case aperto, in una stanza silenziosa.',(s,t)=>{for(let i=0;i<46;i++){const q=t+.1+i*.115,f=s.pick([7700,8400,9150,10500,11800]);s.tone(f,q,s.rnd(.03,.1),s.rnd(.02,.05),{type:'sine'})}},{lvl:.2});
+
+/* --- Stampanti --- */
+add('lineprinter','Stampante di linea a nastro',1981,'stampa',6.5,'Centro di calcolo IBM 1403','Un’intera riga alla volta, con la catena che sfreccia e centinaia di martelletti. A 1000 righe al minuto il rumore riempiva la sala.',(s,t)=>{s.nz(t,6.3,.1,{f:1200,q:.9,a:.2,r:.2});for(let i=0;i<30;i++){const q=t+.1+i*.208;s.hit(q,.55,1500,.04,{q:.8});s.nz(q+.04,.12,.32,{f:2100,q:.6,exp:true});s.thump(q+.16,.3,110,.03)}});
+add('daisywheel','Stampante a margherita',1982,'stampa',8,'Diablo 630, qualità lettera','Un petalo per carattere, come una macchina da scrivere automatica. La testa ruota, il martello colpisce e tutta la scrivania vibra. Niente grafica, però una scrittura perfetta.',(s,t)=>{let q=t+.15;for(let l=0;l<3;l++){for(let i=0;i<40;i++){const w=s.r()<.15;s.tone(s.rnd(320,620),q,.022,.1,{type:'sawtooth',dest:s.bus('bandpass',1100,1)});s.thump(q+.024,.5,290,.022);s.hit(q+.024,.62,2300,.014,{q:.9});q+=w?.12:.052}s.tone(150,q,.25,.13,{type:'sawtooth',to:110,dest:s.bus('lowpass',1100)});for(let i=0;i<3;i++)s.hit(q+.26+i*.02,.3,1600,.012);q+=.4}});
+add('plotter','Plotter a penna',1985,'stampa',7.8,'HP 7470A','Servomotori che salgono e scendono di tono secondo la direzione della penna. Ogni disegno aveva una melodia tutta sua. Bellissimo, e lento.',(s,t)=>{const B=s.bus('bandpass',1050,1.3);let q=t+.1;for(let i=0;i<20;i++){const d=s.rnd(.14,.62),f=s.rnd(180,720);s.tone(f,q,d,.2,{type:'sawtooth',to:f*s.rnd(.75,1.3),dest:B,a:.03,r:.04});s.tone(f*2.02,q,d,.08,{type:'sawtooth',to:f*2.05,dest:B,a:.03,r:.04});if(s.r()<.35){s.hit(q+d,.35,1800,.012,{q:2});s.thump(q+d,.25,220,.02)}q+=d+.01;if(q>t+7.5)break}});
+add('epson9','Stampante ad aghi 9 pin',1986,'stampa',8.5,'Epson FX-80','Il suono classico: 9 aghi colpiscono il nastro inchiostrato. Una “zzzip” su ogni riga, il rullo avanza con un tac, poi ricomincia nell’altra direzione.',(s,t)=>{matrix(s,t+.1,8.3,{colHz:800,f1:2300,f2:4300,g:.5,lines:4})});
+add('epson24','Stampante ad aghi 24 pin',1991,'stampa',8,'Epson LQ-850','Con 24 aghi la qualità è molto migliore e il timbro si sposta verso un ronzio denso e un po’ più morbido. In ufficio si chiudeva sotto un coperchio insonorizzante.',(s,t)=>{matrix(s,t+.1,7.8,{colHz:1250,f1:1700,f2:3200,g:.42,lines:3,pause:.42})});
+add('deskjet','Stampante a getto d’inchiostro',1996,'stampa',9,'HP DeskJet 600','Carta tirata dentro con un ronzio, poi la testina scorre a colpi regolari. Le pause sono il tempo di asciugatura, l’avanzamento il tipico “chk-chk”.',(s,t)=>{const B=s.bus('bandpass',1250,1.1);s.tone(150,t+.1,1.1,.16,{type:'sawtooth',to:240,dest:B});s.thump(t+1.2,.32,190,.04);let q=t+1.5;for(let i=0;i<7;i++){const r=i%2;s.tone(r?500:560,q,.72,.16,{type:'sawtooth',dest:B,a:.04,r:.06});s.tone(r?1000:1120,q,.72,.05,{type:'sine',a:.04,r:.06});s.thump(q+.73,.25,240,.02);s.tone(180,q+.75,.14,.15,{type:'sawtooth',dest:B});q+=.95}});
+add('laser','Stampante laser',1998,'stampa',10,'HP LaserJet 4','Prima il riscaldamento del fusore e la ventola, poi il rullo prende il foglio con un clunk. Il polygon laser canta in acuto, e il foglio esce caldo.',(s,t)=>{s.fan(t+.05,9.7,.06,95,{a:.5,r:.6});s.tone(5600,t+1.2,8.2,.012,{type:'sine',to:5900,tt:1.5,a:.7,r:.5});s.thump(t+.2,.3,150,.05);s.thump(t+2,.5,130,.07);s.hit(t+2.02,.4,1800,.02);s.motor(t+2.1,5.8,40,160,.5,.13,{cut:1300});s.nz(t+3,3.8,.04,{f:1800,q:1});s.thump(t+6.9,.32,180,.05);s.hit(t+7.3,.3,2300,.02);s.hit(t+7.34,.2,3100,.01)});
+add('scanner','Scanner piano',1998,'stampa',8.3,'Epson Perfection, SCSI','Il passo del motore cambia con la risoluzione, quindi è una lunga nota che sale. Prima la calibrazione, poi la corsa, poi il ritorno rapido.',(s,t)=>{const B=s.bus('bandpass',1500,.9);s.tone(310,t+.15,.65,.16,{dest:B,a:.04,r:.05});s.hit(t+.85,.28,1500,.015);s.tone(615,t+1.2,5,.14,{dest:B,a:.08,r:.08});s.tone(1230,t+1.2,5,.04,{type:'sine',a:.08,r:.08});s.tone(925,t+6.4,1.3,.17,{dest:B,to:1820,tt:.25,a:.04,r:.06});s.thump(t+7.8,.45,130,.07)});
+add('allinone','Multifunzione: avvio testine',2010,'stampa',5.8,'Inkjet Wi-Fi','Ogni accensione fa partire la pulizia delle testine, con pompe, ingranaggi e scatti che durano più della stampa stessa.',(s,t)=>{const B=s.bus('bandpass',1050,.9);let q=t+.2;for(let i=0;i<8;i++){const d=s.rnd(.28,.9),f=s.rnd(200,700);s.tone(f,q,d,.18,{type:'sawtooth',to:f*s.rnd(.75,1.25),dest:B,a:.03,r:.04});if(i%2)s.hit(q+d,.38,2300,.012,{q:1.8});s.thump(q+d,.25,220,.03);q+=d+.08}});
+add('printer3d','Stampante 3D FDM',2019,'stampa',9,'Motori passo-passo con ventola di testa','I motori passo-passo “cantano” secondo velocità e direzione, e ogni modello 3D suona come una tastiera un po’ strana. Sotto c’è sempre la ventolina della testa di stampa.',(s,t)=>{s.fan(t,9,.05,190,{a:.2,r:.2,cut:3000,air:1200});const B=s.bus('bandpass',1300,.7);let q=t+.2;while(q<t+8.6){const d=s.rnd(.04,.34),f=s.pick([440,523,587,659,784,880,988,1175]);s.tone(f,q,d,.09,{dest:B,a:.006,r:.008,pan:s.rnd(-.3,.3)});q+=d+.004}});
+
+/* --- Tastiere e mouse --- */
+add('modelf','IBM Model F',1981,'input',7,'Capacitive buckling spring','La molla si piega, colpisce un flipper e rimbalza su un telaio d’acciaio. Più una campana che un tasto: si sentiva benissimo anche nell’ufficio accanto.',(s,t)=>{keys(s,t+.1,6.6,{rate:6,dn:[.7,2900,.02],up:[.5,3700,.016],low:.42,lowF:310,lvl:.5})});
+add('modelm','IBM Model M',1986,'input',7,'Buckling spring, Enhanced Keyboard','Il rumore che tutti immaginano quando si parla di tastiere vere: un doppio “clack” pieno, con il telaio che fa da cassa di risonanza.',(s,t)=>{keys(s,t+.1,6.6,{rate:7,dn:[.65,2500,.018],up:[.42,3300,.016],low:.5,lowF:260,lvl:.5})});
+add('mouse-ball','Mouse a pallina e pulsanti',1993,'input',4.2,'Mouse seriale a due tasti','Sotto la pallina c’è una ruota dentata con feritoie: si muove con un fruscio, e i microswitch scattano con un clic deciso. Ogni tanto andava pulita.',(s,t)=>{for(let i=0;i<3;i++){const q=t+.1+i*.9;s.nz(q,.55,.14,{f:520,q:1,a:.05,r:.12});for(let j=0;j<16;j++)s.hit(q+j*.033,.09,2900,.004,{q:3})}for(const q of[.8,1.0,2.7,3.8]){s.hit(t+q,.55,3800,.008,{q:1.5});s.hit(t+q+.07,.32,2500,.006,{q:2})}});
+add('membrana','Tastiera a membrana da ufficio',1997,'input',6.5,'Tastiera PS/2 economica','Un tonfo gommoso con poco timbro. Costava poco, non si rompeva facilmente, e ha riempito gli uffici per vent’anni.',(s,t)=>{keys(s,t+.1,6.2,{rate:8,dn:[.42,850,.03],up:[.18,1400,.012],low:.42,lowF:160,lvl:.42})});
+add('cherry-blue','Meccanica Cherry MX Blue',2012,'input',5.8,'Tastiera da gaming con switch clicky','Lo scatto arriva a metà corsa, per via del cursore che salta. Bellissima da usare, da evitare in videochiamata.',(s,t)=>{keys(s,t+.1,5.7,{rate:8,dn:[.72,4500,.008],up:[.5,3800,.01],low:.22,lowF:320,lvl:.46})});
+add('chiclet','Tastiera chiclet portatile',2015,'input',5.5,'Laptop ultrasottile','Corsa da un millimetro e meccanismo a forbice. Un picchiettio leggero e secco, con un rumore un po’ plastico.',(s,t)=>{keys(s,t+.1,5.2,{rate:9,dn:[.42,3100,.008],up:[.16,4000,.006],low:.14,lowF:420,lvl:.32})},{lvl:.68});
+add('thock','Custom “thock” in lubrificata',2022,'input',6,'Tastiera custom, switch lineari, foam','La nuova estetica: switch lubrificati e schiuma nel case, per un tonfo pieno e basso. C’è chi ci passa intere serate.',(s,t)=>{keys(s,t+.1,5.7,{rate:7,dn:[.5,720,.03],up:[.2,1300,.012],low:.72,lowF:150,lvl:.54})});
+add('haptic','Trackpad aptico',2016,'input',3,'Trackpad senza meccanica','Il tasto non esiste: una bobina fa vibrare il vetro per pochi millisecondi. Il “clic” è ingannevolmente convincente e, a macchina spenta, sparisce.',(s,t)=>{for(const q of[.3,.9,1.6,2.2,2.6]){s.tone(170,t+q,.014,.5,{type:'sine',a:.001,r:.006});s.tone(310,t+q+.002,.01,.25,{type:'sine',a:.001,r:.004})}});
+
+/* --- Musica e chip audio --- */
+const korob='E5*2 B4 C5 D5*2 C5 B4 A4*2 A4 C5 E5*2 D5 C5 B4*2 B4 C5 D5*2 E5*2 C5*2 A4*2 A4*3 -';
+add('korobeiniki','Korobeiniki in PC speaker',1986,'musica',6.6,'PC speaker, una voce','Un canto popolare russo dell’Ottocento e il brano che tanti giochi rendevano famoso. Un’onda quadra alla volta: quello passava il convento.',(s,t)=>{s.mel(korob,.2,t+.1,(n,q,l)=>s.tone(n,q,l*.92,.42,{dest:s.spk(),a:.001,r:.004}))});
+add('pcs-sfx','Effetti da videogioco in PC speaker',1987,'musica',5,'Giochi CGA','Salite e discese fatte cambiando il divisore del timer a ogni passo. Laser, salti, monete, game over: tutti con un unico bit.',(s,t)=>{const D=s.spk();for(let i=0;i<3;i++){s.tone(2300,t+.15+i*.26,.2,.38,{to:280,dest:D,a:.001,r:.004})}s.tone(280,t+1.2,.32,.4,{to:1500,tt:.25,dest:D});s.mel('B5 E6*3',.06,t+1.8,(n,q,l)=>s.tone(n,q,l,.4,{dest:D}));s.tone(1000,t+2.6,1.8,.42,{to:60,tt:1.7,dest:D,a:.001,r:.02})});
+add('sid','Chiptune C64 con arpeggi',1984,'musica',5,'MOS 6581 SID, 3 voci','Tre oscillatori, filtro analogico e il trucco degli accordi veloci a 50 Hz. Composizione originale in stile dell’epoca.',(s,t)=>{const fl=s.bus('lowpass',2700,1.8,1);let q=t+.1;const st=.145;const ch=[['A3','C4','E4'],['F3','A3','C4'],['C4','E4','G4'],['G3','B3','D4']],mel='A5 - E5 A5 C6 B5 A5 G5 F5 - C5 F5 A5 G5 F5 E5 E5 - G5 C6 E6 D6 C6 B5 D6 - B5 G5 B5 D6 E6 D6'.split(' ');
+  for(let b=0;b<4;b++)s.arp(ch[b],q+b*8*st,8*st,.1,50,{dest:fl,pan:-.3});
+  for(let i=0;i<32;i++){s.tone(['A1','F1','C2','G1'][Math.floor(i/8)],q+i*st,st*.72,.18,{type:'sawtooth',dest:fl,a:.002,r:.02,pan:.1});if(mel[i]&&mel[i]!=='-')s.tone(mel[i],q+i*st,st*.86,.1,{type:'square',a:.002,r:.04,pan:.35})}
+  for(let i=0;i<8;i++)s.nz(q+i*4*st,.05,.12,{f:6000,ft:'highpass',exp:true,a:.001});for(let i=0;i<8;i++)s.tone(180,q+i*4*st+2*st,.06,.16,{type:'triangle',to:60,exp:true,a:.001})});
+add('tandy3','Tandy a 3 voci',1985,'musica',6,'SN76489 PSG','Tre onde quadre e un generatore di rumore. Una scelta interessante per i giochi di avventura e un’estetica tutta sua. Musica originale.',(s,t)=>{const st=.18;let q=t+.1;const m='E5 G5 A5 G5 E5 D5 C5 D5 E5 G5 C6 B5 A5 G5 E5 D5 C5 E5 G5 E5 F5 A5 C6 A5 G5 B5 D6 B5 C6*4'.split(' ');let i=0;for(const tk of m){const[n,mu]=tk.split('*'),l=st*(+mu||1);s.tone(n,q,l*.9,.14,{a:.002,r:.03,pan:-.25});s.tone(hz(n)/2,q,l*.9,.06,{a:.002,r:.03,pan:.25});if(i%4===0)s.nz(q,.04,.08,{f:5000,ft:'highpass',exp:true,a:.001});q+=l;i++}});
+add('adlib','AdLib: sintesi FM OPL2',1988,'musica',9,'Yamaha YM3812, 9 canali FM','Due operatori per voce: il timbro metallico e pulito di tanti giochi DOS, da Sierra alle avventure di LucasArts. Melodia originale.',(s,t)=>{const st=.21;let q=t+.1;const ch=['Am','F','C','G','Am','F','Dm','E'],CH={Am:['A3','C4','E4'],F:['F3','A3','C4'],C:['G3','C4','E4'],G:['G3','B3','D4'],Dm:['F3','A3','D4'],E:['G#3','B3','E4']};
+  const mel='E5*3 D5 C5*2 D5*2 F5*3 E5 C5*2 A4*2 G5*3 F5 E5*2 D5*2 B4*4 D5*2 G5*2 E5*3 G5 A5*2 C6*2 A5*3 F5 C5*2 F5*2 D5*2 F5*2 A5*2 B5*2 G#5*4 E5*4';const v=s.bus('lowpass',5200);
+  ch.forEach((c,i)=>{const b=q+i*8*st;for(const n of CH[c])s.fm(b,n,8*st*.98,.1,1,.4,{dest:v,pan:-.2,a:.012,r:.1,sustain:1});s.fm(b,CH[c][0].replace(/\d/,'2'),8*st*.5,.2,1,1.5,{dest:v,fall:.3});s.fm(b+4*st,CH[c][0].replace(/\d/,'2'),4*st*.9,.18,1,1.5,{dest:v,fall:.3})});
+  s.mel(mel,st,q,(n,tt,l)=>s.fm(tt,n,l*.96,.19,2,1.2,{dest:v,pan:.25,fall:.2}))});
+add('mt32','Roland MT-32: archi e fiati',1989,'musica',8,'Sintesi LA, 8 parti','Costava come un PC intero, ma le colonne sonore Sierra sembravano orchestrate. Pad con transiente campionato e riverbero integrato. Musica originale.',(s,t)=>{const R=s.room(2.6,.5);const seq=[['D4','F4','A4','D5'],['A#3','D4','F4','A#4'],['F3','A3','C4','F4'],['C4','E4','G4','C5']];seq.forEach((c,i)=>{const q=t+.1+i*1.9;for(const n of c){s.tone(n,q,2,.06,{type:'sawtooth',a:.2,r:.5,dest:s.bus('lowpass',1900,.7,1,R),det:7});s.tone(n,q,2,.05,{type:'triangle',a:.15,r:.5,dest:R,det:-7})}s.nz(q,.03,.08,{f:3000,q:1,dest:R,exp:true});s.fm(q,c[0].replace(/\d/,'2'),1.7,.17,1,.9,{dest:R})});s.mel('A5*2 G5 F5 D5*2 F5*2 A#5*2 A5 G5 F5*4 E5 F5 G5 C6*5',.238,t+.1,(n,q,l)=>s.fm(q,n,l*.95,.13,1.002,.8,{dest:R,a:.05,r:.1,sustain:1,fall:.5}))});
+add('sb-fm','Sound Blaster: FM con batteria PCM',1991,'musica',7.2,'Sound Blaster Pro, DAC 8 bit','FM per la musica e un canale digitale a 8 bit per batteria ed effetti. Il rumore di fondo del DAC faceva parte del fascino. Musica originale.',(s,t)=>{const v=s.bus('lowpass',6000);const st=.15;const q=t+.1;const prog=['E2','E2','G2','A2','E2','E2','D2','B1'];for(let b=0;b<3;b++)prog.forEach((n,i)=>{const tt=q+(b*8+i)*2*st;s.fm(tt,n,st*1.8,.2,1,2.8,{dest:v,type:'square',fall:.25,pan:-.1})});for(let i=0;i<48;i++){const tt=q+i*st;if(i%8===0||i%8===5)s.tone(160,tt,.11,.4,{type:'sine',to:50,exp:true,a:.001});if(i%8===4)s.nz(tt,.13,.26,{f:1900,q:.5,exp:true,a:.001});s.nz(tt,.03,.07,{f:8000,ft:'highpass',exp:true,a:.001})}s.mel('E4*4 G4*2 A4*2 B4*4 D5*2 B4*2 A4*4 G4*2 E4*2 G4*2 A4*6 E5*4 D5*2 B4*2 A4*4 G4*2 A4*2 B4*8',st,q,(n,tt,l)=>s.fm(tt,n,l*.94,.14,2,.8,{dest:v,pan:.3,sustain:1,a:.008,r:.04}));s.nz(q,7,.003,{f:3000,q:.2})});
+add('mod','Modulo tracker Amiga-style',1993,'musica',7.6,'4 canali PCM, Amiga e PC','Quattro canali campionati a 8 bit con vibrato ed effetti scritti a mano, come nella demoscene. Anche i campioni qui sono sintetici. Musica originale.',(s,t)=>{const st=.125;const q=t+.1,v=s.bus('lowpass',7000);for(let b=0;b<4;b++){for(let i=0;i<16;i++){const tt=q+(b*16+i)*st,R=['C2','C2','G#1','A#1'][b];if([0,3,6,8,11,14].includes(i))s.tone(R,tt,st*1.1,.26,{type:'sawtooth',exp:true,a:.002,dest:v});if(i%4===0)s.tone(170,tt,.09,.42,{type:'sine',to:45,exp:true,a:.001});if(i%8===4)s.nz(tt,.11,.24,{f:2800,q:.6,exp:true,a:.001});s.nz(tt,.025,.06,{f:9000,ft:'highpass',exp:true,a:.001})}}s.mel('C5*2 D#5*2 G5*3 F5 D#5*2 D5 C5 D5*2 G4*2 C5*2 D#5*2 G5*3 G#5 G5*2 F5 D#5 D5*4 C5*2 D#5*2 G#5*3 G5 F5*2 D#5 C#5 D#5*2 G#4*2 A#4*2 D5*2 F5*3 G5 A#5*2 G5 F5 D5*2 C5*2',st,q,(n,tt,l)=>s.tone(n,tt,l*.96,.1,{type:'square',a:.002,r:.05,pan:.25,dest:v}));s.mel('G4*4 G4*4 D#4*4 F4*4',st*4,q,(n,tt,l)=>s.tone(n,tt,l*.98,.05,{type:'triangle',pan:-.4,a:.05,r:.1}))});
+add('gm-wavetable','MIDI General MIDI di fine anni ’90',1997,'musica',7.8,'Wavetable su scheda audio','Il piano acustico da ROM di mille file .mid scaricati da Internet e cento siti web con la musichetta in autoplay. Melodia originale.',(s,t)=>{const R=s.room(1.6,.25),st=.3,q=t+.1;const c=[['C4','E4','G4'],['A3','C4','E4'],['F3','A3','C4'],['G3','B3','D4']];const piano=(n,tt,l,g)=>{s.fm(tt,n,Math.max(.4,l*1.6),g,1,.7,{dest:R,fall:.1});s.tone(hz(n)*2,tt,.3,g*.17,{type:'triangle',exp:true,dest:R})};for(let b=0;b<3;b++)c.forEach((ch,i)=>{const tt=q+(b*4+i)*2*st;for(const n of ch)piano(n,tt,2*st,.1);piano(ch[0].replace(/\d/,'2'),tt,2*st,.18)});s.mel('G5*2 E5 F5 G5*2 C5*2 A5*2 F5 G5 A5*2 D5*2 E5 F5 G5*2 A5 G5 F5 E5 D5*4 G5*2 E5 F5 G5*2 C6*2 A5 G5 A5 C6 B5*2 G5*2 C6*6',st/2*1.3,q,(n,tt,l)=>piano(n,tt,l,.2))});
+add('keygen','Musichetta da keygen',2003,'musica',8,'Demoscene, formato XM','Trecento kilobyte con un logo animato e un motivetto a pieni polmoni. Il fascino illecito di un’intera generazione. Melodia originale.',(s,t)=>{const st=.11,q=t+.1,v=s.bus('lowpass',8000),ch=[['A3','C4','E4'],['E3','G3','B3'],['F3','A3','C4'],['G3','B3','D4']];for(let b=0;b<4;b++){const off=q+b*16*st;s.arp(ch[b],off,16*st,.07,62,{dest:v,type:'square',pan:-.3});for(let i=0;i<16;i++){const tt=off+i*st;s.tone(['A1','E1','F1','G1'][b],tt,st*.68,.26,{type:'sawtooth',a:.001,r:.02,dest:v});if(i%4===0)s.tone(190,tt,.09,.5,{type:'sine',to:45,exp:true,a:.001});if(i%8===4)s.nz(tt,.08,.22,{f:3400,q:.5,exp:true,a:.001})}}s.mel('A5*2 C6 A5 E6*2 D6 C6 B5*2 G5 B5 E6*2 D6 B5 C6*2 A5 C6 F6*2 E6 C6 D6*2 B5 D6 G6*4 A5*2 C6 A5 E6*2 D6 C6 B5*2 G5 B5 G6*2 F#6 E6 F6*2 E6 C6 A5*2 C6 F6 G6*2 F6 D6 G6*4',st,q,(n,tt,l)=>{s.tone(n,tt,l*.92,.13,{a:.001,r:.03,pan:.3});s.tone(hz(n)*1.005,tt+.04,l*.8,.05,{type:'square',a:.001,r:.03,pan:-.3})})});
+
+/* --- Suoni di sistema: composizioni originali ispirate alle epoche --- */
+const INS='Composizione originale che richiama il carattere dell’epoca. Non è il suono reale, che resta protetto da copyright. ';
+add('os-31','Avvio in stile Windows 3.1',1992,'sistema',2.8,'Stile: tastiera FM e campione a 8 bit',INS+'Accordo di campane con un timbro FM asciutto, come usciva da una Sound Blaster a 11 kHz.',(s,t)=>{const R=s.room(1.3,.3);s.mel('C5 G5 E5 C6*5',.2,t+.15,(n,q,l)=>s.fm(q,n,l*1.7,.3,3,1.1,{dest:R,fall:.1}));s.fm(t+.75,'G3',2,.2,1,.6,{dest:R});},{ins:1});
+add('os-95','Avvio in stile Windows 95',1995,'sistema',7,'Stile: ambient, lunga coda',INS+'Un pad morbido si apre lentamente con un riverbero ampio, e qualche nota sfiorata che brilla sopra.',(s,t)=>{s.pad(['D3','A3','E4','F#4'],t+.1,6.4,.05,{cut0:280,cut1:2900,a:2.2,r:2.6});[['A5',1.5],['E6',2.2],['B5',2.9],['F#6',3.5],['D6',4.3]].forEach(([n,q])=>s.bell(n,t+q,2.4,.14,{pan:s.rnd(-.6,.6)}));s.tone('D2',t+.2,6,.12,{type:'sine',a:1.8,r:2.4,dest:s.room()})},{ins:1});
+add('os-98','Avvio in stile Windows 98',1998,'sistema',6,'Stile: archi digitali e arpa',INS+'Più orchestrale e luminoso, con un arpeggio di arpa che sale su un letto di archi digitali.',(s,t)=>{s.pad(['G3','D4','B4'],t+.1,5.4,.05,{cut0:500,cut1:3400,a:1.2,r:2.3});s.mel('G4 B4 D5 G5 B5 D6 G6*4',.13,t+.5,(n,q)=>s.bell(n,q,1.8,.12,{pan:s.rnd(-.5,.5)}));s.tone('G2',t+.2,5,.1,{type:'sine',a:.8,r:2,dest:s.room()})},{ins:1});
+add('os-2000','Avvio in stile Windows 2000',2000,'sistema',5.6,'Stile: orchestrale e sobrio',INS+'Una frase di tromba sintetica sopra gli archi, sobria come i sistemi da ufficio di quel periodo.',(s,t)=>{s.pad(['F3','C4','A4'],t+.1,5,.05,{cut0:500,cut1:2500,a:1,r:2});s.mel('C5*2 F5*2 A5 G5 C6*5',.25,t+.5,(n,q,l)=>s.fm(q,n,l*1.2,.16,1,1.3,{dest:s.room(),a:.05,r:.2,sustain:1,fall:.4}))},{ins:1});
+add('os-xp','Avvio in stile Windows XP',2001,'sistema',4.8,'Stile: pop limpido, pad rotondo',INS+'Un gesto pop in cinque note, ottimista e caldo, con un accordo pieno che si chiude in dissolvenza.',(s,t)=>{const R=s.room(1.8,.35);s.mel('E5 B5 A5 F#5 E6*5',.3,t+.15,(n,q,l)=>{s.bell(n,q,2.2,.2,{dest:R});s.fm(q,n,l*1.4,.08,2,.7,{dest:R})});s.pad(['E3','B3','G#4','B4'],t+1,3.5,.05,{cut0:600,cut1:2800,a:.7,r:1.8,dest:R})},{ins:1});
+add('os-vista','Avvio in stile Windows Vista',2007,'sistema',5.4,'Stile: vetro, cori sintetici',INS+'Un’ondata di cori digitali riverberati con una texture vitrea, nel periodo in cui tutto era trasparente.',(s,t)=>{s.pad(['A2','E3','B3','D4','G#4'],t+.1,4.8,.05,{cut0:300,cut1:3600,a:1.2,r:2.4,type:'triangle'});s.mel('E6 B5 G#6 A6*5',.22,t+.7,(n,q)=>s.bell(n,q,2.8,.14,{pan:s.rnd(-.6,.6)}));s.nz(t+.1,4.8,.015,{f:4000,q:1.2,a:1.5,r:2,dest:s.room()})},{ins:1});
+add('os-7','Avvio in stile Windows 7',2009,'sistema',4.4,'Stile: piano essenziale',INS+'Poche note di piano sopra un sottofondo discreto. È il punto in cui i suoni di avvio cominciano a farsi piccoli.',(s,t)=>{const R=s.room(2,.4);s.mel('D5 A4 F#5 E5*5',.32,t+.2,(n,q)=>{s.fm(q,n,2.4,.26,1,.5,{dest:R,fall:.1})});s.pad(['D3','A3','F#4'],t+.6,3.5,.03,{cut0:500,cut1:1700,a:1,r:1.6,dest:R})},{ins:1});
+add('os-8','Notifica in stile Windows 8',2012,'sistema',2,'Stile: gesto minimale',INS+'Il sistema non ha più un suono d’avvio di default. Restano gesti brevissimi e secchi.',(s,t)=>{const R=s.room(1.4,.28);s.mel('G5 D6',.12,t+.1,(n,q)=>s.bell(n,q,1.1,.3,{dest:R}))},{ins:1});
+add('os-10','Accesso in stile Windows 10',2015,'sistema',2.2,'Stile: marimba digitale',INS+'Tre tocchi di marimba, smorzati e arrotondati. L’obiettivo è passare inosservati.',(s,t)=>{const R=s.room(1.4,.3);s.mel('C5 G5 E6*4',.14,t+.1,(n,q)=>s.fm(q,n,.75,.34,4,.4,{dest:R,fall:.05}))},{ins:1});
+add('os-11','Avvio in stile Windows 11',2021,'sistema',3.6,'Stile: bolle soffuse',INS+'Toni tondi con un attacco arrotondato e un pad da spazio ampio. Si sente qualcosa più di una notifica, qualcosa meno di una sigla.',(s,t)=>{const R=s.room(2,.45);s.pad(['A3','E4','B4'],t+.1,3,.03,{cut0:400,cut1:1600,a:.8,r:1.5,type:'triangle',dest:R});s.mel('E5 B5 G#5 C#6*4',.17,t+.3,(n,q)=>s.tone(n,q,1,.2,{type:'sine',a:.025,exp:true,dest:R}))},{ins:1});
+add('mac-chime','Accordo d’avvio in stile Mac anni ’90',1991,'sistema',4,'Stile: accordo pieno da workstation',INS+'Un grande accordo maggiore tenuto, pieno e solenne, che assicura che l’hardware è sano.',(s,t)=>{const R=s.room(2,.3);for(const n of['F2','C3','F3','A3','C4','F4','A4','C5'])s.tone(n,t+.1,3.4,.06,{type:'sawtooth',a:.012,r:1.8,dest:s.bus('lowpass',1900,.7,1,R)})},{ins:1});
+add('err-ding','Avviso “ding” di sistema',1995,'sistema',1.5,'Finestra di dialogo',INS+'Un colpo di campanella metallica con una coda breve: quanto serve a far alzare gli occhi dal foglio di calcolo.',(s,t)=>{const R=s.room(.9,.25);s.fm(t+.05,'A5',1.1,.5,3.5,1.1,{dest:R,fall:.05})},{ins:1});
+add('err-critical','Arresto critico anni ’90',1996,'sistema',1.7,'Errore di protezione generale',INS+'Due note gravi di legno e un tonfo. Di solito l’ultima cosa prima di perdere quel documento non salvato.',(s,t)=>{const R=s.room(1,.25);s.fm(t+.05,'E4',.7,.42,1.4,2,{dest:R,fall:.1});s.fm(t+.26,'A3',1.1,.48,1.4,2.5,{dest:R,fall:.1});s.thump(t+.26,.38,70,.2)},{ins:1});
+add('err-xp','Errore in stile anni 2000',2002,'sistema',1.1,'Finestra di errore',INS+'Due colpi arrotondati in discesa. Lo si risentiva cento volte al giorno in una sessione sfortunata.',(s,t)=>{const R=s.room(.9,.2);s.mel('B4 F4*3',.13,t+.05,(n,q,l)=>s.fm(q,n,l*1.6,.46,1,1.4,{dest:R,fall:.1}))},{ins:1});
+add('shutdown-xp','Spegnimento anni 2000',2001,'sistema',3.2,'Chiusura sessione',INS+'Una frase in discesa, più lenta dell’avvio, con un pad che si spegne.',(s,t)=>{const R=s.room(1.6,.35);s.mel('E6 B5 G#5 E5*4',.26,t+.1,(n,q)=>s.bell(n,q,1.8,.22,{dest:R}));s.pad(['E3','G#3','B3'],t+.3,2.6,.04,{cut0:400,cut1:1500,a:.5,r:1.8,dest:R})},{ins:1});
+add('usb-in','USB collegato',2001,'sistema',0.9,'Rilevamento periferica',INS+'Due colpetti in salita: la periferica è arrivata. Ormai un’azione automatica del cervello.',(s,t)=>{const R=s.room(.6,.18);s.fm(t+.05,'D5',.2,.42,1,.5,{dest:R,fall:.1});s.fm(t+.17,'G5',.34,.44,1,.5,{dest:R,fall:.1})},{ins:1});
+add('usb-out','USB scollegato',2001,'sistema',0.9,'Rimozione periferica',INS+'Gli stessi due colpetti in discesa. Ti ricorda che andava fatta la rimozione sicura.',(s,t)=>{const R=s.room(.6,.18);s.fm(t+.05,'G5',.2,.42,1,.5,{dest:R,fall:.1});s.fm(t+.17,'D5',.34,.44,1,.5,{dest:R,fall:.1})},{ins:1});
+add('trash','Cestino svuotato',1998,'sistema',1.7,'Fruscio di carta',INS+'Un accartocciarsi di fogli fatto solo con rumore filtrato a raffiche. Un piccolo atto di liberazione.',(s,t)=>{for(let i=0;i<20;i++){const q=t+.05+i*.058+s.rnd(.04);s.nz(q,s.rnd(.02,.08),s.rnd(.18,.42),{f:s.rnd(1800,6200),q:s.rnd(.5,2),exp:true,a:.001,pan:s.rnd(-.3,.3)})}s.thump(t+1.25,.3,120,.09)},{ins:1});
+add('msg-pop','Trillo da messaggistica',2003,'sistema',1.1,'Chat desktop dei primi anni 2000',INS+'Due note brillanti con una finestrina che salta su in basso a destra, mentre facevi finta di studiare.',(s,t)=>{const R=s.room(.7,.2);s.fm(t+.05,'C#6',.3,.34,2,.7,{dest:R,fall:.1});s.fm(t+.2,'F#6',.55,.34,2,.7,{dest:R,fall:.1})},{ins:1});
+add('nudge','Trillo vibrante da chat',2005,'sistema',1.6,'Schermo che trema',INS+'Una raffica di battiti rapidi che scuote la finestra. Il modo più scortese per chiedere attenzione.',(s,t)=>{for(let i=0;i<13;i++)s.tone(i%2?260:320,t+.05+i*.1,.08,.3,{type:'triangle',a:.002,r:.03});s.nz(t+.05,1.4,.04,{f:180,q:1})},{ins:1});
+add('voip-ring','Chiamata VoIP in arrivo',2008,'sistema',4.2,'Softphone desktop',INS+'Una suoneria rotonda e ripetitiva. Oggi ogni app ha la propria, ma il gesto è sempre quello.',(s,t)=>{const R=s.room(1,.2);for(let k=0;k<2;k++){const b=t+.1+k*2.3;s.mel('E5 A5 E5 A5 C#6*2 - -',.16,b,(n,q,l)=>s.bell(n,q,.5,.26,{dest:R}))}},{ins:1});
+add('notif-2023','Notifica odierna soffusa',2023,'sistema',1.5,'Sistema contemporaneo',INS+'Un solo tocco da pochi decibel, con lo spazio attorno. Il design è cercare di non disturbarti troppo.',(s,t)=>{const R=s.room(1.1,.4);s.tone('A5',t+.05,.6,.3,{type:'sine',exp:true,a:.012,dest:R});s.tone('E6',t+.11,.7,.2,{type:'sine',exp:true,a:.012,dest:R})},{ins:1});
+add('video-call','Avvio videochiamata',2022,'sistema',2,'Riunione in partenza',INS+'Una breve frase che dice “sei entrato”, e un secondo dopo qualcuno domanda se si sente.',(s,t)=>{const R=s.room(1,.25);s.mel('G4 C5 E5 G5*4',.13,t+.1,(n,q,l)=>s.fm(q,n,l*1.5,.3,2,.5,{dest:R,fall:.1}))},{ins:1});
+
+/* --- Ambiente --- */
+add('at-switch','Interruttore AT e ventola',1984,'ambiente',7,'Interruttore rosso sul retro del case','Un interruttore da 220 volt vero, non un pulsante: clack metallico, ronzio di rete a 50 Hz, ventola dell’alimentatore che parte. Era impossibile avviarlo senza accorgersene.',(s,t)=>{s.thump(t+.2,.8,70,.12);s.hit(t+.2,.6,1900,.025,{q:1});s.tone(50,t+.25,6.5,.12,{type:'sine',a:.04,r:.3});s.tone(100,t+.25,6.5,.08,{type:'sine',a:.04,r:.3});s.fan(t+.3,6.5,.22,55,{a:1.1,r:.3,cut:1100})});
+add('degauss','Monitor CRT: degauss',1988,'ambiente',2.4,'Monitor VGA da 14"','Il pulsante magico: la bobina attorno al cinescopio genera un potente campo a 50 Hz, che si spegne in un secondo con il tipico “dzzum”. L’immagine balla.',(s,t)=>{s.thump(t+.2,.55,90,.09);s.hit(t+.2,.42,1200,.02);s.pcm(t+.25,1.8,tt=>Math.sign(Math.sin(2*Math.PI*50*tt))*.3+Math.sin(2*Math.PI*100*tt)*.6+Math.sin(2*Math.PI*150*tt)*.25,.75,{a:.002,exp:true});s.nz(t+.25,1.5,.2,{f:400,q:1.2,exp:true})});
+add('crt-whine','CRT: fischio del flyback a 15,7 kHz',1990,'ambiente',5,'Televisore e CGA, 15.734 Hz','Il trasformatore di riga vibra a 15.734 Hz. Da ragazzi si sentiva da un’altra stanza se qualcuno aveva lasciato acceso. Oggi molti adulti non lo percepiscono più: è normale.',(s,t)=>{s.tone(15734,t+.05,4.9,.2,{type:'sine',a:.02,r:.2});s.tone(100,t+.05,4.9,.012,{type:'sine',a:.02,r:.2})},{lvl:.35});
+add('crt-on','CRT: accensione e scarica statica',1992,'ambiente',4,'Monitor a tubo catodico','Clack, un “tuunn” di deflessione, e il brivido dell’alta tensione sul vetro. La stessa carica che faceva rizzare i peli sul braccio.',(s,t)=>{s.thump(t+.15,.5,110,.07);s.hit(t+.15,.45,2300,.02);s.tone(70,t+.2,1.6,.3,{type:'sine',to:190,tt:.5,a:.002,exp:true});for(let i=0;i<9;i++)s.hit(t+.4+i*s.rnd(.07,.14),.26,s.rnd(4500,8000),.008,{q:.8});s.tone(15734,t+.5,3.3,.03,{type:'sine',a:.4,r:.5})},{lvl:.82});
+add('turbo','Pulsante Turbo',1990,'ambiente',1.8,'Case tower 486, display a 7 segmenti','Si premeva e il display passava da 33 a 66. In realtà rallentava il PC per i vecchi giochi, ma il clic era davvero soddisfacente.',(s,t)=>{s.thump(t+.2,.34,330,.03);s.hit(t+.2,.6,3500,.012,{q:1.2});s.hit(t+.28,.3,2500,.008);s.thump(t+1.3,.34,330,.03);s.hit(t+1.3,.6,3500,.012,{q:1.2});s.hit(t+1.38,.3,2500,.008)});
+add('atx-boot','Accensione tower ATX',1999,'ambiente',8,'Pentium III, due ventole','Il piccolo clic del pulsante, l’alimentatore che scatta, le ventole che salgono e infine il disco che gira. Il rumore del lavoro che comincia.',(s,t)=>{s.hit(t+.1,.42,3300,.008);s.thump(t+.35,.35,110,.05);s.fan(t+.45,7.4,.22,88,{a:1.2,r:.3,cut:1500});hddWhine(s,t+.55,7.3,5400,.05,{a:1.6});s.tone(420,t+.8,1.2,.02,{type:'sine',to:90,tt:1,a:.2,r:.3});pcb(s,t+2.7,.15,1000);chatter(s,t+3,4.6,18,.28,3100)});
+add('tower-hum','Ronzio di una stanza con tower',1997,'ambiente',8,'Tower beige e CRT accesi','Il tappeto sonoro di una cameretta del ’97: alimentatore, disco, un po’ di plastica che vibra. Ottimo per addormentarsi o per concentrarsi.',(s,t)=>{s.fan(t,8,.2,85,{a:.4,r:.4,cut:1200});hddWhine(s,t,8,5400,.04,{a:.4});s.tone(50,t,8,.05,{type:'sine',a:.4,r:.4});s.tone(15734,t,8,.008,{type:'sine',a:.4,r:.4});for(let i=0;i<4;i++)s.hit(t+1+s.rnd(6),.06,3000,.006)},{lvl:.65});
+add('gsm','Cellulare vicino alle casse: GSM',2003,'ambiente',4.6,'Cassa amplificata e un telefono in arrivo','Il “dit dit-dit” che annunciava un SMS prima ancora della suoneria. Il GSM trasmetteva a burst da 217 Hz e il cavo delle casse faceva da antenna.',(s,t)=>{const D=s.bus('bandpass',1300,.5);const brst=(q,len)=>{for(let i=0;i<len*217;i++){const x=q+i/217;s.pcm(x,.0012,tt=>Math.sin(2*Math.PI*2100*tt)*.7+Math.sign(Math.sin(2*Math.PI*900*tt))*.5,.55,{a:.0002,r:.0002,dest:D})}};const pat=[[.25,.08],[.45,.08],[.62,.45],[1.25,.08],[1.42,.65],[2.2,.08],[2.38,.1],[2.58,.1],[2.76,.85],[3.8,.1],[4,.12]];for(const[q,l]of pat)brst(t+q,l);});
+add('capacitor','Condensatore che scoppia',2005,'ambiente',3.7,'Peste dei condensatori, schede 2000-2007','Un elettrolita difettoso in tanti PC di quegli anni: un sibilo crescente, uno schiocco secco, odore di bruciato. Lo schermo nero arrivava subito dopo.',(s,t)=>{s.tone(9200,t+.1,1.8,.06,{type:'sine',to:11000,a:.4,r:.02});s.thump(t+1.9,.9,90,.09);s.hit(t+1.9,1,3200,.04,{q:.4});s.nz(t+1.92,.6,.2,{f:2800,q:.6,exp:true});s.tone(100,t+1.9,.3,.1,{type:'sine',exp:true});s.fan(t+0,2.05,.13,75,{a:.2,r:.03,cut:1300});s.tone(420,t+2.2,1.2,.03,{type:'sine',to:80,tt:1,a:.01,r:.4})});
+add('gpu-blower','GPU ventola a turbina',2005,'ambiente',8,'Scheda video high-end con raffreddamento a turbina','Uno dei primi modelli celebri per il rumore è stato soprannominato aspirapolvere. In gioco saliva fino a un sibilo aereo pieno. Ottimo come stufetta.',(s,t)=>{s.nz(t,7.8,.28,{f:900,to:3200,tt:4,q:.5,a:.4,r:.6});s.tone(160,t,7.8,.06,{type:'sawtooth',to:640,tt:4.5,a:.4,r:.6});s.tone(800,t,7.8,.03,{type:'sine',to:3200,tt:4.5,a:.4,r:.6});s.nz(t,7.8,.1,{f:300,q:.8,a:.5,r:.6})});
+add('laptop-fan','Portatile sotto carico',2011,'ambiente',7,'Ultrabook con ventola da 40 mm','Una piccola ventola a pieni giri con un tono che sale e scende a scatti: stai facendo qualcosa di troppo. Di solito avere 40 schede aperte.',(s,t)=>{s.nz(t,6.8,.2,{f:1800,to:3400,tt:2,q:.7,a:1.5,r:.6});s.tone(420,t,6.8,.05,{type:'sine',to:1050,tt:2.2,a:1.5,r:.6});s.tone(2100,t,6.8,.02,{type:'sine',to:3100,tt:2.2,a:1.5,r:.6})});
+add('aio-pump','Pompa AIO e ventole RGB',2019,'ambiente',7,'Raffreddamento a liquido da 360 mm','La pompa ronza intorno ai 40-50 Hz e i radiatori soffiano piano. Il computer da gaming del nuovo millennio: silenzio relativo con mille LED.',(s,t)=>{s.tone(48,t,7,.09,{type:'triangle',a:.5,r:.5});s.tone(144,t,7,.07,{type:'sine',a:.5,r:.5});s.tone(240,t,7,.025,{type:'sine',a:.5,r:.5});s.nz(t,7,.12,{f:500,q:.5,a:.5,r:.5});for(let i=0;i<5;i++)s.nz(t+s.rnd(6),.2,.012,{f:s.rnd(1000,4000),q:9,a:.03,r:.08})},{lvl:.6});
+add('gpu-coil','GPU: coil whine nel menu del gioco',2021,'ambiente',6,'Scheda video da 300 watt','La schermata del menu a 3000 fotogrammi al secondo fa cantare le bobine di alimentazione. Il suono più moderno dell’elenco, e pure il più fastidioso.',(s,t)=>{const fq=[2800,4300,6200,3400,5100,7200];s.pcm(t+.1,5.8,tt=>Math.sin(2*Math.PI*(fq[Math.floor(tt*4)%6]+120*Math.sin(tt*38))*tt)*(.6+.4*Math.sin(tt*140)),.12,{a:.05,r:.1});s.nz(t,6,.06,{f:700,q:.5,a:.5,r:.4});s.tone(1100,t,6,.01,{type:'sine',a:.5,r:.4})},{lvl:.55});
+add('fanless','Portatile senza ventola, oggi',2024,'ambiente',4,'SoC ARM, chassis in alluminio','L’ultima tappa: nessuna ventola, nessun disco e nessun bip. Solo una stanza vuota con il rumore di fondo di un microfono aperto, e la bobina che sussurra una volta sola.',(s,t)=>{s.nz(t,4,.006,{f:1200,q:.3,a:.3,r:.4});s.tone(9800,t+1.6,.12,.015,{type:'sine'})},{lvl:.1});
+
+SOUNDS.sort((a,b)=>a.year-b.year||a.name.localeCompare(b.name,'it'));
+const byId=Object.fromEntries(SOUNDS.map(x=>[x.id,x]));
+const totalDur=SOUNDS.reduce((a,x)=>a+x.dur,0);
+
+/* ---- render + cache ---- */
+const cache=new Map();
+async function renderDry(sd){
+  const k=sd.id;if(cache.has(k)){const v=cache.get(k);cache.delete(k);cache.set(k,v);return v}
+  const ctx=new OfflineAudioContext(2,Math.ceil(sd.dur*SR),SR);
+  const s=new Synth(ctx,sd.id);sd.fn(s,0);
+  const buf=await ctx.startRendering();
+  let pk=0;for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}}
+  const g=pk>0?sd.lvl/pk:1;for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=g;const f=Math.min(441,d.length);for(let i=0;i<f;i++)d[d.length-1-i]*=i/f}
+  cache.set(k,buf);if(cache.size>14)cache.delete(cache.keys().next().value);return buf;
+}
+async function applyEnv(buf,env){
+  if(env==='clean')return buf;
+  const tail=env==='room'?1.2:0,ctx=new OfflineAudioContext(2,Math.ceil(buf.length+tail*SR),SR),src=ctx.createBufferSource();src.buffer=buf;
+  const s=new Synth(ctx,'env'+env);
+  if(env==='beige'){src.connect(s.spk())}
+  if(env==='phone'){src.connect(s.line())}
+  if(env==='room'){const r=s.room(1.4,.42);const hs=ctx.createBiquadFilter();hs.type='highshelf';hs.frequency.value=6000;hs.gain.value=-5;src.connect(hs);hs.connect(r)}
+  src.start();const out=await ctx.startRendering();
+  let pk=0;for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}}
+  if(pk>.97){for(let c=0;c<2;c++){const d=out.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=.97/pk}}
+  return out;
+}
+
+/* ---- MP3: file già codificati per il segnale pulito, encoder LAME nel browser per gli altri ascolti ---- */
+const LAME_URLS=['https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js','https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js','https://unpkg.com/lamejs@1.2.1/lame.min.js'];
+let lameP=null;
+function loadLame(){if(window.lamejs)return Promise.resolve(window.lamejs);if(lameP)return lameP;lameP=(async()=>{for(const u of LAME_URLS){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});if(window.lamejs)return window.lamejs}catch(e){}}lameP=null;throw new Error('encoder')})();return lameP}
+async function encodeMp3(buf,onp){
+  const L=await loadLame(),enc=new L.Mp3Encoder(2,SR,192),l=buf.getChannelData(0),r=buf.getChannelData(1),parts=[],B=1152;
+  const toI=(a,s,e)=>{const o=new Int16Array(e-s);for(let i=s;i<e;i++){const x=Math.max(-1,Math.min(1,a[i]));o[i-s]=x<0?x*32768:x*32767}return o};
+  for(let i=0;i<l.length;i+=B){const e=Math.min(i+B,l.length),m=enc.encodeBuffer(toI(l,i,e),toI(r,i,e));if(m.length)parts.push(new Uint8Array(m));if(i%(B*200)===0){onp&&onp(i/l.length);await new Promise(z=>setTimeout(z))}}
+  const f=enc.flush();if(f.length)parts.push(new Uint8Array(f));return new Blob(parts,{type:'audio/mpeg'});
+}
+async function getMp3(sd,env,onp){
+  if(env==='clean'){try{const r=await fetch('mp3/'+sd.id+'.mp3');if(r.ok){const b=await r.blob();if(b.size>1000){onp&&onp(1);return b}}}catch(e){}}
+  return encodeMp3(await applyEnv(await renderDry(sd),env),onp);
+}
+const safeName=sd=>sd.year+'_'+sd.id;
+
+/* ---- ZIP (store) ---- */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function zip(entries){
+  const parts=[],central=[];let off=0;const te=new TextEncoder();
+  for(const{name,blob}of entries){const d=new Uint8Array(await blob.arrayBuffer()),n=te.encode(name),c=crc32(d),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
+    parts.push(new Uint8Array(h.buffer),n,d);
+    const g=new DataView(new ArrayBuffer(46));g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint32(16,c,true);g.setUint32(20,d.length,true);g.setUint32(24,d.length,true);g.setUint16(28,n.length,true);g.setUint32(42,off,true);
+    central.push(new Uint8Array(g.buffer),n);off+=30+n.length+d.length}
+  const csz=central.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(e.buffer)],{type:'application/zip'});
+}
+
+/* ---- salvataggio: il visualizzatore non accetta .mp3 diretti, quindi passa da .zip ---- */
+async function saveFile(filename,blob,mp3Inside){
+  let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch(e){}
+  if(!dl){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{name:filename,zipped:false}}
+  if(mp3Inside){
+    try{await dl.save({filename,data:blob});return{name:filename,zipped:false}}
+    catch(e){if(e&&e.code!=='rejected_extension'&&e.code!=='extension_not_enabled')throw e}
+    const z=await zip([{name:filename,blob}]),zn=filename.replace(/\.mp3$/,'')+'.zip';
+    await dl.save({filename:zn,data:z});return{name:zn,zipped:true};
+  }
+  await dl.save({filename,data:blob});return{name:filename,zipped:true};
+}
+
+/* ============ INTERFACCIA ============ */
+const $=q=>document.querySelector(q);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const decadeOf=y=>{const d=Math.floor(y/10)*10;return d<2020?d:2020};
+const DEC=[[1980,'Anni ’80'],[1990,'Anni ’90'],[2000,'Anni 2000'],[2010,'Anni 2010'],[2020,'Anni 2020']];
+const fmt=x=>{const m=Math.floor(x/60),s=x-m*60;return String(m).padStart(2,'0')+':'+s.toFixed(1).padStart(4,'0')};
+const fmtD=x=>x>=60?Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0'):x.toFixed(1).replace('.',',')+' s';
+const icon=k=>`<svg class="i" viewBox="0 0 16 16"><use href="#ic-${k}"/></svg>`;
+
+const st={folder:'all',q:'',sel:'v90',env:'clean',vol:.8,loop:false,journey:false,src:null,buf:null,started:0,offset:0,playing:false};
+try{const v=localStorage.getItem('museo-vol');if(v!==null){st.vol=+v;$('#vol').value=v}}catch(e){}
+let ac=null,gain=null,an=null,token=0;
+function filtered(){const q=st.q.trim().toLowerCase();return SOUNDS.filter(x=>{
+  if(st.folder.startsWith('d:')&&decadeOf(x.year)!==+st.folder.slice(2))return false;
+  if(st.folder.startsWith('k:')&&x.kind!==st.folder.slice(2))return false;
+  if(q&&!(x.name+' '+x.year+' '+x.gear+' '+x.info+' '+KIND[x.kind]).toLowerCase().includes(q))return false;return true})}
+const folderName=()=>st.folder==='all'?'Tutti i suoni':st.folder.startsWith('d:')?DEC.find(d=>d[0]===+st.folder.slice(2))[1]:KIND[st.folder.slice(2)];
+
+function renderTree(){
+  const cnt=f=>SOUNDS.filter(f).length;
+  const btn=(id,label,ic,n)=>`<button data-f="${id}" aria-current="${st.folder===id}">${icon(ic)}<span>${label}</span><span class="c">${n}</span></button>`;
+  let h=btn('all','Tutti i suoni','folder',SOUNDS.length)+'<h3>Per decennio</h3>';
+  for(const[d,l]of DEC)h+=btn('d:'+d,l,'folder',cnt(x=>decadeOf(x.year)===d));
+  h+='<h3>Per hardware</h3>';for(const k in KIND)h+=btn('k:'+k,KIND[k],k,cnt(x=>x.kind===k));
+  $('#tree').innerHTML=h;
+}
+function renderList(){
+  const L=filtered();
+  let h='<div class="lhead" aria-hidden="true"><span></span><span>Nome</span><span class="y">Anno</span><span class="d">Durata</span><span class="tag">Tipo</span></div>';
+  if(!L.length)h+='<div class="empty">Nessun suono trovato. Prova con un’altra parola, oppure scegli “Tutti i suoni”.</div>';
+  for(const x of L)h+=`<button class="row${st.playing&&st.sel===x.id?' playing':''}" role="option" data-id="${x.id}" aria-selected="${st.sel===x.id}">${icon(x.kind)}<span class="n">${esc(x.name)}</span><span class="y">${x.year}</span><span class="d">${fmtD(x.dur)}</span><span class="tag">${x.inspired?'Ispirato':'Simulazione'}</span></button>`;
+  $('#list').innerHTML=h;
+  $('#st1').textContent=`${L.length} suoni in “${folderName()}” • ${fmtD(L.reduce((a,x)=>a+x.dur,0))}`;
+  $('#wintitle').textContent='Museo dei Suoni PC - '+folderName();
+  $('#bexpall').disabled=!L.length;
+}
+function renderProps(){const x=byId[st.sel];$('#props').innerHTML=`<strong>${esc(x.name)} (${x.year})</strong><div class="g">${esc(x.gear)}</div>${x.inspired?'<span class="ins">Ispirato</span>':''}${esc(x.info)}`;$('#lcdname').textContent=x.name;$('#lcdinfo').textContent=x.year+' • '+(st.env==='clean'?'44,1 kHz STEREO':$('#env').selectedOptions[0].text.toUpperCase());}
+
+/* — oscilloscopio — */
+const cv=$('#scope'),g2=cv.getContext('2d');let peaks=null,W=0,H=0,DPR=1;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function sizeScope(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=Math.max(1,Math.round(r.width*DPR));H=Math.max(1,Math.round(r.height*DPR));cv.width=W;cv.height=H;computePeaks();draw()}
+function computePeaks(){if(!st.buf||!W)return peaks=null;const d=st.buf.getChannelData(0),e=st.buf.getChannelData(1),n=W,p=new Float32Array(n*2),st2=d.length/n;for(let x=0;x<n;x++){let a=1,b=-1;const i0=Math.floor(x*st2),i1=Math.min(d.length,Math.floor((x+1)*st2)),inc=Math.max(1,Math.floor((i1-i0)/40));for(let i=i0;i<i1;i+=inc){const v=(d[i]+e[i])*.5;if(v<a)a=v;if(v>b)b=v}p[x*2]=a>b?0:a;p[x*2+1]=a>b?0:b}peaks=p}
+function curT(){if(!st.playing)return st.offset;return Math.min(st.buf.duration,st.offset+ac.currentTime-st.started)}
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let wave=null;
+function draw(){
+  const scope=css('--scope'),dim=css('--scope-dim');g2.fillStyle=css('--crt');g2.fillRect(0,0,W,H);
+  g2.strokeStyle=dim;g2.globalAlpha=.35;g2.lineWidth=1;g2.beginPath();for(let i=1;i<8;i++){const x=Math.round(i*W/8)+.5;g2.moveTo(x,0);g2.lineTo(x,H)}for(let i=1;i<4;i++){const y=Math.round(i*H/4)+.5;g2.moveTo(0,y);g2.lineTo(W,y)}g2.stroke();g2.globalAlpha=1;
+  if(peaks){const m=H/2,z=H*.46;g2.fillStyle=st.playing?dim:scope;const px=st.playing?curT()/st.buf.duration*W:0;for(let x=0;x<W;x++){const a=peaks[x*2],b=peaks[x*2+1];g2.fillStyle=x<px?scope:dim;if(!st.playing)g2.fillStyle=scope;g2.fillRect(x,m-b*z,1,Math.max(DPR,(b-a)*z))}
+    if(st.playing){g2.fillStyle=css('--amber');g2.fillRect(Math.round(px),0,DPR,H);
+      if(an&&!reduced){if(!wave)wave=new Float32Array(an.fftSize);an.getFloatTimeDomainData(wave);g2.strokeStyle=css('--hi');g2.lineWidth=DPR;g2.globalAlpha=.85;g2.beginPath();for(let i=0;i<wave.length;i+=2){const x=i/wave.length*W,y=H/2-wave[i]*z;i?g2.lineTo(x,y):g2.moveTo(x,y)}g2.stroke();g2.globalAlpha=1}}
+  }else{g2.strokeStyle=scope;g2.lineWidth=DPR;g2.beginPath();g2.moveTo(0,H/2);g2.lineTo(W,H/2);g2.stroke()}
+  $('#clock').textContent=fmt(st.buf?curT():0);
+}
+function tick(){if(!st.playing)return;draw();requestAnimationFrame(tick)}
+
+/* — trasporto — */
+function ensureAC(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({sampleRate:SR});gain=ac.createGain();gain.gain.value=st.vol;an=ac.createAnalyser();an.fftSize=2048;gain.connect(an);an.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}
+async function load(id){
+  st.sel=id;const t=++token;renderProps();
+  $('#lcdinfo').textContent='Sintesi in corso…';
+  const b=await applyEnv(await renderDry(byId[id]),st.env);if(t!==token)return null;st.buf=b;st.offset=0;computePeaks();renderProps();draw();return b;
+}
+function stop(keep){if(st.src){try{st.src.onended=null;st.src.stop()}catch(e){}st.src=null}if(st.playing&&keep)st.offset=curT();st.playing=false;playUi();if(!keep)st.offset=0;markPlaying();draw()}
+const ICP=$('#bplayi').getAttribute('d');function playUi(){$('#bplayt').textContent=st.playing?'Ferma':'Riproduci';$('#bplayi').setAttribute('d',st.playing?'M0 0h10v10H0z':ICP)}
+function markPlaying(){document.querySelectorAll('.row').forEach(r=>{r.classList.toggle('playing',st.playing&&r.dataset.id===st.sel);r.setAttribute('aria-selected',r.dataset.id===st.sel)})}
+function start(off=0){
+  ensureAC();stop(false);const s=ac.createBufferSource();s.buffer=st.buf;s.connect(gain);s.loop=false;
+  s.onended=()=>{if(st.src!==s)return;st.src=null;st.playing=false;st.offset=0;playUi();markPlaying();draw();if(st.loop)start(0);else if(st.journey)nextJourney()};
+  st.src=s;st.offset=off;st.started=ac.currentTime;s.start(0,off);st.playing=true;playUi();markPlaying();tick();
+}
+async function choose(id,play=true){ensureAC();stop(false);const b=await load(id);if(!b)return;markPlaying();if(play)start(0)}
+function step(dir){const L=filtered();if(!L.length)return;let i=L.findIndex(x=>x.id===st.sel);i=(i+dir+L.length)%L.length;const id=L[i].id;st.journey=false;syncJourney();choose(id);focusRow(id)}
+function focusRow(id){const r=document.querySelector(`.row[data-id="${id}"]`);if(r)r.scrollIntoView({block:'nearest'})}
+function syncJourney(){$('#bjourney').setAttribute('aria-pressed',st.journey)}
+function nextJourney(){const i=SOUNDS.findIndex(x=>x.id===st.sel);if(i<0||i>=SOUNDS.length-1){st.journey=false;syncJourney();return}const id=SOUNDS[i+1].id;setTimeout(()=>{if(st.journey){focusRow(id);choose(id)}},700)}
+
+/* — finestre di dialogo — */
+function dialog({title,body,actions=[],progress=false}){
+  const h=$('#dlghost');h.innerHTML=`<div class="scrim" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="dlg"><div class="bar"><div class="t">${esc(title)}</div></div><div class="body"><div id="dlgtext">${body}</div>${progress?'<div class="prog"><i id="dlgprog"></i></div>':''}</div><div class="acts" id="dlgacts"></div></div></div>`;
+  const a=$('#dlgacts');for(const[lab,fn,pri]of actions){const b=document.createElement('button');b.className='btn'+(pri?' pri':'');b.textContent=lab;b.onclick=fn||closeDlg;a.append(b)}
+  const first=a.querySelector('button');if(first)first.focus();
+}
+const closeDlg=()=>{$('#dlghost').innerHTML=''};
+const setProg=p=>{const e=$('#dlgprog');if(e)e.style.width=Math.round(p*100)+'%'};
+const failText=e=>{const c=e&&e.code;if(c==='declined')return null;if(e&&e.message==='encoder')return 'L’encoder MP3 non si è caricato, forse per la connessione. Con “Segnale pulito” i file sono già pronti e l’esportazione funziona senza encoder. Scegli quell’opzione o riprova più tardi.';if(c==='rate_limited')return 'C’è già una conferma di salvataggio aperta. Chiudila e riprova.';if(c==='too_large')return 'Questo pacchetto è troppo grande da salvare qui. Esporta una cartella più piccola, ad esempio un singolo decennio.';return 'Il salvataggio non è riuscito in questa vista. Prova ad aprire la pagina nel browser.'};
+const doneDlg=(r,multi)=>dialog({title:'Esportazione completata',body:`<p>Salvato <strong>${esc(r.name)}</strong>.</p>${r.zipped&&!multi?'<p>Questa vista salva i file audio solo dentro uno ZIP: all’interno trovi l’MP3 a 192 kbps, pronto per l’uso.</p>':''}${multi?'<p>Lo ZIP contiene un MP3 a 192 kbps per ogni suono.</p>':''}`,actions:[['OK',null,true]]});
+const errDlg=e=>{const t=failText(e);if(t===null){closeDlg();return}dialog({title:'Esportazione',body:`<p>${esc(t)}</p>`,actions:[['OK',null,true]]})};
+
+async function exportOne(){
+  const x=byId[st.sel],env=st.env;
+  dialog({title:'Esportazione MP3',body:`<p>Sto preparando “${esc(x.name)}”…</p>`,progress:true});
+  try{const b=await getMp3(x,env,setProg);setProg(1);const name=safeName(x)+(env==='clean'?'':'_'+env)+'.mp3';const r=await saveFile(name,b,true);doneDlg(r,false)}
+  catch(e){errDlg(e)}
+}
+async function exportAll(){
+  const L=filtered(),env=st.env,slug=folderName().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  dialog({title:'Esporta cartella',body:`<p id="dlgn">Preparo ${L.length} file MP3…</p>`,progress:true});
+  try{const out=[];for(let i=0;i<L.length;i++){const b=await getMp3(L[i],env,p=>setProg((i+p)/L.length));out.push({name:safeName(L[i])+'.mp3',blob:b});setProg((i+1)/L.length);const n=$('#dlgn');if(n)n.textContent=`${i+1} di ${L.length}: ${L[i].name}`}
+    const z=await zip(out);const r=await saveFile('museo-suoni-'+slug+'.zip',z,false);doneDlg(r,true)}
+  catch(e){errDlg(e)}
+}
+
+/* — eventi — */
+$('#tree').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.folder=b.dataset.f;renderTree();renderList();$('#list').scrollTop=0});
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;st.journey=false;syncJourney();choose(r.dataset.id)});
+$('#list').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const R=[...document.querySelectorAll('.row')],i=R.indexOf(document.activeElement),n=R[i+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();n.focus()}});
+$('#bplay').onclick=()=>{if(st.playing){st.journey=false;syncJourney();stop(false)}else if(st.buf)start(st.offset);};
+$('#bprev').onclick=()=>step(-1);$('#bnext').onclick=()=>step(1);
+$('#bloop').onclick=()=>{st.loop=!st.loop;$('#bloop').setAttribute('aria-pressed',st.loop)};
+$('#bjourney').onclick=()=>journey();
+function journey(){st.journey=!st.journey;syncJourney();if(st.journey){st.folder='all';st.q='';$('#q').value='';renderTree();renderList();const id=SOUNDS[0].id;choose(id);focusRow(id)}else stop(false)}
+$('#vol').oninput=e=>{st.vol=+e.target.value;if(gain)gain.gain.value=st.vol;try{localStorage.setItem('museo-vol',st.vol)}catch(x){}};
+$('#env').onchange=e=>{st.env=e.target.value;const was=st.playing;stop(false);load(st.sel).then(b=>{if(b&&was)start(0)})};
+$('#q').oninput=e=>{st.q=e.target.value;renderList()};
+$('#bexp').onclick=exportOne;$('#bexpall').onclick=exportAll;
+cv.addEventListener('pointerdown',e=>{if(!st.buf)return;const r=cv.getBoundingClientRect(),o=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*st.buf.duration;if(st.playing)start(o);else{st.offset=o;draw()}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();$('#bplay').click()}if(e.key==='Escape'){closeMenu();if(!$('#dlgprog'))closeDlg()}});
+
+/* — finestra e barra — */
+const win=$('#win'),taskB=$('#btask');
+const setMin=m=>{win.hidden=m;taskB.setAttribute('aria-pressed',!m);if(!m)requestAnimationFrame(sizeScope)};
+$('#bmin').onclick=()=>setMin(true);taskB.onclick=()=>setMin(!win.hidden);
+$('#bclose').onclick=()=>{st.journey=false;syncJourney();stop(false);setMin(true)};
+$('#bmax').onclick=()=>{$('#desktop').classList.toggle('max');requestAnimationFrame(sizeScope)};
+const menu=$('#menu');
+function buildMenu(){let h='<div class="band">Museo dei Suoni</div><div class="its">';h+=`<button data-m="journey">${icon('musica')}Viaggio nel tempo</button><hr>`;for(const[d,l]of DEC)h+=`<button data-m="d:${d}">${icon('folder')}${l}</button>`;h+='<hr>';h+=`<button data-m="k:modem">${icon('modem')}Modem e telefono</button><button data-m="k:stampa">${icon('stampa')}Stampanti e scanner</button><hr><button data-m="info">${icon('sistema')}Informazioni</button></div>`;menu.innerHTML=h}
+const closeMenu=()=>{menu.hidden=true;$('#bstart').setAttribute('aria-expanded',false);$('#bstart').setAttribute('aria-pressed',false)};
+$('#bstart').onclick=e=>{e.stopPropagation();const o=menu.hidden;menu.hidden=!o;$('#bstart').setAttribute('aria-expanded',o);$('#bstart').setAttribute('aria-pressed',o);if(o)menu.querySelector('button').focus()};
+document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()});
+menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;closeMenu();setMin(false);const m=b.dataset.m;if(m==='journey'){st.journey=false;journey()}else if(m==='info')info();else{st.folder=m;renderTree();renderList();$('#list').scrollTop=0}});
+function info(){dialog({title:'Informazioni sul Museo',body:`<p><strong>${SOUNDS.length} suoni</strong>, dal ${SOUNDS[0].year} al ${SOUNDS[SOUNDS.length-1].year}, per ${fmtD(totalDur)} di ascolto.</p><p style="margin-top:8px">Tutto è sintetizzato nel browser con oscillatori e rumore filtrato: nessun campione registrato. Modem, BIOS, floppy e stampanti seguono le frequenze e i ritmi reali, per quanto possibile a orecchio.</p><p style="margin-top:8px">I suoni marcati “Ispirato” sono composizioni originali nello spirito di un’epoca o di un sistema operativo. Non riproducono le melodie protette dei prodotti reali.</p>`,actions:[['OK',null,true]]})}
+const tc=()=>{const d=new Date();$('#tclock').textContent=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})};tc();setInterval(tc,20000);
+
+renderTree();renderList();buildMenu();renderProps();
+new ResizeObserver(sizeScope).observe(cv);
+load(st.sel).then(()=>focusRow(st.sel));
+window.PCS={SOUNDS,renderDry,applyEnv,getMp3,zip,crc32};
+</script>
+
+</body></html>

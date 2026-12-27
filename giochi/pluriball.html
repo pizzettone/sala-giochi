@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Pluriball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: giocoso, tattile, rilassante
+   IDEA: un foglio di pluriball su un tavolo da imballaggio
+   PICTURE: la griglia di bolle lucide è il gioco stesso
+   COLOUR and TYPE: cartone kraft, bolle trasparenti azzurrine, accento arancio nastro; Fredoka
+   LAYOUT: titolo e contatore sopra, foglio a tutta larghezza, pulsante sotto */
+:root{color-scheme:light dark;--bg:light-dark(#c99a62,#2b1f14);--bg2:light-dark(#b8854c,#21170e);--ink:light-dark(#2a1a0c,#f5e6d0);--sheet:light-dark(rgba(225,240,250,.55),rgba(150,190,215,.18));--tape:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;
+  background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.035) 3px 4px),linear-gradient(160deg,var(--bg),var(--bg2));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 14px 24px}
+header{width:100%;max-width:720px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.count{text-align:right;font-weight:500;font-size:15px;opacity:.85}
+.count b{display:block;font-size:clamp(28px,6vw,40px);line-height:1;font-weight:700;opacity:1;font-variant-numeric:tabular-nums}
+.wrap{position:relative;width:100%;max-width:720px}
+.tape{position:absolute;top:-10px;width:90px;height:26px;background:var(--tape);opacity:.85;z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.tape.l{left:-14px;transform:rotate(-8deg)}.tape.r{right:-14px;transform:rotate(7deg)}
+.sheet{position:relative;background:var(--sheet);border-radius:6px;padding:10px;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.35);
+  backdrop-filter:blur(2px);display:flex;flex-direction:column;gap:6px;touch-action:none;overflow:hidden}
+.row{display:grid;gap:6px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));transition:height .35s ease,margin .35s ease,opacity .3s ease,transform .35s ease;overflow:visible}
+.row.out{opacity:0;transform:translateY(-30%);margin-top:-6px}
+.row.in{animation:rin .4s ease-out}
+@keyframes rin{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+.b{aspect-ratio:1;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.35) 18%,transparent 40%),
+             radial-gradient(circle at 60% 70%,rgba(120,170,200,.35),rgba(200,230,245,.55) 70%,rgba(255,255,255,.7) 100%);
+  box-shadow:inset -3px -4px 8px rgba(60,110,140,.35),inset 2px 2px 4px rgba(255,255,255,.7),0 4px 6px -2px rgba(0,0,0,.28);
+  transition:transform .08s}
+.b:active{transform:scale(.9)}
+.b:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.b.p{cursor:default;transform:scale(.86);
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.25),rgba(200,225,240,.18) 60%,transparent 72%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 2px 3px 5px rgba(0,0,0,.12)}
+.b.p::before,.b.p::after{content:"";position:absolute;inset:28% 18%;border-top:1.5px solid rgba(255,255,255,.55);border-radius:50%;transform:rotate(-20deg)}
+.b.p::after{inset:45% 26%;transform:rotate(25deg);border-top-color:rgba(255,255,255,.35)}
+.b.pop{animation:pop .22s ease-out}
+@keyframes pop{0%{transform:scale(1.08)}40%{transform:scale(.78)}100%{transform:scale(.86)}}
+.bar{width:100%;max-width:720px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+button.act{font:inherit;font-weight:700;font-size:17px;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;
+  background:var(--ink);color:light-dark(#f5e6d0,#2a1a0c);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button.act:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button.act:focus-visible{outline:3px solid var(--tape);outline-offset:3px}
+.msg{width:100%;max-width:720px;text-align:center;font-weight:500;min-height:1.4em;margin-top:10px;font-size:17px}
+@media(prefers-reduced-motion:reduce){.b.pop,.row.in{animation:none}.b,.row{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pluriball</h1>
+  <div class="count"><b id="n">0</b>scoppiate</div>
+</header>
+<div class="wrap">
+  <span class="tape l"></span><span class="tape r"></span>
+  <div class="sheet" id="sheet" role="group" aria-label="Foglio di pluriball"></div>
+</div>
+<div class="bar">
+  <button class="act" id="reset">Azzera contatore</button>
+  <button class="act ghost" id="snd" aria-pressed="true">Suono: sì</button>
+</div>
+<p class="msg" id="msg">Tocca o trascina il dito. Il foglio non finisce mai.</p>
+<script>
+{
+const sheet=document.getElementById('sheet'),nEl=document.getElementById('n'),msg=document.getElementById('msg'),sndBtn=document.getElementById('snd');
+let total=0,cols=8,soundOn=true,ctx=null,noise=null,down=false;
+try{total=+localStorage.getItem('pb-total')||0}catch(e){}
+try{soundOn=localStorage.getItem('pb-snd')!=='0'}catch(e){}
+const phrases=['Che soddisfazione.','Pop!','Ancora una…','Rilassante, vero?','Niente stress.','Bel ritmo!'];
+
+function audio(){
+  if(!ctx){
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    ctx=new AC();
+    const len=Math.floor(ctx.sampleRate*.08); noise=ctx.createBuffer(1,len,ctx.sampleRate);
+    const d=noise.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  }
+  if(ctx.state==='suspended') ctx.resume().catch(()=>{});
+  return ctx;
+}
+function popSound(){
+  if(!soundOn) return; const c=audio(); if(!c) return;
+  const t=c.currentTime, r=Math.random();
+  // schiocco: rumore filtrato
+  const src=c.createBufferSource(); src.buffer=noise; src.playbackRate.value=.85+r*.4;
+  const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1200+r*1800; bp.Q.value=1.4;
+  const g=c.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.9,t+.002); g.gain.exponentialRampToValueAtTime(.001,t+.07);
+  src.connect(bp).connect(g).connect(c.destination); src.start(t); src.stop(t+.09);
+  // colpo sordo
+  const o=c.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(260+r*120,t); o.frequency.exponentialRampToValueAtTime(70,t+.06);
+  const g2=c.createGain(); g2.gain.setValueAtTime(.35,t); g2.gain.exponentialRampToValueAtTime(.001,t+.07);
+  o.connect(g2).connect(c.destination); o.start(t); o.stop(t+.08);
+}
+function cheer(){
+  if(!soundOn) return; const c=audio(); if(!c) return;
+  [523,659,784,1047].forEach((f,i)=>{const t=c.currentTime+i*.09,o=c.createOscillator(),g=c.createGain();
+    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+    o.connect(g).connect(c.destination);o.start(t);o.stop(t+.26)});
+}
+function layout(){
+  const w=sheet.clientWidth||window.innerWidth;
+  const cols=w<420?6:w<600?8:10;
+  const avail=window.innerHeight-260;
+  const cell=(w-20)/cols;
+  const rows=Math.max(6,Math.min(14,Math.floor(avail/cell)));
+  return {cols,rows};
+}
+function makeRow(anim){
+  const r=document.createElement('div');r.className='row'+(anim?' in':'');
+  r.innerHTML=Array.from({length:cols},()=>'<button class="b" aria-label="Bolla"></button>').join('');
+  sheet.appendChild(r);return r;
+}
+function build(){
+  const l=layout(); cols=l.cols;
+  sheet.style.setProperty('--cols',cols);
+  sheet.innerHTML=''; for(let i=0;i<l.rows;i++) makeRow(false);
+  nEl.textContent=total;
+}
+function scrollRow(r){
+  if(r.dataset.gone) return; r.dataset.gone=1;
+  setTimeout(()=>{
+    r.style.height=r.offsetHeight+'px'; r.offsetHeight;
+    r.classList.add('out'); r.style.height='0px';
+    makeRow(true);
+    setTimeout(()=>r.remove(),380);
+  },180);
+}
+function pop(b){
+  if(!b||!b.classList.contains('b')||b.classList.contains('p')) return;
+  const r=b.parentElement; if(r.dataset.gone) return;
+  b.classList.add('p','pop'); b.setAttribute('aria-label','Bolla scoppiata');
+  popSound(); if(navigator.vibrate) try{navigator.vibrate(12)}catch(e){}
+  total++; nEl.textContent=total;
+  try{localStorage.setItem('pb-total',total)}catch(e){}
+  if(total%15===0) msg.textContent=phrases[Math.floor(Math.random()*phrases.length)];
+  if(total%100===0){cheer();msg.textContent=total+' bolle! Continua pure.'}
+  if(!r.querySelector('.b:not(.p)')) scrollRow(r);
+}
+sheet.addEventListener('pointerdown',e=>{down=true;audio();pop(e.target.closest('.b'))});
+sheet.addEventListener('pointermove',e=>{if(!down)return;const el=document.elementFromPoint(e.clientX,e.clientY);pop(el&&el.closest&&el.closest('.b'))});
+window.addEventListener('pointerup',()=>down=false);
+window.addEventListener('pointercancel',()=>down=false);
+sheet.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('b')){e.preventDefault();pop(e.target)}});
+document.getElementById('reset').addEventListener('click',()=>{total=0;try{localStorage.setItem('pb-total',0)}catch(e){};build();msg.textContent='Contatore azzerato.'});
+function setSnd(){sndBtn.textContent='Suono: '+(soundOn?'sì':'no');sndBtn.setAttribute('aria-pressed',soundOn)}
+sndBtn.addEventListener('click',()=>{soundOn=!soundOn;setSnd();try{localStorage.setItem('pb-snd',soundOn?'1':'0')}catch(e){};if(soundOn)audio()});
+setSnd(); build();
+}
+</script>
+</body>
+</html>

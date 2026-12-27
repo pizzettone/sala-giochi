@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Sala giochi</title>
+<meta name="claude:search" content="Una sala giochi online in italiano: tanti giochi HTML divisi per categoria (corse, sport, azione, puzzle, strategia, avventura, raccolte, passatempi). Si cerca, si filtra e si gioca subito a schermo intero, da telefono o computer. Testata rossa con cabinati arcade. Chiamata anche raccolta, contenitore o portale di giochi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Outfit:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1d1210);--ink:light-dark(#2a1512,#fbeee4);--dim:light-dark(#765a53,#c9a99e);--red:light-dark(#d5301f,#a82116);--card:light-dark(#fff,#2c1c19);--teal:light-dark(#0b7a75,#3fc1b6);--line:light-dark(#ecdccd,#47302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--red);color:#fff;overflow:hidden}
+header .in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:28px}
+h1{font:400 clamp(38px,8vw,60px)/1 Chango,Outfit,"Arial Black",sans-serif;margin:0}
+header p{margin:10px 0 0;font-size:17px;max-width:40ch}
+#fila{display:flex;justify-content:center;gap:clamp(8px,2vw,22px);height:clamp(230px,40vw,300px);margin-inline:-40px}
+.cab{flex:none;width:clamp(128px,23vw,170px);border:0;padding:0;background:none;cursor:pointer;color:inherit;position:relative;transform:translateY(8px);transition:transform .18s}
+.cab:hover,.cab:focus-visible{transform:none}
+.cab svg{display:block;width:100%;height:auto}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+#cerca{flex:1 1 220px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;padding:0 14px}
+#cat{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+#cat button{flex:none;height:44px;padding:0 15px;border-radius:12px;border:0;background:none;color:inherit;font:500 16px Outfit,system-ui,sans-serif;cursor:pointer}
+#cat [aria-pressed=true]{background:var(--teal);color:light-dark(#fff,#0c2422)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main{padding-block:8px 56px}
+h2{font:700 25px/1.1 Outfit,system-ui,sans-serif;margin:30px 0 14px;display:flex;gap:10px;align-items:baseline}
+h2 span{font-weight:400;font-size:16px;color:var(--dim)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,46%),1fr));gap:18px 14px}
+@media(min-width:760px){.g{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:26px 20px}}
+.g a{color:inherit;text-decoration:none;display:block}
+.g img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--line);transition:transform .18s}
+.g i{display:grid;place-items:center;aspect-ratio:4/3;border-radius:14px;background:var(--red);color:#fff;font:400 64px Chango,"Arial Black",sans-serif}
+.g a:hover img{transform:translateY(-4px)}.g a:active img{transform:scale(.97)}
+.g b{display:block;margin-top:9px;font-size:17px;line-height:1.2}
+.g small{display:block;margin-top:3px;font-size:14px;line-height:1.35;color:var(--dim)}
+#vuoto{padding:40px 0;font-size:17px}
+#gioco{position:fixed;inset:0;z-index:9;background:#120b0a;color:#fff;display:none;flex-direction:column}
+.gioca #gioco{display:flex}.gioca body{overflow:hidden}
+#barra{display:flex;align-items:center;gap:4px;height:46px;flex:none;padding:0 6px}
+#barra button{height:44px;border:0;background:none;color:#fff;font:500 16px Outfit,system-ui,sans-serif;padding:0 12px;cursor:pointer;display:flex;gap:8px;align-items:center}
+#barra b{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+#barra svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#telaio{flex:1;position:relative}#telaio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#attesa{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
+@media(max-height:480px){#barra{height:34px}#barra button{height:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in"><div><h1>Sala giochi</h1><p id="sotto"></p></div><div id="fila"></div></div></header>
+<nav aria-label="Categorie"><div class="in"><input id="cerca" type="search" placeholder="Cerca un gioco" aria-label="Cerca un gioco"><div id="cat"></div></div></nav>
+<main class="in" id="lista"></main>
+<section id="gioco" aria-label="Gioco aperto"><div id="barra"><button id="esci"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Giochi</button><b id="nome"></b><button id="pieno" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div id="telaio"></div></section>
+<script>
+{
+const D=/*DATI*/null;
+const $=i=>document.getElementById(i),R=document.documentElement,G=D.giochi.map(([id,nome,cat,descr,v,c])=>({id,nome,cat,descr,v,c}));
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('sala:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('sala:'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),piatto=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let cat='';
+$('sotto').textContent=`${G.length} giochi da provare subito, sul telefono o al computer.`;
+const colori=[['#ffc53d','#d99512','#8a2016'],['#12a39b','#0a6f69','#ffc53d'],['#fff3e0','#d9c3a4','#d5301f'],['#2b3a8f','#1b2562','#ffc53d'],['#ff8a3d','#c95c14','#fff3e0']];
+$('fila').innerHTML=D.vetrina.map((id,i)=>{const g=G.find(x=>x.id===id),[a,b,c]=colori[i%5];return `<button class="cab" data-id="${id}" aria-label="Gioca a ${esc(g.nome)}"><svg viewBox="0 0 170 320" aria-hidden="true"><path d="M8 0H140V320H2V205L18 175 8 60Z" fill="${a}"/><path d="M140 0L166 14V320H140Z" fill="${b}"/><rect x="16" y="9" width="116" height="26" rx="4" fill="${c}"/><rect x="22" y="14" width="104" height="5" rx="2.5" fill="#fff" opacity=".45"/><path d="M14 44H134V168H24L14 60Z" fill="#1a0f0e"/><svg x="24" y="52" width="104" height="104" viewBox="0 0 104 104"><image href="copertine/${id}.jpg?v=${g.c}" width="139" height="104" x="-17" preserveAspectRatio="xMidYMid slice"/><path d="M0 0H60L22 104H0Z" fill="#fff" opacity=".1"/></svg><path d="M22 172H136L140 206H4Z" fill="${b}"/><path d="M38 194V178" stroke="#1a0f0e" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="177" r="7.500" fill="#d5301f"/><circle cx="36" cy="175" r="2.500" fill="#fff" opacity=".6"/><ellipse cx="84" cy="189" rx="8" ry="5.500" fill="${c}"/><ellipse cx="106" cy="189" rx="8" ry="5.500" fill="#fff"/><rect x="46" y="232" width="52" height="60" rx="5" fill="${b}"/><rect x="56" y="244" width="13" height="22" rx="2" fill="#1a0f0e"/><rect x="76" y="244" width="13" height="22" rx="2" fill="#1a0f0e"/></svg></button>`}).join('');
+$('cat').innerHTML=[['','Tutti'],...D.categorie].map(([k,n])=>`<button data-k="${k}">${esc(n)}</button>`).join('');
+const carta=g=>`<a href="#${g.id}">${g.c?`<img src="copertine/${g.id}.jpg?v=${g.c}" alt="" loading="lazy" width="480" height="360">`:`<i>${esc(g.nome[0])}</i>`}<b>${esc(g.nome)}</b><small>${esc(g.descr)}</small></a>`;
+const sezione=(t,l)=>l.length?`<h2>${esc(t)} <span>${l.length}</span></h2><div class="g">${l.map(carta).join('')}</div>`:'';
+function mostra(){
+  const q=piatto($('cerca').value.trim()),ok=G.filter(g=>(!cat||g.cat===cat)&&(!q||piatto(g.nome+' '+g.descr).includes(q)));
+  const ult=mem.get('ultimi',[]).map(i=>G.find(g=>g.id===i)).filter(Boolean).slice(0,4);
+  $('lista').innerHTML=(!q&&!cat?sezione('Giocati di recente',ult):'')+D.categorie.map(([k,n])=>sezione(n,ok.filter(g=>g.cat===k))).join('')||'<p id="vuoto">Nessun gioco trovato. Prova con un’altra parola o torna a Tutti.</p>';
+  for(const b of $('cat').children)b.setAttribute('aria-pressed',b.dataset.k===cat);
+}
+let f=null;
+function apri(){
+  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
+  const g=G.find(x=>x.id===h);
+  if(!g){if(f){f.remove();f=null;R.classList.remove('gioca');document.title='Sala giochi';mostra()}return}
+  mem.set('ultimi',[g.id,...mem.get('ultimi',[]).filter(i=>i!==g.id)].slice(0,8));
+  $('nome').textContent=document.title=g.nome;$('telaio').innerHTML='<div id="attesa" role="status">Carico il gioco…</div>';
+  f=document.createElement('iframe');f.title=g.nome;f.allow='autoplay; fullscreen; gamepad; accelerometer';f.onload=()=>{const a=$('attesa');if(a)a.remove();if(f)f.focus()};f.src=`giochi/${g.id}.html?v=${g.v}`;$('telaio').append(f);R.classList.add('gioca');
+}
+function chiudi(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(interno){interno=false;history.back()}else{location.hash='';apri()}}
+let interno=false;
+document.addEventListener('click',e=>{const a=e.target.closest('.g a,.cab');if(a){interno=true;if(a.dataset.id)location.hash=a.dataset.id}});
+$('cat').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.k;mostra();const y=$('lista').getBoundingClientRect().top;if(y<0)scrollBy(0,y-130)}};
+$('cerca').oninput=mostra;$('esci').onclick=chiudi;
+$('pieno').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():$('gioco').requestFullscreen&&$('gioco').requestFullscreen();if(p)p.catch(()=>{})};
+addEventListener('message',e=>{if(f&&e.source===f.contentWindow&&e.data==='gioco:esci')chiudi()});
+addEventListener('hashchange',apri);mostra();apri();
+}
+</script>
+</body>
+</html>

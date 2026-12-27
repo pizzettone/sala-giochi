@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa pulita</title>
+<meta name="claude:search" content="Guida animata in italiano alle pulizie di casa: otto lavori (WC, doccia, piano cottura, lavello, forno, polvere, vetri, pavimento) mostrati passo per passo con animazioni illustrate, più una lista della spesa di prodotti e attrezzi da spuntare e copiare. Toni verde acqua, giallo spugna e rosa guanto. Tutorial pulizie, checklist detersivi, housekeeping guide.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8fe3dc,#06363b);--ink:light-dark(#082f3a,#e6fbf8);--card:light-dark(#fff,#0d4a50);--soft:light-dark(#d9f6f3,#0a4046);--line:light-dark(#082f3a33,#e6fbf833);--pink:light-dark(#c91857,#ff7ba4);--onpink:light-dark(#fff,#3a0418);--yel:light-dark(#ffd634,#ffd634)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Figtree,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px}p{margin:0}
+.band{padding:clamp(20px,3.4vw,52px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--card);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+a{color:inherit;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#guida{padding-top:clamp(16px,2.4vw,32px)}
+.rooms{display:flex;gap:6px;margin:14px 0 8px}.rooms button{flex:1;padding-inline:6px}
+.jobs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.jobs button{background:none;box-shadow:inset 0 0 0 2px var(--ink)}.jobs button[aria-pressed=true]{background:var(--yel);color:#082f3a}
+.play{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.stage{background:var(--card);border-radius:20px;overflow:hidden;align-self:start}
+.stage svg{display:block;width:100%;height:auto;aspect-ratio:640/420}
+.under{padding:12px 14px 14px}
+#cap{font-weight:600;font-size:18px;line-height:1.3;min-height:3.9em}
+.bar{display:flex;gap:4px;margin:6px 0 8px}.bar button{flex:1;min-height:44px;padding:0;background:none;border-radius:6px;display:grid;align-items:center}.bar i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;width:0;background:var(--pink)}
+.ctl{display:flex;gap:8px}.ctl button{background:var(--soft)}.ctl #pp{flex:1;background:var(--pink);color:var(--onpink)}
+#steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px}
+#steps button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;text-align:left;width:100%;background:none;font-weight:400;line-height:1.4;padding:9px 10px;align-items:start}
+#steps button span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;font-size:14px}
+#steps [aria-current]{background:var(--card);font-weight:600}#steps [aria-current] span{background:var(--yel);color:#082f3a}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-weight:600}
+.warn{background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;margin-top:12px}
+.serve{margin-top:12px}
+@media(max-width:480px){.ctl{flex-wrap:wrap}.ctl button{flex:1}.ctl #pp{flex:1 0 100%;order:-1}}
+@media(min-width:900px){.play{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px}}
+</style>
+<section class="band" id="guida"><div class="in">
+<h1>Casa pulita, un gesto alla volta</h1>
+<div class="rooms" id="rooms" role="group" aria-label="Stanza"></div>
+<div class="jobs" id="jobs" role="group" aria-label="Lavoro"></div>
+<div class="play">
+ <div class="stage"><div id="scene" role="img" aria-label="Animazione"></div>
+  <div class="under"><p id="cap" aria-live="polite"></p><div class="bar" id="bar"></div>
+  <div class="ctl"><button id="prev">Indietro</button><button id="pp">Pausa</button><button id="next">Avanti</button><button id="slow" aria-pressed="false">Lento</button></div></div></div>
+ <div><h3 id="jt"></h3><div class="meta" id="meta"></div><ol id="steps"></ol><p class="warn" id="warn"></p><p class="serve" id="serve"></p></div>
+</div></div></section>
+
+<style>
+#spesa{background:var(--yel);color:#082f3a}
+#spesa button{background:#fff;color:#082f3a}#spesa button[aria-pressed=true]{background:#082f3a;color:#ffd634}
+.lead{max-width:62ch;margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.lists{display:grid;gap:26px 40px;grid-template-columns:minmax(0,1fr)}
+.lists h3{margin-bottom:6px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:11px 0;border-top:2px solid #082f3a2b;cursor:pointer}
+.it input{appearance:none;width:28px;height:28px;margin:0;border:2.5px solid #082f3a;border-radius:8px;background:#fff;cursor:pointer}
+.it input:checked{background:#082f3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%23ffd634' stroke-width='4'/%3E%3C/svg%3E") center/20px no-repeat}
+.it input:focus-visible{outline-color:#c91857}.it:has(:checked) b{text-decoration:line-through}
+.it b{font-size:17px}.it em{font-style:normal;font-weight:700;font-size:13px;background:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.it small{display:block;font-size:14px;margin-top:2px}
+.skip{margin-top:26px;background:#082f3a;color:#fff;border-radius:18px;padding:18px}.skip ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+@media(min-width:800px){.lists{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="spesa"><div class="in">
+<h2>Cosa comprare</h2>
+<p class="lead">Parti dagli essenziali: bastano per bagno, cucina e tutto il resto. Le marche sono solo esempi facili da trovare al supermercato; un prodotto equivalente, anche a marchio del negozio, va altrettanto bene.</p>
+<div class="tools" id="filt" role="group" aria-label="Filtra la lista"></div>
+<div class="lists"><div><h3>Prodotti</h3><div id="lp"></div></div><div><h3>Attrezzi</h3><div id="la"></div></div></div>
+<div class="tools"><button id="copy">Copia ciò che manca</button><button id="reset">Togli le spunte</button></div><p id="count" aria-live="polite" style="font-weight:700"></p>
+<div class="skip"><h3>Cosa puoi lasciare sullo scaffale</h3><ul>
+<li><b>Candeggina:</b> disinfetta, ma non scioglie il calcare e non sostituisce il lavaggio. Per la pulizia normale non serve.</li>
+<li><b>Uno spray diverso per ogni superficie:</b> sgrassatore, anticalcare e detersivo per piatti coprono quasi tutto.</li>
+<li><b>Salviette usa e getta:</b> un panno in microfibra si lava e si riusa.</li></ul></div>
+</div></section>
+
+<style>
+.wk{display:grid;gap:10px;margin-top:18px}.wk div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.wk span{display:block;background:var(--yel);color:#082f3a;border-radius:10px;padding:9px 12px;font-weight:700;white-space:nowrap}
+.freq{display:grid;gap:22px 32px;margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.freq p{margin-top:6px}
+</style>
+<section class="band"><div class="in">
+<h2>Il giro settimanale in circa 80 minuti</h2>
+<p class="lead">Dall’alto verso il basso, pavimenti per ultimi: quello che cade lo raccogli una volta sola. Tempi indicativi per un appartamento medio.</p>
+<div class="wk" id="wk"></div>
+<div class="freq">
+<div><h3>Ogni giorno</h3><p>Asciuga lavello e piano cottura dopo l’uso. Passa il tergivetro in doccia. Arieggia 5–10 minuti.</p></div>
+<div><h3>Ogni mese</h3><p>Vetri, forno, filtri della cappa, dietro i mobili leggeri e battiscopa.</p></div>
+<div><h3>Dopo ogni pulizia</h3><p>Lava i panni in microfibra senza ammorbidente, che li rende meno assorbenti. Fai asciugare spugne e mocio all’aria.</p></div>
+</div></div></section>
+
+<style>
+#sic{background:#c91857;color:#fff}
+.mix{display:grid;gap:12px;margin:18px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mix div{background:#fff;color:#3a0418;border-radius:16px;padding:16px}.mix h3{margin-bottom:6px}
+#sic ul{padding-left:20px;display:grid;gap:6px;max-width:72ch}#sic :focus-visible{outline-color:#fff}
+</style>
+<section class="band" id="sic"><div class="in">
+<h2>Un prodotto alla volta, mai mescolati</h2>
+<div class="mix">
+<div><h3>Candeggina + acidi</h3><p>Anticalcare, gel WC disincrostante, aceto, acido citrico: si libera cloro, un gas tossico.</p></div>
+<div><h3>Candeggina + ammoniaca</h3><p>Si formano clorammine, irritanti per le vie respiratorie.</p></div>
+</div>
+<ul>
+<li>Usa i guanti, apri la finestra e segui dosi e tempi di posa scritti sull’etichetta.</li>
+<li>Non travasare i detersivi in altre bottiglie e tienili fuori dalla portata di bambini e animali.</li>
+<li>Se hai mescolato per errore: esci subito dalla stanza, all’aria aperta, e non tornare a pulire.</li>
+<li>Se hai difficoltà a respirare o sintomi gravi chiama il <b>112</b>. Per ingestione o contatto chiama un centro antiveleni, per esempio Niguarda, Milano, attivo 24 ore su 24: <b>02 6610 1029</b>. Tieni la confezione a portata di mano.</li>
+</ul>
+<p style="margin-top:14px">Fonti: Istituto Superiore di Sanità, <a href="https://www.iss.it/en/detergenti-disinfettanti-e-disinfestanti/-/asset_publisher/7sjhk7IKUOJ0/content/id/5577912">disinfettanti</a> e <a href="https://www.iss.it/consigli-al-consumatore/-/asset_publisher/JHgxEFj4YPn0/content/id/5097617">elenco dei centri antiveleni</a>.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const R=(x,y,w,h,r,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const E=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const P=(d,f,s='none',w=0,e='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const many=(n,seed,f)=>{const r=rnd(seed);return Array.from({length:n},()=>f(r)).join('')};
+const tiles=(w,h,s,a,b)=>{let o=R(0,0,w,h,0,b);for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s)o+=R(x+1.5,y+1.5,s-3,s-3,4,a);return o};
+const foam=(x,y,w,h,n=170,seed=9)=>R(x,y,w,h,0,'#fff','opacity=".5"')+many(n,seed,r=>E(x+r()*w,y+r()*h,5+r()*10,5+r()*10,'#fff','opacity=".85" stroke="#9fdcf0"'));
+const wet=(x,y,w,h)=>R(x,y,w,h,0,'#4fc3ea','opacity=".35"')+many(60,5,r=>E(x+r()*w,y+r()*h,3+r()*5,3+r()*5,'#d6f5ff','opacity=".9"'));
+
+/* attrezzi: il punto di contatto è 0,0 */
+const T={
+ sponge:()=>R(-34,-24,68,44,10,'#ffd23f')+R(-34,-24,68,15,8,'#2f9e63')+E(-14,6,4,3,'#e0a800')+E(10,2,5,4,'#e0a800')+E(20,12,3,3,'#e0a800'),
+ cloth:()=>P('M-42-20Q-20-34 6-24T44-18Q36 4 42 22 14 34-8 24T-44 22Q-34 0-42-20Z','#ff5c8a')+P('M-28-10Q-8-20 14-12M-26 8Q0 0 26 10','none','#c91857',4),
+ brush:()=>R(-7,-190,14,160,7,'#fff','stroke="#9bb3bb" stroke-width="2"')+R(-20,-36,40,46,16,'#2b7fd4')+many(12,3,r=>P(`M${-18+r()*36} ${-28+r()*32}l5 8`,'none','#cfe6ff',3)),
+ tooth:()=>P('M4-4L90-70','none','#ff5c8a',13)+R(-14,-8,30,12,3,'#fff','stroke="#9bb3bb" stroke-width="2" transform="rotate(-37)"'),
+ spray:p=>`<g transform="translate(74,-46)">`+P('M14 40Q-4 60-4 84V150Q-4 160 8 160H56Q68 160 68 150V84Q68 60 48 40Z','#2b7fd4')+R(4,92,56,42,6,'#ffd23f')+P('M10 40V22H-10Q-16 10-8 4H50Q64 12 58 24L48 40Z','#fff','#9bb3bb',2)+P('M10 22Q2 34 4 46','none','#ff5c8a',7)+'</g>'+many(16,7,r=>{const k=(r()+p*6)%1,a=(r()-.5)*70;return E(62-k*74,-32+k*34+a*k,3,3,'#7fd3f2',`opacity="${1-k*.6}"`)}),
+ gel:p=>`<g transform="rotate(-28)">`+P('M-6 0L6 0 12-26H-12Z','#ff5c8a')+P('M-14-26H14Q34-40 34-60V-150Q34-160 24-160H-24Q-34-160-34-150V-60Q-34-40-14-26Z','#1f9d8f')+R(-26,-122,52,48,6,'#fff')+E(0,-98,14,14,'#ffd23f')+'</g>'+E(0,8+(p*40%1)*8,6,8,'#38c6b4'),
+ shower:p=>P('M0-80L70-160','none','#8fa6ae',16)+P('M-44-74Q0-110 44-74L36-62H-36Z','#c8d6db','#8fa6ae',3)+many(20,11,r=>{const k=(r()+p*8)%1;return P(`M${-32+r()*64} ${-56+k*76}v12`,'none','#4fc3ea',4,`opacity="${1-k*.5}"`)}),
+ squeegee:()=>R(-7,0,14,110,7,'#ff5c8a')+R(-62,-8,124,16,6,'#33505a')+R(-64,-14,128,8,3,'#0c2229'),
+ vacuum:()=>P('M0-14Q30-90 90-180','none','#5b747d',16)+P('M-52-16H52L60 14H-60Z','#ff5c8a')+R(-60,8,120,9,4,'#33505a'),
+ mop:()=>P('M0-10L56-190','none','#d9a45c',11)+R(-54,-20,108,16,8,'#2b7fd4')+R(-60,-8,120,26,9,'#f4fbfc','stroke="#9bb3bb" stroke-width="2"')+[-40,-20,0,20,40].map(x=>P(`M${x}-2v14`,'none','#b9d3da',4)).join(''),
+ duster:()=>P('M0 10L46 120','none','#ff5c8a',11)+many(22,4,r=>E(-34+r()*64,-24+r()*38,13,11,r()>.5?'#ffd23f':'#ffe27a')),
+ glove:()=>P('M-26 80V20Q-40-4-44-24-42-40-30-30L-18-8V-58Q-10-70-3-58V-22-66Q6-78 13-66V-20-58Q22-70 29-56V-14-40Q38-50 44-38V10Q42 30 34 42V80Z','#ff5c8a','#c91857',4)+R(-34,72,76,24,8,'#ffd23f'),
+ hand:()=>T.glove(),
+ bucket:()=>P('M-60-50Q0-140 60-50','none','#8fa6ae',7)+P('M-64-50H64L48 60H-48Z','#2b7fd4')+E(0,-50,64,17,'#4fc3ea','stroke="#1b5c9c" stroke-width="6"')+many(9,6,r=>E(-36+r()*72,-54+r()*10,8,8,'#fff','opacity=".9"')),
+ clock:(p,l)=>{const a=p*6.283*.9999,x=Math.sin(a)*46,y=-Math.cos(a)*46;return E(0,0,64,64,'#fff','stroke="#082f3a" stroke-width="7"')+P(`M0 0V-46A46 46 0 ${p>.5?1:0} 1 ${x} ${y}Z`,'#ffd23f')+P(`M0 0L${x*.9} ${y*.9}`,'none','#082f3a',6)+R(-104,76,208,42,12,'#082f3a')+`<text x="0" y="104" text-anchor="middle" fill="#fff" font-family="Figtree,sans-serif" font-weight="700" font-size="22">${l}</text>`}
+};
+
+/* scene: bg sfondo pulito, a/b strati di sporco, prod prodotto, fg davanti.
+   passo: t testo, k attrezzo, d percorso, w larghezza, on applica prodotto, off toglie prodotto, a/b pulisce lo strato, add fa comparire b */
+const zig=(x0,x1,y0,y1,n)=>{let d='',s=(y1-y0)/(n-1);for(let i=0;i<n;i++){const y=y0+i*s;d+=(i?'L':'M')+(i%2?x1:x0)+' '+y+'L'+(i%2?x0:x1)+' '+y}return d};
+const S={
+wc:{n:'WC',room:'Bagno',min:'10 minuti',fr:'Ogni settimana',use:['gelwc','scopino','guanti','sgrass','panni'],
+ warn:'Il gel per WC è acido: non aggiungere mai candeggina, nemmeno dopo, per “rinforzarlo”.',
+ bg:tiles(640,300,64,'#e9f8f7','#bfe4e1')+R(0,300,640,120,0,'#6fb7b2')+R(0,296,640,10,0,'#fff')+E(330,392,150,20,'#4c918d')+R(210,16,220,96,16,'#fff','stroke="#b7cdd3" stroke-width="3"')+E(320,32,18,8,'#c8d6db')+P('M230 280L262 392H378L410 280Z','#e3eff1')+E(320,232,166,128,'#fff','stroke="#b7cdd3" stroke-width="3"')+E(320,238,124,90,'#d5e6ea')+E(320,244,116,82,'#f4fbfc')+E(320,276,58,34,'#8fd6ee')+E(308,268,26,10,'#c9eefa'),
+ clip:E(320,244,116,82,'#000'),
+ a:many(26,21,r=>{const a=r()*6.28,x=320+Math.cos(a)*104,y=244+Math.sin(a)*72;return P(`M${x} ${y}Q${(x+320)/2+r()*16} ${(y+260)/2} ${x+(320-x)*.55} ${y+(268-y)*.55}`,'none',r()>.5?'#b98d3e':'#a59a63',8+r()*6,'opacity=".75"')}),
+ clipb:E(320,232,166,128,'#000')+R(210,16,220,96,16,'#000'),
+ b:many(24,31,r=>{const a=r()*6.28;return E(320+Math.cos(a)*145,234+Math.sin(a)*109,7+r()*7,6+r()*4,'#9aa38f','opacity=".6"')})+many(14,8,r=>E(222+r()*196,26+r()*74,8,5,'#9aa38f','opacity=".5"')),
+ prod:R(200,160,240,170,0,'#38c6b4','opacity=".55"')+many(90,12,r=>E(204+r()*232,164+r()*164,8,8,'#bff3ea','opacity=".7"')),
+ spark:[[250,60],[190,190],[450,190],[320,235]],
+ steps:[{t:'Metti i guanti e apri la finestra. Alza la tavoletta.',k:'glove',d:'M560 330L500 230'},
+ {t:'Distribuisci il gel sotto tutto il bordo interno: colerà lungo le pareti.',k:'gel',d:'M214 244A106 72 0 0 1 426 244A106 72 0 0 1 214 244',w:52,on:1},
+ {t:'Lascia agire quanto indica l’etichetta: è il tempo a sciogliere il calcare.',k:'clock',l:'vedi etichetta'},
+ {t:'Strofina con lo scopino: prima sotto il bordo, poi le pareti, infine il fondo.',k:'brush',d:'M218 244A102 70 0 0 1 422 244A102 70 0 0 1 218 244M262 250A58 40 0 0 1 378 250A58 40 0 0 1 262 250L320 274',w:66,a:1},
+ {t:'Tira lo sciacquone con lo scopino dentro il WC, così si risciacqua anche lui.',k:'brush',d:'M300 262L336 280L306 284L330 266',w:250,off:1,swirl:1},
+ {t:'Fuori: sgrassatore su un panno dedicato. Dalla cassetta alla tavoletta, bordo per ultimo.',k:'cloth',d:'M226 40L414 40L414 90L226 90L176 232A144 108 0 0 1 464 232A144 108 0 0 1 176 232',w:62,b:1}]},
+doccia:{n:'Doccia e rubinetti',room:'Bagno',min:'15 minuti',fr:'Ogni settimana',use:['anticalc','spugne','tergi','guanti','panni','spazz'],
+ warn:'Niente anticalcare o aceto su marmo, travertino e pietre naturali: l’acido li opacizza. Lì usa solo un detergente neutro.',
+ bg:tiles(640,360,60,'#d3f1f5','#9fd3da')+R(0,356,640,64,0,'#f3fafb')+R(0,356,640,8,0,'#b7cdd3')+P('M500 110V60Q500 36 524 36H590','none','#8fa6ae',12)+P('M462 110H538L528 126H472Z','#c8d6db','#8fa6ae',3)+R(560,190,46,70,12,'#c8d6db','stroke="#8fa6ae" stroke-width="3"')+P('M583 226L550 250','none','#8fa6ae',12)+R(70,26,350,344,6,'#c3ecf5','opacity=".75" stroke="#7f979f" stroke-width="9"')+P('M110 330L210 50M150 340L250 60','none','#fff',12,'opacity=".6"')+R(404,170,12,70,6,'#33505a'),
+ clip:R(76,32,338,332,2,'#000')+R(546,180,76,96,2,'#000'),
+ a:many(90,41,r=>{const x=82+r()*326,y=40+r()*300;return E(x,y,4+r()*7,5+r()*9,'#fff','opacity=".85" stroke="#93a9a8" stroke-width="1.5"')})+P('M76 330Q160 300 240 330T414 322V366H76Z','#e8ece2','none',0,'opacity=".8"')+many(18,2,r=>E(556+r()*50,186+r()*76,4,5,'#fff','stroke="#93a9a8"')),
+ clipb:R(76,32,338,332,2,'#000'),b:many(70,51,r=>P(`M${82+r()*326} ${40+r()*290}v${6+r()*18}`,'none','#3fb4e0',5,'opacity=".7"')),
+ prod:foam(76,32,340,334,110)+foam(546,180,76,96,18),
+ spark:[[130,90],[340,140],[230,280],[583,215]],
+ steps:[{t:'Apri la finestra e bagna vetro e piastrelle con acqua calda.',k:'shower',d:'M130 110L370 110L370 230L130 230'},
+ {t:'Spruzza l’anticalcare dal basso verso l’alto. Anche sul rubinetto.',k:'spray',d:zig(120,370,330,70,4)+'L583 220',w:104,on:1},
+ {t:'Lascia agire pochi minuti, senza farlo asciugare.',k:'clock',l:'vedi etichetta'},
+ {t:'Passa la spugna antigraffio a movimenti circolari. Spazzolino su guarnizioni e base del rubinetto.',k:'sponge',d:zig(116,376,66,336,5)+'L583 215L583 245',w:86,a:1},
+ {t:'Risciacqua molto bene dall’alto verso il basso.',k:'shower',d:zig(116,376,80,330,4)+'L583 220',w:120,off:1,add:1},
+ {t:'Tergivetro dall’alto in basso, a strisce un po’ sovrapposte.',k:'squeegee',d:'M130 46V350M212 46V350M294 46V350M368 46V350',w:104,b:1},
+ {t:'Asciuga rubinetto e bordi con la microfibra: niente gocce, niente calcare nuovo.',k:'cloth',d:'M583 190L583 250L400 340L100 345'}]},
+piano:{n:'Piano cottura',room:'Cucina',min:'10 minuti',fr:'Dopo l’uso, a fondo ogni settimana',use:['sgrass','spugne','panni','raschietto','guanti'],
+ warn:'Spento e freddo, sempre. A gas: togli griglie e spartifiamma, lavali con il detersivo per piatti e rimontali solo ben asciutti.',
+ bg:R(0,0,640,420,0,'#e6c391')+many(22,61,r=>P(`M0 ${r()*420}Q320 ${r()*420} 640 ${r()*420}`,'none','#d3a86f',3,'opacity=".5"'))+R(82,46,490,344,18,'#a97f49','opacity=".5"')+R(74,34,490,344,18,'#1b2a30','stroke="#8fa6ae" stroke-width="5"')+[[200,130,62],[430,126,48],[200,274,48],[430,270,66]].map(c=>E(c[0],c[1],c[2],c[2],'none','stroke="#7f979f" stroke-width="4"')+E(c[0],c[1],c[2]*.6,c[2]*.6,'none','stroke="#4e666f" stroke-width="3"')).join('')+R(290,346,60,8,4,'#7f979f')+P('M90 200L250 44H330L90 280Z','#fff','none',0,'opacity=".07"'),
+ clip:R(78,38,482,336,14,'#000'),
+ a:[[200,130],[430,270],[330,200],[250,290],[470,110]].map(([x,y],i)=>P(`M${x-50} ${y}Q${x-40} ${y-44} ${x} ${y-34}T${x+52} ${y-6}Q${x+40} ${y+40} ${x-6} ${y+32}T${x-50} ${y}Z`,i%2?'#c2622b':'#b98d3e','none',0,'opacity=".85"')).join('')+many(26,71,r=>E(90+r()*450,50+r()*310,4+r()*8,4+r()*6,'#c2622b','opacity=".8"')),
+ b:many(60,81,r=>E(90+r()*460,50+r()*312,2+r()*5,2+r()*4,'#ffe3a8')),
+ prod:foam(74,34,490,344,120),spark:[[150,90],[490,100],[320,200],[470,320]],
+ steps:[{t:'Controlla che sia spento e freddo.',k:'glove',d:'M590 390L330 250'},
+ {t:'Raccogli briciole e granelli con un panno asciutto: strofinandoli graffierebbero.',k:'cloth',d:zig(110,530,70,340,5),w:90,b:1},
+ {t:'Spruzza poco sgrassatore adatto alla superficie, insistendo sulle macchie.',k:'spray',d:zig(130,510,90,330,3),w:150,on:1},
+ {t:'Aspetta un minuto: il grasso si ammorbidisce da solo.',k:'clock',l:'1 minuto'},
+ {t:'Spugna morbida a cerchi. Sul vetroceramica, il bruciato duro va via con il raschietto quasi piatto.',k:'sponge',d:zig(110,530,66,346,5),w:92,a:1},
+ {t:'Togli ogni residuo con un panno umido, risciacquandolo spesso.',k:'cloth',d:zig(110,530,66,346,5),w:94,off:1},
+ {t:'Asciuga con la microfibra per non lasciare aloni.',k:'cloth',d:zig(140,500,90,320,3)}]},
+lavello:{n:'Lavello',room:'Cucina',min:'5 minuti',fr:'Ogni sera in breve, a fondo ogni settimana',use:['piatti','spugne','spazz','panni','anticalc'],
+ warn:'Sull’acciaio niente pagliette metalliche né candeggina: graffiano o macchiano. Segui sempre il verso della satinatura.',
+ bg:R(0,0,640,420,0,'#f1ece2')+many(60,91,r=>E(r()*640,r()*420,3,2,'#c9bfae'))+R(70,60,500,330,34,'#b9c7cc','stroke="#8b9da4" stroke-width="3"')+R(98,88,444,274,30,'#8b9da4')+R(104,98,432,260,26,'#d5dfe2')+Array.from({length:18},(_,i)=>P(`M116 ${112+i*13}H524`,'none','#c3cfd3',1.5)).join('')+E(320,236,34,34,'#8b9da4')+E(320,236,25,25,'#53666e')+[0,1,2,3].map(i=>P(`M320 236l${Math.cos(i*.785)*20} ${Math.sin(i*.785)*20}M320 236l${-Math.cos(i*.785)*20} ${-Math.sin(i*.785)*20}`,'none','#8b9da4',3)).join(''),
+ fg:P('M320 40V128','none','#7f979f',26)+P('M316 40V126','none','#dfe9ec',10)+E(320,42,34,20,'#c8d6db','stroke="#7f979f" stroke-width="3"'),
+ clip:R(74,64,492,322,32,'#000'),
+ a:many(34,101,r=>E(112+r()*416,106+r()*244,8+r()*18,6+r()*12,r()>.5?'#a98d57':'#8f9a7a','opacity=".5"'))+E(320,236,54,48,'#8a6a3a','opacity=".55"')+many(24,14,r=>E(80+r()*480,70+r()*26,5,4,'#fff','stroke="#93a9a8"')),
+ b:many(16,111,r=>P(`M${270+r()*90} ${200+r()*66}q8-10 14 2`,'none',r()>.5?'#3c9a4b':'#e07b2e',7)),
+ prod:foam(74,64,492,322,120),spark:[[150,130],[490,140],[200,320],[450,310]],
+ steps:[{t:'Togli i residui di cibo dallo scarico e buttali nell’umido.',k:'glove',d:'M480 330L326 240L330 230L480 330',w:90,b:1},
+ {t:'Bagna la vasca e versa qualche goccia di detersivo per piatti.',k:'gel',d:'M150 140L480 150L460 310L170 310L320 236',w:130,on:1},
+ {t:'Strofina con la spugna seguendo le righe dell’acciaio, non in tondo.',k:'sponge',d:zig(130,510,90,350,6),w:74,a:1},
+ {t:'Spazzolino intorno a scarico e base del rubinetto, dove si ferma lo sporco.',k:'tooth',d:'M284 236A36 36 0 0 1 356 236A36 36 0 0 1 284 236M284 70L356 70'},
+ {t:'Risciacqua bene tutta la vasca.',k:'shower',d:zig(130,510,100,350,4),w:120,off:1},
+ {t:'Asciuga subito. Se restano aloni bianchi: anticalcare per pochi minuti, poi risciacqua.',k:'cloth',d:zig(130,510,100,340,4)}]},
+forno:{n:'Forno',room:'Cucina',min:'40 minuti, più la posa',fr:'Ogni mese',use:['bicarb','guanti','spugne','panni','piatti'],
+ warn:'Forno freddo e, se possibile, spina staccata. Non bagnare resistenze e ventola. Se è pirolitico o ha pannelli catalitici, segui il manuale: niente pasta né abrasivi.',
+ bg:R(0,0,640,420,0,'#3c8f8a')+R(60,14,520,398,18,'#dfe9ec')+R(60,14,520,56,18,'#c3d2d7')+[130,190,450,510].map(x=>E(x,42,17,17,'#33505a')+P(`M${x} 42V29`,'none','#fff',4)).join('')+R(270,28,100,28,6,'#0c2229')+`<text x="320" y="49" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="20" fill="#8fe3dc">0:00</text>`+R(90,82,460,312,14,'#22343b')+P('M150 122H490V346H150Z','#4a626b')+P('M90 82L150 122V346L90 394Z','#3a515a')+P('M550 82L490 122V346L550 394Z','#33484f')+P('M90 394L150 346H490L550 394Z','#5c7680')+E(320,226,50,50,'#3a515a','stroke="#6d8791" stroke-width="4"')+[0,1,2,3,4,5].map(i=>P(`M320 226q14-18 ${Math.cos(i*1.047)*36} ${Math.sin(i*1.047)*36}`,'none','#6d8791',5)).join(''),
+ clip:P('M92 84H548V392H92Z','#000'),
+ a:many(40,121,r=>E(104+r()*432,300+r()*88,10+r()*24,6+r()*9,r()>.5?'#1a0f08':'#5a2e12','opacity=".8"'))+many(34,131,r=>E(100+r()*440,96+r()*220,5+r()*13,5+r()*9,'#5a2e12','opacity=".7"')),
+ prod:R(90,82,460,312,0,'#fff','opacity=".8"')+many(130,141,r=>E(92+r()*456,84+r()*308,8,6,'#e3ded0')),spark:[[140,130],[500,140],[200,350],[430,350]],
+ steps:[{t:'Forno spento e freddo. Togli griglie e teglie e mettile a bagno con detersivo per piatti.',k:'glove',d:'M600 400L330 330'},
+ {t:'Mescola bicarbonato e poca acqua fino a una crema. Spalmala su pareti e fondo, evitando resistenze e ventola.',k:'sponge',d:'M120 110L120 360L170 320L520 320L520 110M160 372L500 372M170 135L470 135M170 300L170 160M470 300L470 160',w:76,on:1},
+ {t:'Lascia agire qualche ora, meglio tutta la notte.',k:'clock',l:'una notte'},
+ {t:'Togli la crema con una spugna umida: lo sporco si stacca con lei.',k:'sponge',d:zig(112,528,106,372,6),w:80,a:1,off:.5},
+ {t:'Risciacqua con un panno bagnato e ben strizzato, più volte, finché non lascia più tracce bianche.',k:'cloth',d:zig(112,528,106,372,5),w:96,off:1},
+ {t:'Asciuga, rimonta le griglie e lascia lo sportello aperto finché è asciutto.',k:'cloth',d:zig(130,510,120,360,3)}]},
+polvere:{n:'Polvere',room:'Altre stanze',min:'15 minuti',fr:'Ogni settimana',use:['piumino','panni','aspira'],
+ warn:'Non spruzzare mai liquidi su TV, lampade e prese: spegni, poi panno asciutto. Per i ripiani alti usa una scaletta stabile, non una sedia.',
+ bg:R(0,0,640,350,0,'#ffc9b0')+R(0,350,640,70,0,'#b77a45')+P('M0 350H640','none','#fff',9)+R(116,40,416,318,8,'#7d4d26')+R(128,52,392,294,2,'#5d3719')+[132,232].map(y=>R(128,y,392,14,0,'#9a6433')).join('')+R(108,28,432,16,4,'#9a6433')
+ +[['#2b7fd4',62],['#ffd23f',52],['#ff5c8a',66],['#fff',56],['#1f9d8f',60]].map(([c,h],i)=>R(150+i*28,132-h,24,h,3,c)+R(154+i*28,132-h+10,16,5,2,'#0c222955')).join('')+P('M400 132Q376 100 412 84 448 100 424 132Z','#1f9d8f')+P('M412 86Q400 60 386 62M412 86Q414 60 420 56M412 86Q428 66 442 70','none','#2f9e63',7)
+ +R(150,160,150,72,6,'#0c2229')+P('M160 224L226 166H262L196 224Z','#fff','none',0,'opacity=".12"')+[['#1f9d8f',52],['#ff5c8a',60],['#2b7fd4',48],['#ffd23f',58]].map(([c,h],i)=>R(372+i*32,232-h,28,h,3,c)).join('')+R(150,266,150,80,6,'#9a6433')+E(225,306,8,8,'#ffd23f')+R(340,266,150,80,6,'#9a6433')+E(415,306,8,8,'#ffd23f'),
+ a:[28,132,232].map((y,j)=>many(j?24:30,151+j,r=>E(120+r()*400,y+1+r()*5,11+r()*8,5+r()*4,'#e8e2d8','opacity=".9"'))).join('')+many(24,161,r=>E(156+r()*138,166+r()*58,5,3,'#e8e2d8','opacity=".7"')),
+ b:many(60,171,r=>E(60+r()*520,362+r()*46,7+r()*9,4+r()*4,'#efe9de','opacity=".9"')),
+ prod:'',spark:[[180,40],[470,150],[225,190],[330,380]],
+ steps:[{t:'Arieggia 5–10 minuti e sposta gli oggetti piccoli.',k:'glove',d:'M590 330L520 200'},
+ {t:'Inizia dall’alto: lampadari, cima dei mobili, cornici. Il piumino in microfibra trattiene la polvere.',k:'duster',d:'M120 30L530 30',w:46,a:1,add:.5},
+ {t:'Scendi un ripiano alla volta con un panno appena umido. Piegalo e cambia lato quando è sporco.',k:'cloth',d:'M136 128L512 128L512 228L136 228',w:44,a:1,add:1},
+ {t:'Schermo TV: spento e freddo, microfibra asciutta, senza premere.',k:'cloth',d:zig(180,270,176,216,3),w:60,a:1},
+ {t:'Aspira divano e cuscini, poi il pavimento, dove è caduto tutto il resto.',k:'vacuum',d:'M70 376L570 376L570 402L70 402',w:70,b:1}]},
+vetri:{n:'Vetri',room:'Altre stanze',min:'20 minuti',fr:'Ogni mese',use:['tergi','piatti','spugne','panni','vetri','secchio'],
+ warn:'Non sporgerti: per il lato esterno usa un tergivetro con manico telescopico o un modello adatto, restando con i piedi a terra.',
+ bg:R(0,0,640,420,0,'#ffe08a')+R(96,14,448,376,8,'#d9e4e7')+R(88,8,448,376,8,'#fff','stroke="#c3d2d7" stroke-width="3"')+R(112,32,400,328,2,'#7fd0f0')+P('M112 250Q180 190 250 240T390 220 512 250V360H112Z','#58b06a')+P('M112 300Q240 250 350 300T512 290V360H112Z','#3c9a4b')+E(440,86,30,30,'#ffd23f')+P('M150 110q10-26 36-18 14-24 38-8 28-4 26 26Z','#fff')+R(306,32,12,328,0,'#fff')+R(72,376,480,20,6,'#fff','stroke="#c3d2d7" stroke-width="3"')+R(300,190,24,44,6,'#8fa6ae'),
+ clip:R(112,32,194,328,0,'#000')+R(318,32,194,328,0,'#000'),
+ a:R(112,32,400,328,0,'#8c8465','opacity=".33"')+many(40,181,r=>P(`M${120+r()*380} ${40+r()*300}q${10+r()*20} ${r()*14} ${20+r()*20} ${r()*20}`,'none','#e4decb',6+r()*8,'opacity=".55"')),
+ clipb:R(72,376,480,20,0,'#000'),b:many(34,191,r=>E(80+r()*464,382+r()*10,7,4,'#8c8465','opacity=".8"')),
+ prod:foam(112,32,400,328,130),spark:[[160,80],[270,280],[360,110],[470,300]],
+ steps:[{t:'Scegli un’ora senza sole diretto: l’acqua che asciuga subito lascia aloni.',k:'clock',l:'mattina o sera'},
+ {t:'Togli la polvere da telaio e davanzale con un panno.',k:'cloth',d:'M84 384L548 384',w:50,b:1},
+ {t:'Acqua tiepida e poche gocce di detersivo per piatti: passa la spugna su tutto il vetro.',k:'sponge',d:zig(140,280,56,340,5)+zig(346,486,56,340,5),w:92,a:1,on:1},
+ {t:'Tergivetro dall’alto in basso. Asciuga la lama con un panno dopo ogni passata.',k:'squeegee',d:'M170 44V350M250 44V350M376 44V350M456 44V350',w:112,off:1},
+ {t:'Rifinisci bordi e angoli con microfibra asciutta.',k:'cloth',d:'M126 46V346H292V46M332 46V346H498V46'}]},
+pavimento:{n:'Pavimento',room:'Altre stanze',min:'25 minuti',fr:'Ogni settimana',use:['aspira','mocio','secchio','pavim'],
+ warn:'Parquet e laminato: mocio quasi asciutto, mai acqua a terra. Marmo e cotto: detergente neutro, niente aceto o anticalcare.',
+ bg:R(0,0,640,420,0,'#d89f61')+Array.from({length:8},(_,j)=>Array.from({length:5},(_,i)=>R(i*170-(j%2)*85+1,j*54+1,167,51,2,['#e2ad71','#dba263','#e8b67d'][(i+j*2)%3])).join('')).join('')+R(0,0,640,16,0,'#fff')+R(0,0,16,420,0,'#fff')+R(16,16,150,96,0,'#9d6a35','opacity=".35"')+R(16,16,140,86,10,'#1f9d8f')+R(26,24,58,60,10,'#35b9a9')+R(90,24,58,60,10,'#35b9a9')+R(540,404,100,16,0,'#7d4d26')+`<text x="590" y="398" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="18" fill="#5d3719">porta</text>`,
+ clip:P('M16 104H158V16H640V420H16Z','#000'),
+ a:many(90,201,r=>E(30+r()*600,115+r()*290,2+r()*5,2+r()*3,r()>.5?'#5d3719':'#fff3d6'))+many(24,211,r=>E(180+r()*440,26+r()*90,5,3,'#5d3719'))+many(9,7,r=>E(60+r()*540,130+r()*260,20,11,'#efe9de','opacity=".85"')),
+ b:[[240,90],[420,170],[130,220],[300,290],[520,290],[180,360]].map(([x,y])=>P(`M${x-44} ${y}q10-30 44-24t42 20q-8 30-40 24t-46-20Z`,'#7a4a22','none',0,'opacity=".6"')).join(''),
+ prod:wet(16,16,624,404),spark:[[250,70],[480,120],[140,260],[420,330]],
+ steps:[{t:'Libera il pavimento: sedie sul tavolo, tappeti arrotolati.',k:'glove',d:'M600 380L320 220'},
+ {t:'Aspira o spazza tutto, angoli compresi: bagnare la polvere fa solo fango.',k:'vacuum',d:'M190 50L610 50L610 140L50 140L50 230L610 230L610 320L50 320L50 390L600 390',w:116,a:1},
+ {t:'Riempi il secchio con acqua e la dose di detergente indicata: di più lascia aloni appiccicosi.',k:'bucket',d:'M320 230L320 226'},
+ {t:'Strizza bene il mocio. Parti dall’angolo più lontano e indietreggia verso la porta.',k:'mop',d:'M190 60L610 60L610 150L60 150L60 240L610 240L610 330L60 330L60 392L590 392',w:120,b:1,on:1},
+ {t:'Cambia l’acqua quando è grigia. Finestre aperte e nessun passaggio finché non è asciutto.',k:'clock',l:'15 minuti circa',dry:1}]}
+};
+const rooms=['Bagno','Cucina','Altre stanze'];
+
+/* id, tipo, essenziale, nome, stanze, perché, esempi */
+const I=[
+['sgrass','p',1,'Sgrassatore spray',[0,1],'Per piano cottura, piastrelle, esterno del WC.','Chanteclair, Quasar'],
+['anticalc','p',1,'Anticalcare spray',[0,1],'Per vetro doccia, rubinetti e lavello. Mai su marmo.','Viakal, Smac'],
+['gelwc','p',1,'Gel WC disincrostante',[0],'Il collo curvo arriva sotto il bordo.','WC Net, Harpic'],
+['piatti','p',1,'Detersivo per piatti',[1,2],'Oltre alle stoviglie: lavello, griglie e vetri.','Svelto, Nelsen'],
+['pavim','p',1,'Detergente per pavimenti',[0,1,2],'Neutro, adatto al tuo pavimento: controlla l’etichetta.','Mastro Lindo, Emulsio'],
+['bicarb','p',0,'Bicarbonato',[1],'Un delicato abrasivo per la crema da forno.','Solvay'],
+['vetri','p',0,'Spray per vetri',[0,2],'Comodo per specchi e ritocchi veloci.','Vetril, Glassex'],
+['panni','a',1,'Panni in microfibra, almeno 6',[0,1,2],'In colori diversi: uno solo per il WC, uno per il bagno, uno per la cucina.',''],
+['spugne','a',1,'Spugne antigraffio',[0,1,2],'Separate per bagno e cucina.',''],
+['guanti','a',1,'Guanti di gomma',[0,1],'Della tua misura, riutilizzabili.',''],
+['scopino','a',1,'Scopino per WC',[0],'In silicone si asciuga prima e trattiene meno sporco.',''],
+['aspira','a',1,'Aspirapolvere o scopa con paletta',[0,1,2],'Se hai già l’aspirapolvere, non serve altro.',''],
+['mocio','a',1,'Mocio o lavapavimenti piatto',[0,1,2],'Con panno sfilabile, lavabile in lavatrice.',''],
+['secchio','a',1,'Secchio con strizzatore',[0,1,2],'Un mocio ben strizzato lascia meno aloni.',''],
+['tergi','a',1,'Tergivetro',[0,2],'Lo stesso va bene per doccia e finestre.',''],
+['spazz','a',0,'Spazzolino per fughe',[0,1],'Va bene anche un vecchio spazzolino da denti.',''],
+['piumino','a',0,'Piumino in microfibra allungabile',[2],'Per lampadari e cima degli armadi.','Swiffer Duster'],
+['raschietto','a',0,'Raschietto per vetroceramica',[1],'Solo se hai un piano in vetroceramica o a induzione.','']];
+const byId=Object.fromEntries(I.map(i=>[i[0],i]));
+
+let cur='wc',i=0,p=0,playing=true,slow=false,last=0,vis=true,refs={};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dur=s=>s.k==='clock'?3600:Math.max(4200,s.t.length*62);
+const num=v=>v===true?1:v||0;
+
+function build(){
+ const s=S[cur];let ma='',mb='',mp='',paths='';
+ s.steps.forEach((q,j)=>{if(!q.d)return;const L=(c,w)=>`<path data-s="${j}" d="${q.d}" pathLength="1" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 2" visibility="hidden"/>`;
+  paths+=`<path id="pt${j}" d="${q.d}"/>`;
+  if(q.a)ma+=L('#000',q.w);if(q.b)mb+=L('#000',q.w);if(q.on)mp+=L('#fff',q.w);if(q.off)mp+=L('#000',q.off<1?q.w*.8:q.w)});
+ const W=R(0,0,640,420,0,'#fff'),m=(id,c,x)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="420">${c?R(0,0,640,420,0,c):''}${x}</mask>`;
+ const cl=s.clip||R(0,0,640,420,0,'#000');
+ $('scene').innerHTML=`<svg viewBox="0 0 640 420"><defs>${m('ma','#fff',ma)}${m('mb','#fff',mb)}${m('mp','#000',mp)}<clipPath id="ca">${cl}</clipPath><clipPath id="cb">${s.clipb||cl}</clipPath>${paths}</defs>${s.bg}
+ <g clip-path="url(#ca)"><g id="ga" mask="url(#ma)">${s.a}</g></g><g clip-path="url(#cb)"><g id="gb" mask="url(#mb)">${s.b||''}</g></g><g clip-path="url(#ca)"><g id="gp" mask="url(#mp)">${s.prod}</g><g id="sw"></g></g>${s.fg||''}<g id="sp"></g><g id="tl"></g></svg>`;
+ $('scene').setAttribute('aria-label','Animazione: come pulire, '+s.n);
+ refs={m:[...$('scene').querySelectorAll('mask path')],len:s.steps.map((_,j)=>$('pt'+j)?.getTotalLength()||0)};
+ $('jt').textContent=s.n;$('meta').innerHTML=`<span>${s.min}</span><span>${s.fr}</span>`;
+ $('steps').innerHTML=s.steps.map((q,j)=>`<li><button data-j="${j}"><span>${j+1}</span>${q.t}</button></li>`).join('');
+ $('bar').innerHTML=s.steps.map((q,j)=>`<button data-j="${j}" aria-label="Vai al passo ${j+1}"><i><b></b></i></button>`).join('');
+ $('warn').textContent=s.warn;$('serve').innerHTML='<b>Ti serve:</b> '+s.use.map(u=>byId[u][3].replace(', almeno 6','').toLowerCase().replace('wc','WC')).join(', ')+'.';
+ $('rooms').innerHTML=rooms.map(r=>`<button data-r="${r}" aria-pressed="${r===s.room}">${r}</button>`).join('');
+ $('jobs').innerHTML=Object.entries(S).filter(e=>e[1].room===s.room).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===cur}">${v.n}</button>`).join('');
+ lastI=-1;draw();
+}
+let lastI=-1;
+const trav=x=>{x=Math.min(1,Math.max(0,(x-.04)/.9));return x};
+function draw(){
+ const s=S[cur],q=s.steps[i],u=trav(p);
+ refs.m.forEach(e=>{const j=+e.dataset.s,v=j<i?1:j===i?u:0;e.setAttribute('visibility',v>0?'visible':'hidden');e.setAttribute('stroke-dasharray',v>=1?'none':v+' 2')});
+ /* a fine lavoro sparisce anche l'ultimo residuo */
+ const fin=k=>{let l=-1;s.steps.forEach((x,j)=>{if(x[k]&&(k!=='off'||x[k]===1))l=j});return l<0?1:i>l?0:i===l?Math.min(1,(1-p)/.1):1};
+ $('ga').setAttribute('opacity',fin('a'));
+ let ad=1;if(s.steps.some(x=>x.add)){ad=0;s.steps.forEach((x,j)=>{if(x.add)ad=Math.max(ad,j<i?num(x.add):j===i?u*num(x.add):0)})}
+ $('gb').setAttribute('opacity',ad*fin('b'));
+ $('gp').setAttribute('opacity',q.dry?1-p:fin('off'));
+ $('sw').innerHTML=q.swirl&&p<.95?[0,1,2,3,4,5].map(n=>P(`M${320+Math.cos(p*16+n)*92} ${244+Math.sin(p*16+n)*62}Q${320+Math.cos(p*16+n+.7)*84} ${248+Math.sin(p*16+n+.7)*54} ${320+Math.cos(p*16+n+1.2)*44} ${262+Math.sin(p*16+n+1.2)*28}`,'none',n%2?'#fff':'#4fc3ea',9,'opacity=".85"')).join(''):'';
+ let x=320,y=190;if(q.d){const e=$('pt'+i),t=e.getPointAtLength(refs.len[i]*u);x=t.x;y=t.y}
+ const wob=q.k==='sponge'||q.k==='brush'||q.k==='tooth'?Math.sin(p*90)*6:0,end=i===s.steps.length-1&&p>.93;
+ $('tl').setAttribute('transform',`translate(${x+wob},${y+wob*.5})`);$('tl').setAttribute('opacity',end&&q.k!=='clock'?Math.max(0,(1-p)/.07):1);
+ $('tl').innerHTML=T[q.k](p,q.l);
+ const k=i===s.steps.length-1?Math.max(0,(p-.8)/.2):0;
+ $('sp').innerHTML=k?s.spark.map(([a,b],n)=>`<g transform="translate(${a},${b}) scale(${Math.min(1,k*1.4)*(n%2?.8:1.1)})">`+P('M0-32Q4-4 32 0 4 4 0 32-4 4-32 0-4-4 0-32Z','#fff','#ffd23f',4)+'</g>').join(''):'';
+ [...$('bar').querySelectorAll('b')].forEach((b,j)=>b.style.width=(j<i?100:j===i?p*100:0)+'%');
+ if(lastI!==i){lastI=i;$('cap').textContent=q.t;[...$('steps').querySelectorAll('button')].forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))}
+ const done=i===s.steps.length-1&&p>=1;$('pp').textContent=playing?'Pausa':done?'Rivedi':'Avvia';
+}
+function go(j,run=playing){const n=S[cur].steps.length;i=Math.max(0,Math.min(n-1,j));p=calm?(i===n-1?1:.97):run?0:.5;playing=run&&!calm;last=0;draw()}
+function open(k,run=true){cur=k;i=0;p=calm?.97:0;playing=run&&!calm;last=0;build()}
+function tick(t){if(playing&&vis&&!document.hidden){const d=last?Math.min(60,t-last):0;last=t;p+=d/dur(S[cur].steps[i])*(slow?.5:1);
+  if(p>=1){if(i<S[cur].steps.length-1){i++;p=0}else{p=1;playing=false}}draw()}else last=0;requestAnimationFrame(tick)}
+$('pp').onclick=()=>{if(i===S[cur].steps.length-1&&p>=1){i=0;p=0;playing=true}else playing=!playing;last=0;draw()};
+$('prev').onclick=()=>go(i-1);
+$('next').onclick=()=>{if(i<S[cur].steps.length-1)go(i+1);else{p=1;playing=false;draw()}};
+$('slow').onclick=e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',slow)};
+for(const id of['bar','steps'])$(id).onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.j,true);const y=$('scene').getBoundingClientRect();if(y.top<0||y.bottom>innerHeight)$('scene').scrollIntoView({behavior:calm?'auto':'smooth'})}};
+const pick=k=>{if(location.hash==='#'+k)open(k);else location.hash=k};
+$('rooms').onclick=e=>{const b=e.target.closest('button');if(b)pick(Object.keys(S).find(k=>S[k].room===b.dataset.r))};
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)};
+const fromHash=()=>{const k=location.hash.slice(1);return Object.hasOwn(S,k)?k:null};
+addEventListener('hashchange',()=>{const k=fromHash();if(k&&k!==cur)open(k)});
+const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting});io.observe($('scene'));
+
+/* lista della spesa */
+let have={},flt=-1;try{have=JSON.parse(localStorage.getItem('casa-pulita-spesa'))||{}}catch{}
+const shown=()=>I.filter(x=>flt<0||(flt===3?x[2]:x[4].includes(flt)));
+function list(){
+ $('filt').innerHTML=['Tutto','Bagno','Cucina','Altre stanze','Solo essenziali'].map((n,j)=>`<button data-f="${j-1}" aria-pressed="${flt===j-1}">${n}</button>`).join('');
+ for(const[k,el]of[['p','lp'],['a','la']])$(el).innerHTML=shown().filter(x=>x[1]===k).map(x=>`<label class="it"><input type="checkbox" id="sp-${x[0]}" ${have[x[0]]?'checked':''}><span><b>${x[3]}</b>${x[2]?'<em>essenziale</em>':''}<small>${x[5]}${x[6]?' Per esempio: '+x[6]+'.':''}</small></span></label>`).join('');
+ count()}
+function count(m){const s=shown(),n=s.filter(x=>have[x[0]]).length;$('count').textContent=m||(n===s.length?'Hai tutto quello che serve.':`Spunta ciò che hai già in casa: ${n} su ${s.length}.`)}
+const save=()=>{try{localStorage.setItem('casa-pulita-spesa',JSON.stringify(have))}catch{}};
+$('filt').onclick=e=>{const b=e.target.closest('button');if(b){flt=+b.dataset.f;list()}};
+$('spesa').onchange=e=>{if(e.target.id.startsWith('sp-')){have[e.target.id.slice(3)]=e.target.checked;save();count()}};
+$('reset').onclick=()=>{have={};save();list()};
+$('copy').onclick=async()=>{const m=shown().filter(x=>!have[x[0]]);if(!m.length)return count('Non manca niente.');try{await navigator.clipboard.writeText('Spesa pulizie\n'+m.map(x=>'- '+x[3]).join('\n'));count(`Copiate ${m.length} voci: incollale nelle note o in un messaggio.`)}catch{count('Copia non riuscita: il browser non l’ha permessa.')}};
+
+$('wk').innerHTML=[['Polvere, dall’alto in basso',15],['Cucina: piano cottura e lavello',15],['Bagno: WC, doccia e rubinetti',25],['Pavimenti di tutta la casa',25]].map(([n,m])=>`<div>${n}<span style="width:${m*4}%">${m} min</span></div>`).join('');
+list();open(fromHash()||'wc');requestAnimationFrame(tick);
+}
+</script>
+</body></html>
