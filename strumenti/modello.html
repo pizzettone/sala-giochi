@@ -5,6 +5,10 @@
 <title>Sala giochi</title>
 <meta name="claude:search" content="Una sala giochi online in italiano: tanti giochi HTML divisi per categoria (corse, sport, azione, puzzle, strategia, avventura, raccolte, passatempi). Si cerca, si filtra e si gioca subito a schermo intero, da telefono o computer. Testata rossa con cabinati arcade. Chiamata anche raccolta, contenitore o portale di giochi.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Giochi da provare subito, sul telefono o al computer. App Android da scaricare.">
+<meta property="og:title" content="Sala giochi"><meta property="og:image" content="https://pizzettone.github.io/sala-giochi/icona.png">
+<meta name="theme-color" content="#a82116"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sala giochi">
+<link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><link rel="manifest" href="app.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Outfit:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffaf2,#1d1210);--ink:light-dark(#2a1512,#fbeee4);--dim:light-dark(#765a53,#c9a99e);--red:light-dark(#d5301f,#a82116);--card:light-dark(#fff,#2c1c19);--teal:light-dark(#0b7a75,#3fc1b6);--line:light-dark(#ecdccd,#47302b)}
@@ -17,6 +21,11 @@ header{background:var(--red);color:#fff;overflow:hidden}
 header .in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-top:28px}
 h1{font:400 clamp(38px,8vw,60px)/1 Chango,Outfit,"Arial Black",sans-serif;margin:0}
 header p{margin:10px 0 0;font-size:17px;max-width:40ch}
+#apk{display:inline-flex;align-items:center;gap:9px;min-height:48px;margin-top:16px;padding:0 20px;border-radius:12px;background:#ffc53d;color:#2a1512;font-weight:700;text-decoration:none}
+#apk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#apk:focus-visible{outline-color:#fff}
+header #aiuto{font-size:15px;max-width:56ch}
+#apk[hidden]{display:none}
 #fila{display:flex;justify-content:center;gap:clamp(8px,2vw,22px);height:clamp(230px,40vw,300px);margin-inline:-40px}
 .cab{flex:none;width:clamp(128px,23vw,170px);border:0;padding:0;background:none;cursor:pointer;color:inherit;position:relative;transform:translateY(8px);transition:transform .18s}
 .cab:hover,.cab:focus-visible{transform:none}
@@ -53,7 +62,7 @@ h2 span{font-weight:400;font-size:16px;color:var(--dim)}
 </style>
 </head>
 <body>
-<header><div class="in"><div><h1>Sala giochi</h1><p id="sotto"></p></div><div id="fila"></div></div></header>
+<header><div class="in"><div><h1>Sala giochi</h1><p id="sotto"></p><a id="apk" href="https://github.com/pizzettone/sala-giochi/releases/latest/download/SalaGiochi.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Scarica l’app Android</a><p id="aiuto"></p></div><div id="fila"></div></div></header>
 <nav aria-label="Categorie"><div class="in"><input id="cerca" type="search" placeholder="Cerca un gioco" aria-label="Cerca un gioco"><div id="cat"></div></div></nav>
 <main class="in" id="lista"></main>
 <section id="gioco" aria-label="Gioco aperto"><div id="barra"><button id="esci"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Giochi</button><b id="nome"></b><button id="pieno" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div id="telaio"></div></section>
@@ -64,6 +73,9 @@ const $=i=>document.getElementById(i),R=document.documentElement,G=D.giochi.map(
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('sala:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('sala:'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),piatto=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let cat='';
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('aiuto').textContent=ios?'Su iPhone e iPad si gioca da qui. Per averla come app: Condividi, poi Aggiungi alla schermata Home.':/Android/.test(navigator.userAgent)?'Con l’app giochi anche senza rete e i giochi nuovi arrivano da soli. Alla prima installazione Android chiede di consentire l’origine sconosciuta.':'Su iPhone e computer non si installa niente: scegli un gioco qui sotto.';
+if(ios)$('apk').hidden=true;
 $('sotto').textContent=`${G.length} giochi da provare subito, sul telefono o al computer.`;
 const colori=[['#ffc53d','#d99512','#8a2016'],['#12a39b','#0a6f69','#ffc53d'],['#fff3e0','#d9c3a4','#d5301f'],['#2b3a8f','#1b2562','#ffc53d'],['#ff8a3d','#c95c14','#fff3e0']];
 $('fila').innerHTML=D.vetrina.map((id,i)=>{const g=G.find(x=>x.id===id),[a,b,c]=colori[i%5];return `<button class="cab" data-id="${id}" aria-label="Gioca a ${esc(g.nome)}"><svg viewBox="0 0 170 320" aria-hidden="true"><path d="M8 0H140V320H2V205L18 175 8 60Z" fill="${a}"/><path d="M140 0L166 14V320H140Z" fill="${b}"/><rect x="16" y="9" width="116" height="26" rx="4" fill="${c}"/><rect x="22" y="14" width="104" height="5" rx="2.5" fill="#fff" opacity=".45"/><path d="M14 44H134V168H24L14 60Z" fill="#1a0f0e"/><svg x="24" y="52" width="104" height="104" viewBox="0 0 104 104"><image href="copertine/${id}.jpg?v=${g.c}" width="139" height="104" x="-17" preserveAspectRatio="xMidYMid slice"/><path d="M0 0H60L22 104H0Z" fill="#fff" opacity=".1"/></svg><path d="M22 172H136L140 206H4Z" fill="${b}"/><path d="M38 194V178" stroke="#1a0f0e" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="177" r="7.500" fill="#d5301f"/><circle cx="36" cy="175" r="2.500" fill="#fff" opacity=".6"/><ellipse cx="84" cy="189" rx="8" ry="5.500" fill="${c}"/><ellipse cx="106" cy="189" rx="8" ry="5.500" fill="#fff"/><rect x="46" y="232" width="52" height="60" rx="5" fill="${b}"/><rect x="56" y="244" width="13" height="22" rx="2" fill="#1a0f0e"/><rect x="76" y="244" width="13" height="22" rx="2" fill="#1a0f0e"/></svg></button>`}).join('');

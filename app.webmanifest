@@ -1,0 +1,17 @@
+{
+ "name": "Sala giochi",
+ "short_name": "Sala giochi",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1d1210",
+ "theme_color": "#a82116",
+ "icons": [
+  {
+   "src": "icona.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

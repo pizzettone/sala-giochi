@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 strumenti/aggiorna.py
-          mkdir ../uscita && cp -r index.html catalogo.json giochi copertine ../uscita/ && mv ../uscita uscita
+          mkdir ../uscita && cp -r index.html catalogo.json icona.png app.webmanifest giochi copertine ../uscita/ && mv ../uscita uscita
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
