@@ -477,7 +477,7 @@ function start(){
   renderClues();size();const e0=ents[0];cur={r:e0.r,c:e0.c,d:e0.d};paint();
   t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);clock();prog();
 }
-function size(){if(!P||!gridEl.clientWidth)return;const px=(gridEl.clientWidth-16)/P.w;gridEl.style.setProperty('--fs',Math.max(12,px*.52)+'px');gridEl.style.setProperty('--ns',Math.max(8,px*.24)+'px');gridEl.style.setProperty('--pt',px*.12+'px')}
+function size(){if(!P||!gridEl.clientWidth)return;const px=(gridEl.clientWidth-parseFloat(getComputedStyle(gridEl).paddingLeft)*2)/P.w;gridEl.style.setProperty('--fs',Math.max(12,px*.7)+'px');gridEl.style.setProperty('--ns',Math.max(10,px*.31)+'px');gridEl.style.setProperty('--pt',px*.2+'px')}
 window.addEventListener('resize',size);
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function clock(){$('time').textContent=fmt(Math.floor((Date.now()-t0)/1000))}
@@ -567,7 +567,7 @@ function start(){const {sol,p}=make(LV[level]);S={sol,val:p.slice(),giv:p.map(v=
   sel=S.val.indexOf(0);hist=[];errs=0;hints=3;done=false;pen=false;$('pen').classList.remove('on');t0=Date.now();clearInterval(tick);tick=setInterval(clock,1000);clock();draw()}
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function clock(){$('time').textContent=fmt(Math.floor((Date.now()-t0)/1000))}
-function size(){const px=board.clientWidth/9;if(!px)return;board.style.setProperty('--fs',px*.5+'px');board.style.setProperty('--ns',Math.max(8,px*.25)+'px')}
+function size(){const px=board.clientWidth/9;if(!px)return;board.style.setProperty('--fs',px*.76+'px');board.style.setProperty('--ns',Math.max(10,px*.32)+'px')}
 window.addEventListener('resize',size);
 function draw(){
   const sv=sel>=0?S.val[sel]:0;
@@ -623,6 +623,24 @@ start();
 }
 </script>
 
+<style>
+/* testo grande */
+
+.card p{font-size:18px}.card .rec{font-size:17px}.btn,.seg button,.stats,.gbar select{font-size:17px}.stats b{font-size:19px}.box p{font-size:18px}
+#cw .clue p{font-size:20px;line-height:1.25}#cw .clue b{font-size:18px}#cw .clue button{font-size:24px}
+#cw .c i{left:2px;top:1px;color:var(--ink)}
+#cw .note,#sd .tip,#wh .tip{font-size:16px}#cw aside h3{font-size:24px}#cw aside li{font-size:19px;padding:11px 8px}
+#sd .n{inset:1px;color:var(--ink)}
+#sd .acts button{font-size:16px;min-height:66px}#sd .acts button b{font-size:26px}
+#sd .pad button{font-size:36px;min-height:76px}#sd .pad button small{font-size:15px}
+#wh .lvl{font-size:17px}#wh .lvl b{font-size:20px}#wh .ib small{font-size:14px}
+@media(max-width:820px){
+#cw .wrap,#sd .wrap{padding:0 12px}.ghead{padding:10px 0 8px}.ghead h2{font-size:30px}.stats{gap:12px}
+.gbar .seg{flex:1 0 100%;flex-wrap:nowrap}.gbar .seg button{flex:1;padding:0 2px;min-height:44px}.gbar .btn{flex:1;white-space:nowrap;padding:0 10px}.gbar select{flex:1;min-width:0;padding:0 10px}
+#cw .grid{margin-inline:-9px;gap:2px;padding:4px;border-radius:12px}#cw .main,#cw section{min-width:0}
+#cw .tools{display:grid;grid-template-columns:1fr 1fr}#cw .tools .btn{min-height:50px;padding:0 6px}#cw #sol{grid-column:1/3}
+#sd .board{margin-inline:-9px;border-radius:10px}#sd .game{gap:14px}#sd .pad{gap:4px;margin-inline:-6px}#sd .pad button{border-radius:10px}}
+</style>
 <script>
 // ---------- RUOTA DI LETTERE ----------
 {
