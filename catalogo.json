@@ -12,7 +12,7 @@
   {"id": "parole-crociate", "titolo": "Parole crociate", "categoria": "puzzle", "descrizione": "Schemi sempre nuovi, per tema e difficoltà.", "orientamento": "auto", "v": "017f9d8d2193", "c": "df4d3f633b28"},
   {"id": "sudoku", "titolo": "Sudoku", "categoria": "puzzle", "descrizione": "Quattro livelli, matita e aiuti.", "orientamento": "auto", "v": "0e3f749e4e6a", "c": "5c5c7062dcda"},
   {"id": "ruota-di-lettere", "titolo": "Ruota di lettere", "categoria": "puzzle", "descrizione": "Unisci le lettere e completa lo schema.", "orientamento": "auto", "v": "eb85cfdbc131", "c": "9895e389ba3d"},
-  {"id": "tris", "titolo": "Tris", "categoria": "puzzle", "descrizione": "Contro il computer, su tre livelli.", "orientamento": "auto", "v": "2201dcb9cc06", "c": "123da50bc3c2"},
+  {"id": "tris", "titolo": "Tris", "categoria": "puzzle", "descrizione": "Batti un avversario dopo l'altro: pezzi che spariscono, Quattro in fila, Super Tris e mosse speciali.", "orientamento": "auto", "v": "3c7dda8ffada", "c": "6ddc79965960"},
   {"id": "collega-citta", "titolo": "CollegaCittà", "categoria": "strategia", "descrizione": "Strade, ponti e ferrovie con un budget da rispettare.", "orientamento": "verticale", "v": "ad61119a916f", "c": "09bd72ef477e"},
   {"id": "rete-ferroviaria", "titolo": "Rete Ferroviaria 3D", "categoria": "strategia", "descrizione": "Posa i binari e fai viaggiare i treni.", "orientamento": "auto", "v": "e4ff2c3db907", "c": "8c2b8cbd7853"},
   {"id": "nascondino", "titolo": "Nascondino dietro le macchine", "categoria": "avventura", "descrizione": "Raggiungi la tana senza farti vedere.", "orientamento": "auto", "v": "e10c3db869c9", "c": "e7d4c8a5541d"},
