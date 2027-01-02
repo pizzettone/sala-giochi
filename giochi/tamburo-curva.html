@@ -198,6 +198,11 @@
     font-weight: 600;
   }
   .toggle[aria-pressed="true"] { background: var(--chalk); color: var(--night); border-color: var(--chalk); }
+  .kits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kits button { min-height: 50px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); font-weight: 700; font-size: 19px; }
+  .kits button[aria-pressed="true"] { background: var(--a); color: var(--on-a); border-color: var(--a); }
+  .extra { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .play { grid-template-rows: 1fr auto auto; }
   .note { margin: 0; color: var(--concrete); font-size: 16px; }
   @media (min-width: 860px) {
     .app { height: 100%; }
@@ -231,6 +236,12 @@
         <button class="pad skin" type="button" id="pad-j" data-side="R" data-zone="skin" aria-label="Bacchetta destra sulla pelle"><kbd>J</kbd>Pelle</button>
         <button class="pad" type="button" id="pad-k" data-side="R" data-zone="rim" aria-label="Bacchetta destra sul cerchio"><kbd>K</kbd>Cerchio</button>
       </div>
+      <div class="extra" aria-label="Altri suoni">
+        <button class="pad" type="button" data-x="rullo" aria-label="Rullo: tieni premuto"><kbd>R</kbd>Rullo</button>
+        <button class="pad" type="button" data-x="piatti"><kbd>P</kbd>Piatti</button>
+        <button class="pad" type="button" data-x="mani"><kbd>M</kbd>Mani</button>
+        <button class="pad" type="button" data-x="fischio"><kbd>V</kbd>Fischio</button>
+      </div>
     </div>
 
     <aside>
@@ -244,6 +255,12 @@
             <div class="bar"><i id="heat-bar"></i></div>
           </div>
         </div>
+      </section>
+
+      <section>
+        <h2>Scegli il tamburo</h2>
+        <div class="kits" id="kits" role="group" aria-label="Tipo di tamburo"></div>
+        <p class="note" id="kit-desc"></p>
       </section>
 
       <section>
@@ -264,6 +281,14 @@
               <option value="rock" data-desc="Tum-tum-cha">We Will Rock You</option>
               <option value="ole" data-desc="Il coro di tutti">Olé olé olé</option>
               <option value="bombo" data-desc="Alla sudamericana">Bombo da barra</option>
+            </optgroup>
+            <optgroup label="Nuovi">
+              <option value="samba" data-desc="Ottimo con il surdo">Samba</option>
+              <option value="taiko" data-desc="Botte lente e solenni, per il taiko">Cerimonia taiko</option>
+              <option value="parata" data-desc="Passo di parata, per il rullante">Parata</option>
+              <option value="djembe" data-desc="Giro africano, per il djembe">Cerchio djembe</option>
+              <option value="latino" data-desc="Per bongo e timbales">Notte latina</option>
+              <option value="martello" data-desc="Quattro colpi dritti, per l’elettronico">Martello</option>
             </optgroup>
           </select>
           <button class="play-btn" type="button" id="rhythm-play" aria-pressed="false">Suona</button>
@@ -470,6 +495,61 @@
 
   var lastSkin = null, lastSkinT = 0;
 
+  /* ---------- Gli altri tamburi: ognuno con la sua pelle, il suo fusto e il suo bordo ----------
+     f nota di base, giu caduta iniziale, dur coda, corpo medio, ar aria [tipo, freq, volume, durata],
+     cord cordiera, leg legno [freq, q, volume], modi altri parziali [rapporto, volume, durata] */
+  var KITS = {
+    stadio: { n: "Da stadio", d: "Il tamburo di sempre: botta larga ed eco della tribuna." },
+    grancassa: { n: "Grancassa", d: "Bassa e profonda: si sente nello stomaco.", f: 50, giu: 2.4, dur: 1.7, corpo: 0.34, ar: ["lowpass", 480, 0.6, 0.09], leg: [150, 5, 12], modi: [[1.6, 0.25, 0.4], [3.1, 0.16, 0.12]], bordo: [[210, 0.4, 0.12], [640, 0.25, 0.05]], br: [1500, 0.5, 0.02] },
+    rullante: { n: "Rullante", d: "Secco, con la cordiera che frizza. Perfetto per i rulli.", f: 188, giu: 1.5, dur: 0.2, corpo: 0.5, cord: 0.85, ar: ["bandpass", 3200, 0.5, 0.02], leg: [420, 7, 6], modi: [[1.72, 0.3, 0.1]], bordo: [[820, 0.5, 0.05], [1720, 0.3, 0.04]], br: [3800, 0.9, 0.03] },
+    surdo: { n: "Surdo", d: "Il cuore del samba: morbido e rotondo.", f: 68, giu: 1.35, dur: 1.35, corpo: 0.2, ar: ["lowpass", 700, 0.3, 0.05], leg: [180, 4, 6], modi: [[1.5, 0.3, 0.5]], bordo: [[330, 0.35, 0.09], [910, 0.3, 0.05]], br: [2600, 0.5, 0.03] },
+    taiko: { n: "Taiko", d: "Il grande tamburo giapponese: un tuono di legno.", f: 78, giu: 2, dur: 1.5, corpo: 0.55, ar: ["bandpass", 1900, 0.8, 0.02], leg: [265, 11, 20], modi: [[1.59, 0.4, 0.5], [2.3, 0.28, 0.25]], bordo: [[540, 0.6, 0.11], [1180, 0.35, 0.07]], br: [2200, 0.4, 0.015] },
+    bongo: { n: "Bongo", d: "Due pelli piccole: a sinistra acuto, a destra più basso.", f: 372, dx: 0.74, giu: 1.18, dur: 0.3, corpo: 0.3, ar: ["bandpass", 2400, 0.35, 0.012], leg: [640, 9, 4], modi: [[1.6, 0.25, 0.09]], bordo: [[690, 0.5, 0.08], [1240, 0.35, 0.05]], br: [3000, 0.8, 0.02] },
+    djembe: { n: "Djembe", d: "Al centro il basso, verso il bordo il tono, sul cerchio lo schiaffo.", f: 76, giu: 1.5, dur: 0.75, corpo: 0.25, ar: ["lowpass", 900, 0.4, 0.04], leg: [240, 6, 8], modi: [[3.9, 0.5, 0.16], [5.2, 0.3, 0.1]], bordo: [[520, 0.5, 0.12], [880, 0.45, 0.09]], br: [2500, 1.3, 0.05] },
+    timbales: { n: "Timbales", d: "Fusto di metallo, suono che squilla.", f: 262, dx: 0.76, giu: 1.25, dur: 0.5, corpo: 0.3, ar: ["bandpass", 2900, 0.5, 0.015], leg: [905, 22, 14], modi: [[1.59, 0.35, 0.3], [2.65, 0.25, 0.25], [4.1, 0.14, 0.2]], bordo: [[1560, 0.35, 0.16], [2430, 0.3, 0.12], [3610, 0.2, 0.09]], br: [6000, 0.5, 0.02] },
+    tamburello: { n: "Tamburello", d: "Pelle sottile e sonagli: aria di pizzica.", f: 290, giu: 1.3, dur: 0.16, corpo: 0.4, sona: 0.6, ar: ["bandpass", 1500, 0.4, 0.03], leg: [500, 5, 4], modi: [[1.6, 0.25, 0.08]], bordo: [[5200, 0.1, 0.18], [6900, 0.09, 0.22]], br: [8200, 0.9, 0.16] },
+    bidone: { n: "Bidone", d: "Latta da cantiere: rumoroso come deve essere.", f: 176, giu: 1.1, dur: 0.42, corpo: 0.2, ar: ["bandpass", 1300, 0.7, 0.05], leg: [310, 14, 16], modi: [[1.77, 0.5, 0.4], [2.77, 0.4, 0.34], [4.15, 0.34, 0.28], [6.42, 0.24, 0.2]], bordo: [[1130, 0.45, 0.28], [1870, 0.36, 0.22], [2960, 0.25, 0.16]], br: [4200, 0.7, 0.05] },
+    elettronico: { n: "Elettronico", d: "Cassa da discoteca sulla pelle, battimani sul cerchio.", f: 46, giu: 4.4, dur: 1.05, corpo: 0, ar: ["highpass", 3000, 0.25, 0.008], modi: [[2, 0.14, 0.2]], clap: 1 }
+  };
+  var kit = "stadio";
+
+  function battimani(bus, t, v) { [0, 0.011, 0.023, 0.034].forEach(function (o, i) { noise(bus, t + o, v * (i === 3 ? 2.1 : 1.3), i === 3 ? 0.17 : 0.012, "bandpass", 1250 + i * 60, 1.5); }); }
+
+  function altVoice(bus, t, side, zone, v, d, tune) {
+    var k = KITS[kit], alto = side === "R" && k.dx ? k.dx : 1, a = v * v * 0.3 + v * 0.7, end;
+    if (zone === "skin") {
+      if (lastSkin && t - lastSkinT > 0.02 && k.dur > 0.6) lastSkin.gain.setTargetAtTime(0.3, t, 0.014);
+      lastSkin = bus; lastSkinT = t;
+      var f = k.f * tune * alto * (1 + d * 0.12), dur = k.dur * (1 - d * 0.3);
+      if (kit === "djembe") a *= 1 - d * 0.45;
+      end = tone(bus, "sine", t, a * 1.05, dur, f * k.giu, f, kit === "elettronico" ? 0.075 : 0.045);
+      k.modi.forEach(function (m) { tone(bus, "sine", t, a * m[1] * (kit === "djembe" ? 0.4 + d * 1.6 : 0.8 + d * 0.5), m[2], f * m[0] * 1.05, f * m[0], 0.02); });
+      if (k.corpo) tone(bus, "triangle", t, a * k.corpo, Math.min(0.24, dur * 0.6), f * 2.5, f * 2, 0.04);
+      if (k.leg) ring(bus, t, a * k.leg[2], k.leg[0] * tune * alto, k.leg[1]);
+      if (k.ar) noise(bus, t, a * k.ar[2], k.ar[3], k.ar[0], k.ar[1], 0.8);
+      if (k.cord) { noise(bus, t + 0.002, a * k.cord, 0.19, "highpass", 1900, 0.6); noise(bus, t, a * 0.5, 0.11, "bandpass", 5200, 0.8); }
+      if (k.sona) sonagli(bus, t, a * k.sona);
+    } else if (k.clap) {
+      end = tone(bus, "sine", t, 0.0012, 0.3, 60); battimani(bus, t, v);
+    } else {
+      end = tone(bus, "sine", t, 0.0012, 0.4, 60);
+      k.bordo.forEach(function (b) { tone(bus, kit === "bidone" || kit === "timbales" ? "triangle" : "sine", t, v * b[1], b[2], b[0] * tune * alto); });
+      noise(bus, t, v * k.br[1], k.br[2], "bandpass", k.br[0], 1);
+      if (k.sona) sonagli(bus, t, v);
+      if (k.cord) noise(bus, t, v * 0.25, 0.09, "highpass", 2500);
+    }
+    return end;
+  }
+  function sonagli(bus, t, v) { [6100, 7400, 9100].forEach(function (f, i) { noise(bus, t + i * 0.006, v * 0.5, 0.2, "bandpass", f, 9); }); }
+
+  function extra(x, at) {
+    if (!ctx) return; var t = at || ctx.currentTime, bus = ctx.createGain(), s2 = ctx.createGain(); bus.connect(master); s2.gain.value = 0.7; bus.connect(s2); s2.connect(send); var end;
+    if (x === "piatti") { [3170, 4310, 5230, 6890, 8420].forEach(function (f, i) { noise(bus, t, 0.5, 1.5 - i * 0.18, "bandpass", f, 5); }); noise(bus, t, 0.6, 0.5, "highpass", 7000); [411, 617, 933, 1377].forEach(function (f) { tone(bus, "square", t, 0.03, 0.5, f); }); end = tone(bus, "sine", t, 0.001, 1.6, 60); }
+    if (x === "mani") { battimani(bus, t, 1); end = tone(bus, "sine", t, 0.001, 0.4, 60); }
+    if (x === "fischio") { [0, 0.16, 0.32].forEach(function (o, i) { var q = tone(bus, "sine", t + o, 0.22, i === 2 ? 0.42 : 0.12, 2050, 2420, 0.04); var l = ctx.createOscillator(), lg = ctx.createGain(); l.type = "square"; l.frequency.value = 34; lg.gain.value = 130; l.connect(lg); lg.connect(q.frequency); l.start(t + o); l.stop(t + o + 0.45); noise(bus, t + o, 0.1, 0.1, "bandpass", 2500, 3); }); end = tone(bus, "sine", t, 0.001, 0.9, 60); }
+    end.onended = function () { bus.disconnect(); s2.disconnect(); };
+  }
+
   // d = 0 al centro della pelle, 1 sul bordo. Al centro il colpo e' piu' cupo e lungo.
   function voice(t, side, zone, vel, d) {
     if (!ctx) return;
@@ -496,7 +576,8 @@
 
     var tune = 0.975 + Math.random() * 0.05;
     var last;
-    if (zone === "skin") {
+    if (kit !== "stadio") last = altVoice(bus, t, side, zone, v, d, tune);
+    else if (zone === "skin") {
       // La pelle in vibrazione smorza il colpo precedente: i rulli restano puliti.
       if (lastSkin && t - lastSkinT > 0.02) {
         lastSkin.gain.setTargetAtTime(0.3, t, 0.014);
@@ -711,6 +792,32 @@
   });
   try { window.focus(); } catch (e) {}
 
+  /* ---------- Scelta del tamburo e suoni in più ---------- */
+  var kitsEl = document.getElementById("kits"), kitDesc = document.getElementById("kit-desc");
+  try { var kk = localStorage.getItem("tamburo-curva-tipo"); if (KITS[kk]) kit = kk; } catch (e) {}
+  function setKit(k, play) {
+    kit = k; kitDesc.textContent = KITS[k].d; try { localStorage.setItem("tamburo-curva-tipo", k); } catch (e) {}
+    Array.prototype.forEach.call(kitsEl.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.k === k)); });
+    if (play) { padHit("L", "skin"); setTimeout(function () { padHit("R", "rim"); }, 260); }
+  }
+  Object.keys(KITS).forEach(function (k) { var b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = KITS[k].n; b.onclick = function () { setKit(k, wanted === null); }; kitsEl.appendChild(b); });
+  setKit(kit, false);
+  var rolling = null, rollSide = "L";
+  function rollOn() { if (rolling) return; var n = 0; var go = function () { var p = presetPoint(rollSide, "skin"), v = Math.min(1, 0.45 + n++ * 0.018); userHit(rollSide, "skin", p.x, p.y, v, p.d); rollSide = rollSide === "L" ? "R" : "L"; }; go(); rolling = setInterval(go, 68); }
+  function rollOff() { clearInterval(rolling); rolling = null; }
+  function doExtra(x) { unlockAudio(); if (!ctx) return; hintEl.hidden = true; heat = Math.min(1, heat + 0.05); if (ctx.state === "running") extra(x); else ctx.resume().then(function () { extra(x); }).catch(function () {}); }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-x]"), function (b) {
+    var x = b.dataset.x, off = function () { b.classList.remove("on"); if (x === "rullo") rollOff(); };
+    b.addEventListener("pointerdown", function () { b.classList.add("on"); if (x === "rullo") rollOn(); else doExtra(x); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) { b.addEventListener(t, off); });
+    b.addEventListener("click", function (e) { if (e.detail === 0 && x !== "rullo") doExtra(x); });
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  });
+  window.addEventListener("keydown", function (e) { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; var x = { r: "rullo", p: "piatti", m: "mani", v: "fischio" }[e.key.toLowerCase()]; if (!x) return; if (x === "rullo") rollOn(); else doExtra(x); });
+  window.addEventListener("keyup", function (e) { if (e.key.toLowerCase() === "r") rollOff(); });
+  window.addEventListener("blur", rollOff);
+  window.tamburo = { KITS: KITS, setKit: setKit, stato: function () { return { kit: kit, ctx: ctx && ctx.state, count: count }; }, presa: function () { return { ctx: ctx, master: master }; }, colpo: function (s, z) { playNow(s, z, 0.9, 0.3); }, extra: doExtra };
+
   /* ---------- Ritmi ---------- */
   var L = "L", R = "R", S = "skin", K = "rim";
   var PATTERNS = {
@@ -721,6 +828,12 @@
     seven: { tempo: 124, div: 4, len: 32, hits: [[0, L, S, 1], [6, R, S, 0.8], [8, L, S, 0.95], [11, R, S, 0.8], [14, L, S, 0.82], [16, R, S, 1], [24, L, S, 0.95]] },
     rock: { tempo: 82, len: 4, hits: [[0, L, S, 1], [1, R, S, 0.95], [2, R, K, 1]] },
     ole: { tempo: 120, len: 16, hits: [[0, L, S, 0.85], [2, R, S, 1], [4, L, S, 0.8], [5, R, S, 0.9], [6, L, S, 0.8], [7, R, S, 0.9], [8, L, S, 0.85], [10, R, S, 1], [12, L, S, 0.85], [14, R, S, 1]] },
+    samba: { tempo: 104, div: 4, len: 16, hits: [[0, L, S, 0.7], [2, R, K, 0.5], [3, R, K, 0.55], [4, L, S, 1.05], [6, R, K, 0.55], [7, R, S, 0.5], [8, L, S, 0.7], [10, R, K, 0.5], [11, R, K, 0.55], [12, L, S, 1.1], [14, R, S, 0.65], [15, R, K, 0.6]] },
+    taiko: { tempo: 84, div: 4, len: 32, hits: [[0, L, S, 1.1], [0, R, S, 1], [8, L, S, 1], [12, R, S, 0.7], [14, L, S, 0.75], [16, R, S, 1.1], [20, L, K, 0.7], [22, R, K, 0.7], [24, L, S, 0.7], [25, R, S, 0.75], [26, L, S, 0.8], [27, R, S, 0.85], [28, L, S, 1], [30, R, S, 1.1]] },
+    parata: { tempo: 116, div: 4, len: 16, hits: [[0, L, S, 1], [2, R, S, 0.5], [3, L, S, 0.5], [4, R, S, 0.95], [6, L, S, 0.5], [7, R, S, 0.5], [8, L, S, 1], [9, R, S, 0.4], [10, L, S, 0.5], [11, R, S, 0.55], [12, L, S, 0.95], [14, R, K, 0.8]] },
+    djembe: { tempo: 108, div: 4, len: 16, hits: [[0, L, S, 1.05], [2, R, K, 0.7], [3, L, K, 0.6], [4, R, S, 0.6], [6, L, S, 1], [7, R, K, 0.65], [8, L, S, 1.05], [10, R, K, 0.75], [11, L, K, 0.6], [12, R, K, 0.8], [14, L, S, 0.7], [15, R, S, 0.6]] },
+    latino: { tempo: 100, div: 4, len: 16, hits: [[0, L, S, 0.9], [2, L, S, 0.55], [3, R, S, 0.9], [4, L, K, 0.6], [6, R, S, 0.95], [7, L, S, 0.5], [8, L, S, 0.85], [10, R, S, 0.95], [11, L, K, 0.5], [12, R, S, 0.95], [14, L, S, 0.6], [15, R, K, 0.65]] },
+    martello: { tempo: 128, div: 4, len: 16, hits: [[0, L, S, 1], [4, L, S, 1], [4, R, K, 0.8], [8, L, S, 1], [10, R, S, 0.55], [12, L, S, 1], [12, R, K, 0.9], [15, R, K, 0.45]] },
     bombo: { tempo: 104, div: 4, len: 16, hits: [[0, L, S, 1], [3, R, S, 0.8], [6, L, S, 0.92], [8, R, K, 0.65], [10, L, S, 0.85], [12, R, K, 0.65], [14, R, S, 0.78]] }
   };
   var ONE_SHOTS = { carica: buildCarica, rullo: buildRullo, viking: buildViking };
@@ -1007,7 +1120,7 @@
     c.font = (rx * 0.37) + 'px "Saira Stencil One", Impact, "Arial Narrow", sans-serif';
     c.fillText("CURVA", 0, -rx * 0.06);
     c.font = "700 " + (rx * 0.105) + 'px "Barlow Condensed", "Arial Narrow", sans-serif';
-    c.fillText("SEMPRE IN PIEDI", 0, rx * 0.23);
+    c.fillText(kit === "stadio" ? "SEMPRE IN PIEDI" : KITS[kit].n.toUpperCase(), 0, rx * 0.23);
     c.restore();
 
     // Consumo delle bacchette: due zone segnate ai lati del centro
