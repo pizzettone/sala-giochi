@@ -3,7 +3,7 @@
  "vetrina": ["salto-canyon", "nascondino", "collega-citta", "curling-3d", "f1-3d"],
  "giochi": [
   {"id": "linea-ideale", "titolo": "Linea Ideale", "categoria": "guida", "descrizione": "Corse 3D con patenti, campionati, garage e replay.", "orientamento": "orizzontale", "v": "046c0ade32a0", "c": "c47088a2f2ec"},
-  {"id": "f1-3d", "titolo": "F1 3D – Gran Premio", "categoria": "guida", "descrizione": "Tre giri contro cinque monoposto.", "orientamento": "auto", "v": "b7aed5476b55", "c": "1d1ec60c99cc"},
+  {"id": "f1-3d", "titolo": "F1 3D – Gran Premio", "categoria": "guida", "descrizione": "Sei piste, avversari veloci e una monoposto da personalizzare.", "orientamento": "auto", "v": "5de925dc1f6d", "c": "1d1ec60c99cc"},
   {"id": "formula-dado", "titolo": "Formula Dado", "categoria": "guida", "descrizione": "Corse col dado su un foglio a quadretti.", "orientamento": "verticale", "v": "bab9b50c1e21", "c": "6580efd4ac16"},
   {"id": "salto-canyon", "titolo": "Salto nel Canyon", "categoria": "guida", "descrizione": "Rampe e acrobazie in auto, moto o bici.", "orientamento": "auto", "v": "4f5e4331adc4", "c": "a432d7cdac1b"},
   {"id": "pit-stop-3d", "titolo": "Pit Stop 3D", "categoria": "guida", "descrizione": "Cambia le gomme prima che scada il tempo.", "orientamento": "auto", "v": "b6dbcf97ac55", "c": "bda71c262daf"},
