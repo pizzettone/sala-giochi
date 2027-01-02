@@ -120,10 +120,10 @@ footer{color:var(--ink-soft);font-size:.85rem;text-align:center}
 
 <script>
 const CATS = {
-  tutte:"Tutte", indovinelli:"Indovinelli", colmi:"Colmi", toctoc:"Toc toc",
+  tutte:"Tutte", nuove:"Nuove ✨", scuola:"Scuola", sport:"Sport", tecno:"Tecnologia", indovinelli:"Indovinelli", colmi:"Colmi", toctoc:"Toc toc",
   animali:"Animali", freddure:"Freddure", cosae:"Cos'è?", pierino:"Pierino & co.", halloween:"Halloween 🎃"
 };
-const TAG = {indovinelli:"Indovinello", colmi:"Il colmo", toctoc:"Toc toc", animali:"Animali", freddure:"Freddura", cosae:"Indovina cos'è", pierino:"Scenetta", halloween:"Halloween"};
+const TAG = {indovinelli:"Indovinello", colmi:"Il colmo", toctoc:"Toc toc", animali:"Animali", freddure:"Freddura", cosae:"Indovina cos'è", pierino:"Scenetta", halloween:"Halloween", scuola:"A scuola", sport:"Sport", tecno:"Tecnologia"};
 
 const J = [
  // Indovinelli
@@ -241,7 +241,123 @@ const J = [
  {c:"cosae",q:"Non ha né gambe né braccia, ma salta tantissimo. Cos'è?",a:"La palla!"},
  {c:"cosae",q:"Ha sei facce, non si trucca mai e ha ventuno occhi che non vedono. Cos'è?",a:"Il dado!"},
  {c:"cosae",q:"Mi gratto le orecchie con il naso. Chi sono?",a:"L'elefante!"},
- {c:"cosae",q:"La salutano solo quando è alzata. Chi è?",a:"La bandiera!"}
+ {c:"cosae",q:"La salutano solo quando è alzata. Chi è?",a:"La bandiera!"},
+ // Nuove di gennaio 2027
+ {c:"indovinelli",n:1,q:"Perché il mare è sempre così educato?",a:"Perché saluta con le onde."},
+ {c:"indovinelli",n:1,q:"Cosa dice una candela all'altra?",a:"Stasera usciamo? Io sono già accesa!"},
+ {c:"indovinelli",n:1,q:"Cosa dice il termometro al termostato?",a:"Con te non mi si alza mai la pressione, solo i gradi."},
+ {c:"indovinelli",n:1,q:"Perché l'ascensore è sempre di cattivo umore?",a:"Perché tutti lo fanno andare su e giù!"},
+ {c:"indovinelli",n:1,q:"Perché il calendario è preoccupato?",a:"Perché ha i giorni contati."},
+ {c:"indovinelli",n:1,q:"Cosa fa un semaforo quando si vergogna?",a:"Diventa rosso."},
+ {c:"indovinelli",n:1,q:"Cosa dice la forchetta al cucchiaio?",a:"Beato te, che non hai mai problemi a mandare giù il brodo!"},
+ {c:"indovinelli",n:1,q:"Perché la scala non si annoia mai?",a:"Perché ha sempre qualche gradino da fare."},
+ {c:"indovinelli",n:1,q:"Cosa fa una lampadina quando ha un'idea?",a:"Si accende una persona!"},
+ {c:"colmi",n:1,q:"Qual è il colmo per un pescatore?",a:"Non sapere che pesci pigliare."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un barbiere?",a:"Perdere il treno per un pelo."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un calzolaio?",a:"Avere un figlio che gli fa le scarpe."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un oculista?",a:"Chiudere un occhio sui clienti che non pagano."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un alpinista?",a:"Avere i nervi a fior di picco."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un ginnasta?",a:"Fare i salti mortali per arrivare a fine mese."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un benzinaio?",a:"Essere sempre a secco."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un meteorologo?",a:"Avere la testa fra le nuvole."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un geometra?",a:"Avere una vita piena di angoli bui."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un capostazione?",a:"Avere un figlio fuori dai binari."},
+ {c:"toctoc",n:1,q:"Toc toc!\n— Chi è?\n— Sara.\n— Sara chi?",a:"Sara-cinesca abbassata: aprite, fa freddo!"},
+ {c:"toctoc",n:1,q:"Toc toc!\n— Chi è?\n— Carlo.\n— Carlo chi?",a:"Carlo-tto triste, mi fate entrare?"},
+ {c:"toctoc",n:1,q:"Toc toc!\n— Chi è?\n— Noè.\n— Noè chi?",a:"Noè possibile che non mi riconosci!"},
+ {c:"toctoc",n:1,q:"Toc toc!\n— Chi è?\n— Elio.\n— Elio chi?",a:"Elio-copter in giardino: dove parcheggio?"},
+ {c:"toctoc",n:1,q:"Toc toc!\n— Chi è?\n— Iva.\n— Iva chi?",a:"Iva inclusa: sono ventidue euro!"},
+ {c:"toctoc",n:1,q:"Toc toc!\n— Chi è?\n— Il campanello.\n— Il campanello chi?",a:"Il campanello rotto: per questo sto bussando!"},
+ {c:"toctoc",n:1,q:"Toc toc!\n— Chi è?\n— La pizza.\n— Non l'ho ordinata!",a:"«Meglio, allora la mangio io!»"},
+ {c:"animali",n:1,q:"Cosa fa un gatto al computer?",a:"Tiene d'occhio il mouse!"},
+ {c:"animali",n:1,q:"Qual è il pesce più ordinato?",a:"Il pesce pettine."},
+ {c:"animali",n:1,q:"Perché la giraffa non chiede mai scusa?",a:"Perché ci mette troppo a mandare giù l'orgoglio."},
+ {c:"animali",n:1,q:"Cosa dice la mamma millepiedi a Natale?",a:"Calze per tutti? Siamo rovinati!"},
+ {c:"animali",n:1,q:"Cosa fa un riccio davanti a un cactus?",a:"«Mamma, sei tu?»"},
+ {c:"animali",n:1,q:"Perché il pinguino non vola?",a:"Perché con il frac è sempre a una festa."},
+ {c:"animali",n:1,q:"Cosa dice un pipistrello appena sveglio?",a:"«Che mondo alla rovescia!»"},
+ {c:"animali",n:1,q:"Qual è l'insetto più puntuale?",a:"La zecca: ti sta sempre attaccata!"},
+ {c:"animali",n:1,q:"Due pulci escono dal cinema.",a:"«Torniamo a piedi o prendiamo un cane?»"},
+ {c:"animali",n:1,q:"Cosa fa un maiale che studia karate?",a:"Le costolette!"},
+ {c:"animali",n:1,q:"Perché il gambero non vince mai le gare?",a:"Perché a ogni via torna indietro."},
+ {c:"animali",n:1,q:"Due mucche nel prato. «Hai paura della mucca pazza?»",a:"«Io no, io sono un elicottero!»"},
+ {c:"animali",n:1,q:"Cosa chiede un coccodrillo al negozio di borse?",a:"«Avete notizie di mio cugino?»"},
+ {c:"freddure",n:1,q:"Ho comprato un libro sull'antigravità.",a:"Non riesco a metterlo giù."},
+ {c:"freddure",n:1,q:"Mio nonno ha il cuore di un leone...",a:"...e il divieto di tornare allo zoo."},
+ {c:"freddure",n:1,q:"Ieri ho mangiato un orologio.",a:"Ci ho messo un sacco di tempo."},
+ {c:"freddure",n:1,q:"Ho un amico che è così pigro...",a:"...che per lanciare un'idea ha chiesto un passaggio."},
+ {c:"freddure",n:1,q:"Sono a dieta da due settimane.",a:"Finora ho perso quattordici giorni."},
+ {c:"freddure",n:1,q:"Ho messo la sveglia sotto il cuscino.",a:"Così dormo sul tempo."},
+ {c:"freddure",n:1,q:"Ho chiesto al bar un caffè corretto.",a:"Me l'hanno riportato con il voto: sette e mezzo."},
+ {c:"freddure",n:1,q:"Da piccolo volevo fare il mago...",a:"...poi il sogno è sparito."},
+ {c:"freddure",n:1,q:"Il mio vicino suona il violino solo di notte.",a:"Meno male che io a quell'ora suono il clacson."},
+ {c:"freddure",n:1,q:"Sono entrato in una libreria e ho chiesto un libro sulla pazienza.",a:"«Torni domani.»"},
+ {c:"freddure",n:1,q:"Che cosa fa un uomo in un aereo di carta?",a:"Un viaggio leggero."},
+ {c:"freddure",n:1,q:"Ho provato a fare una battuta sulla porta...",a:"...ma mi sono chiuso in me stesso."},
+ {c:"freddure",n:1,q:"Il mio cuscino è il mio migliore amico.",a:"Con lui posso dormirci sopra a tutto."},
+ {c:"cosae",n:1,q:"Ha i denti ma non morde. Cos'è?",a:"Il pettine!"},
+ {c:"cosae",n:1,q:"Ha le foglie ma non è un albero, e racconta storie. Cos'è?",a:"Il libro!"},
+ {c:"cosae",n:1,q:"Va su quando la pioggia viene giù. Cos'è?",a:"L'ombrello!"},
+ {c:"cosae",n:1,q:"Si rompe senza toccarla. Cos'è?",a:"La promessa!"},
+ {c:"cosae",n:1,q:"Sta sempre in un angolo ma gira tutto il mondo. Cos'è?",a:"Il francobollo!"},
+ {c:"cosae",n:1,q:"Più asciuga e più si bagna. Cos'è?",a:"L'asciugamano!"},
+ {c:"cosae",n:1,q:"È tuo, ma lo usano più gli altri di te. Cos'è?",a:"Il tuo nome!"},
+ {c:"cosae",n:1,q:"Ha un occhio solo ma non ci vede. Cos'è?",a:"L'ago!"},
+ {c:"cosae",n:1,q:"Ha città senza case e fiumi senz'acqua. Cos'è?",a:"La carta geografica!"},
+ {c:"cosae",n:1,q:"Entra dura ed esce morbida. Cos'è?",a:"La pasta!"},
+ {c:"pierino",n:1,q:"«Pierino, perché hai scritto il tema sul latte di una sola riga?»",a:"«Era latte condensato, maestra!»"},
+ {c:"pierino",n:1,q:"«Pierino, hai preso due in storia!»",a:"«Papà, si tratta di cose successe prima che nascessi!»"},
+ {c:"pierino",n:1,q:"«Pierino, perché guardi i compiti di Marco?»",a:"«Controllo se ha copiato bene da me.»"},
+ {c:"pierino",n:1,q:"«Pierino, che tempo è “io mi lavo”?»",a:"«Domenica, maestra!»"},
+ {c:"pierino",n:1,q:"«Pierino, hai fatto il tema da solo?»",a:"«Sì maestra, quando sono arrivato papà dormiva già.»"},
+ {c:"pierino",n:1,q:"«Dottore, russo così forte che mi sveglio!»",a:"«Vada a dormire in un'altra stanza.»"},
+ {c:"pierino",n:1,q:"«Dottore, mi sento un cane.»\n«Da quanto tempo?»",a:"«Da quando ero cucciolo.»"},
+ {c:"pierino",n:1,q:"«Cameriere, quanto ci vuole per le lumache?»",a:"«Dipende da dove partono.»"},
+ {c:"pierino",n:1,q:"«Cameriere, questo brodo è freddo!»\n«Come lo sa, se non l'ha assaggiato?»",a:"«Il pinguino mi ha fatto ciao.»"},
+ {c:"pierino",n:1,q:"«Cameriere, nel piatto c'è un dito!»",a:"«È il mio, signore: glielo tengo fermo.»"},
+ {c:"pierino",n:1,q:"La mamma: «Pierino, hai cambiato l'acqua ai pesci?»",a:"«No, non hanno ancora bevuto quella di ieri.»"},
+ {c:"pierino",n:1,q:"«Nonno, quanti anni hai?»\n«Ottanta.»",a:"«E hai cominciato da uno?»"},
+ {c:"scuola",n:1,q:"Perché il righello è il più severo della classe?",a:"Perché vuole tutto in riga."},
+ {c:"scuola",n:1,q:"Cosa fa la gomma quando sbaglia?",a:"Ci passa sopra."},
+ {c:"scuola",n:1,q:"Perché il quaderno a quadretti è così intelligente?",a:"Perché inquadra subito i problemi."},
+ {c:"scuola",n:1,q:"Perché il compasso gira sempre intorno al discorso?",a:"Perché sta sempre sul punto."},
+ {c:"scuola",n:1,q:"Perché la geografia è stanca?",a:"Perché deve portare il mondo sulle spalle."},
+ {c:"scuola",n:1,q:"Cosa dice un due a un sette?",a:"«Hai un naso importante, tu!»"},
+ {c:"scuola",n:1,q:"Perché lo zaino va dal fisioterapista?",a:"Perché a scuola si porta tutto il peso."},
+ {c:"scuola",n:1,q:"Perché i numeri hanno paura del sette?",a:"Perché il sette ot-to e nove!"},
+ {c:"scuola",n:1,q:"La campanella alla porta della scuola:",a:"«Ogni volta che parlo io, scappate tutti!»"},
+ {c:"sport",n:1,q:"Perché il pallone va dallo psicologo?",a:"Perché tutti lo prendono a calci."},
+ {c:"sport",n:1,q:"Perché il giocatore di hockey è sempre calmo?",a:"Perché ha il sangue freddo... e i piedi pure."},
+ {c:"sport",n:1,q:"Cosa fa un tifoso quando la sua squadra vince?",a:"Spegne la console."},
+ {c:"sport",n:1,q:"Qual è la squadra preferita dalle api?",a:"Quella a righe gialle e nere!"},
+ {c:"sport",n:1,q:"Perché il ciclista non racconta bugie?",a:"Perché gli si sgonfia la storia."},
+ {c:"sport",n:1,q:"Cosa dice il canestro al pallone?",a:"«Passa quando vuoi.»"},
+ {c:"sport",n:1,q:"Perché il fuorigioco è come mia zia?",a:"Ogni volta che lo spieghi ci vogliono due ore."},
+ {c:"sport",n:1,q:"Il mister: «Ragazzi, oggi siamo in undici contro undici.»",a:"«Mister, ma noi siamo sette.» «Appunto: sorprendiamoli!»"},
+ {c:"tecno",n:1,q:"Perché il telefono porta gli occhiali?",a:"Perché ha perso i contatti."},
+ {c:"tecno",n:1,q:"Cosa beve un computer?",a:"Uno screenshot."},
+ {c:"tecno",n:1,q:"Perché il Wi-Fi è un cattivo amico?",a:"Perché ti lascia sul più bello."},
+ {c:"tecno",n:1,q:"Qual è il colmo per un informatico?",a:"Avere la finestra che non si chiude."},
+ {c:"tecno",n:1,q:"Cosa fa una password al ristorante?",a:"Chiede un tavolo per otto caratteri, uno maiuscolo."},
+ {c:"tecno",n:1,q:"Perché il robot è andato in vacanza?",a:"Per ricaricarsi."},
+ {c:"tecno",n:1,q:"Il navigatore: «Siete arrivati a destinazione.»",a:"«Ma è un campo di granturco!» «Buon appetito.»"},
+ {c:"tecno",n:1,q:"Ho detto alla televisione intelligente di spegnersi.",a:"Mi ha risposto: «Dopo questa puntata.»"},
+ {c:"tecno",n:1,q:"Perché la stampante canta?",a:"Perché ha la carta inceppata in gola."},
+ {c:"tecno",n:1,q:"Cosa fa un aspirapolvere quando è triste?",a:"Si tira su."},
+ {c:"tecno",n:1,q:"«Assistente, chiama mio fratello.»",a:"«Ok: d'ora in poi ti chiamerò Mio Fratello.»"},
+ {c:"halloween",n:1,q:"Cosa fa un fantasma al casello?",a:"Passa."},
+ {c:"halloween",n:1,q:"Che strumento suona lo scheletro?",a:"Il trom-bone!"},
+ {c:"halloween",n:1,q:"Perché lo zombi ha lasciato il lavoro?",a:"Era stanco morto."},
+ {c:"halloween",n:1,q:"Cosa dice una strega alla sua scopa?",a:"«Ti do un passaggio io, stavolta.»"},
+ {c:"colmi",n:1,q:"Qual è il colmo per un falegname?",a:"Restare di legno."},
+ {c:"cosae",n:1,q:"Ha i tasti bianchi e neri, ma non scrive messaggi. Cos'è?",a:"Il pianoforte!"},
+ {c:"indovinelli",n:1,q:"Perché la bicicletta non sta in piedi da sola?",a:"Perché è due-ruote stanca!"},
+ {c:"colmi",n:1,q:"Qual è il colmo per un lattaio?",a:"Piangere sul latte versato."},
+ {c:"colmi",n:1,q:"Qual è il colmo per un portiere di calcio?",a:"Farsi sfuggire l'occasione."},
+ {c:"sport",n:1,q:"Perché il portiere non va mai in vacanza?",a:"Perché non può lasciare la porta aperta!"},
+ {c:"halloween",n:1,q:"Perché nessuno litiga con i vampiri?",a:"Perché fanno subito cattivo sangue."},
+ {c:"tecno",n:1,q:"Qual è il ballo preferito dei computer?",a:"Il di-skò!"},
+ {c:"sport",n:1,q:"Perché Cenerentola fu cacciata dalla squadra?",a:"Perché scappava sempre dal pallone... al ballo!"}
 ];
 
 const $ = id => document.getElementById(id);
@@ -264,12 +380,12 @@ Object.entries(CATS).forEach(([k,label])=>{
 });
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pool(){return J.filter(j=>cat==="tutte"||j.c===cat)}
+function pool(){return J.filter(j=>cat==="tutte"||(cat==="nuove"?j.n:j.c===cat))}
 
 function next(){
   if(!deck.length){deck=shuffle(pool().slice()); if(cur&&deck.length>1&&deck[deck.length-1]===cur) deck.unshift(deck.pop());}
   cur = deck.pop();
-  $("tag").textContent = TAG[cur.c];
+  $("tag").textContent = TAG[cur.c]+(cur.n?" · nuova":"");
   const q=$("q"); q.textContent=cur.q; q.classList.remove("drop"); void q.offsetWidth; q.classList.add("drop");
   $("a").hidden=true; $("rate").hidden=true; $("speak").hidden=true;
   $("reveal").hidden=false;
