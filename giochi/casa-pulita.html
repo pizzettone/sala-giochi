@@ -2,6 +2,8 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casa pulita</title>
+<meta name="gioco:categoria" content="passatempi">
+<meta name="description" content="Impara a pulire un gesto alla volta, e gioca: quattro minigiochi di pulizie.">
 <meta name="claude:search" content="Guida animata in italiano alle pulizie di casa: otto lavori (WC, doccia, piano cottura, lavello, forno, polvere, vetri, pavimento) mostrati passo per passo con animazioni illustrate, più una lista della spesa di prodotti e attrezzi da spuntare e copiare. Toni verde acqua, giallo spugna e rosa guanto. Tutorial pulizie, checklist detersivi, housekeeping guide.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -41,7 +43,7 @@ a{color:inherit;text-underline-offset:3px}
 @media(min-width:900px){.play{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px}}
 </style>
 <section class="band" id="guida"><div class="in">
-<h1>Casa pulita, un gesto alla volta</h1>
+<div class="tit"><h1>Casa pulita, un gesto alla volta</h1><a class="gb" href="#giochi" id="vai">Gioca ai minigiochi</a></div>
 <div class="rooms" id="rooms" role="group" aria-label="Stanza"></div>
 <div class="jobs" id="jobs" role="group" aria-label="Lavoro"></div>
 <div class="play">
@@ -50,6 +52,29 @@ a{color:inherit;text-underline-offset:3px}
   <div class="ctl"><button id="prev">Indietro</button><button id="pp">Pausa</button><button id="next">Avanti</button><button id="slow" aria-pressed="false">Lento</button></div></div></div>
  <div><h3 id="jt"></h3><div class="meta" id="meta"></div><ol id="steps"></ol><p class="warn" id="warn"></p><p class="serve" id="serve"></p></div>
 </div></div></section>
+
+<style>
+.tit{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.gb{display:inline-grid;place-items:center;min-height:52px;padding:6px 22px;border-radius:16px;background:var(--pink);color:var(--onpink);font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 4px 0 #7d0c35}
+#giochi{background:#5a2d91;color:#fff}
+.mg{display:grid;gap:14px;margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.mg button{display:grid;gap:4px;text-align:left;padding:0 0 14px;border-radius:22px;overflow:hidden;background:#fff;color:#2b1150;box-shadow:0 6px 0 #34145c;align-content:start}.mg button:active{transform:translateY(4px);box-shadow:0 2px 0 #34145c}
+.mg svg{display:block;width:100%;height:150px}.mg b{font:400 24px/1.1 "Lilita One",Figtree,system-ui,sans-serif;padding:8px 16px 0}.mg span{padding:0 16px;font-weight:400;line-height:1.35}.mg em{font-style:normal;padding:0 16px;color:#c91857;font-weight:700}
+#ar{position:fixed;inset:0;z-index:30;background:#5a2d91 repeating-linear-gradient(45deg,#ffffff0a 0 22px,#0000 22px 44px);color:#fff;display:none;flex-direction:column;align-items:center;gap:10px;padding:10px 12px;overflow:auto}#ar.on{display:flex}
+.at{width:100%;max-width:760px;display:flex;align-items:center;gap:10px}.at button{width:50px;flex:none;background:#0004;color:#fff;font-size:22px;padding:0}.at div{flex:1;text-align:center;line-height:1.2}.at b{font:400 23px/1.1 "Lilita One",Figtree,system-ui,sans-serif;display:block}
+.tb{width:100%;max-width:760px;height:14px;border-radius:8px;background:#0005;overflow:hidden;flex:none}.tb i{display:block;height:100%;width:0;background:var(--yel);border-radius:8px}
+#ac{width:100%;max-width:760px;display:grid;gap:12px;justify-items:center}
+#ac .q{border-radius:20px;overflow:hidden;width:100%;box-shadow:0 8px 0 #34145c;touch-action:none;background:#fff}#ac .q svg{display:block;width:100%;height:auto;max-height:58vh}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.tl button{background:#fff;color:#2b1150;padding:4px 2px 8px;font-size:14px;border-radius:16px;box-shadow:0 4px 0 #34145c;line-height:1.1}.tl svg{display:block;width:100%;height:66px}.tl button[aria-pressed=true]{background:var(--yel);color:#2b1150;outline:4px solid #fff}
+.ms{font-weight:700;font-size:18px;text-align:center;min-height:2.6em;line-height:1.3;margin:0}
+.pz{display:grid;gap:9px;width:100%}.pz button{background:#fff;color:#2b1150;text-align:left;font-size:17px;padding:12px 14px;border-radius:16px;box-shadow:0 4px 0 #34145c;line-height:1.3;min-height:58px}.pz .ok{background:#b9f2cf;box-shadow:none}.pz .ok::before{content:attr(data-n) ". ";font-weight:800}.pz .no{animation:tr .3s;background:#ffc2cf}@keyframes tr{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.fin{background:#fff;color:#2b1150;border-radius:24px;padding:24px 18px;width:100%;max-width:420px;text-align:center;display:grid;gap:12px;box-shadow:0 8px 0 #34145c;margin-top:5vh}.fin h3{font-size:34px}.fin .s{font-size:50px;line-height:1;color:#f0a800}.fin .s i{font-style:normal;color:#0002}.fin button{background:#eadcfb;color:#2b1150;min-height:52px}.fin .r{background:#c91857;color:#fff;font-size:20px;min-height:60px}
+.big{font:400 clamp(24px,6vw,34px)/1.15 "Lilita One",Figtree,system-ui,sans-serif;text-align:center;background:#fff;color:#2b1150;border-radius:20px;padding:20px 16px;width:100%}
+</style>
+<section class="band" id="giochi"><div class="in">
+<h2>Minigiochi</h2><p class="lead">Metti alla prova quello che hai visto. Le stelle si salvano da sole.</p>
+<div class="mg" id="mg"></div>
+</div></section>
+<div id="ar" role="dialog" aria-label="Minigioco"><div class="at"><button id="ax" aria-label="Chiudi">✕</button><div><b id="an"></b><span id="ai"></span></div><button id="am" aria-label="Suoni">♪</button></div><div class="tb"><i id="ab"></i></div><div id="ac"></div></div>
 
 <style>
 #spesa{background:var(--yel);color:#082f3a}
@@ -358,6 +383,86 @@ $('spesa').onchange=e=>{if(e.target.id.startsWith('sp-')){have[e.target.id.slice
 $('reset').onclick=()=>{have={};save();list()};
 $('copy').onclick=async()=>{const m=shown().filter(x=>!have[x[0]]);if(!m.length)return count('Non manca niente.');try{await navigator.clipboard.writeText('Spesa pulizie\n'+m.map(x=>'- '+x[3]).join('\n'));count(`Copiate ${m.length} voci: incollale nelle note o in un messaggio.`)}catch{count('Copia non riuscita: il browser non l’ha permessa.')}};
 
+/* ================= minigiochi ================= */
+{
+let St={};try{St=JSON.parse(localStorage.getItem('casa-pulita-giochi'))||{}}catch{}
+let muto=!!St.muto,ac,giro=0,chiuso=true;const sv=()=>{try{localStorage.setItem('casa-pulita-giochi',JSON.stringify(St))}catch{}};
+const au=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac};
+const ton=(f,t=0,d=.14,v=.13,ty='triangle',to)=>{if(muto)return;try{au();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.02)}catch{}};
+let rum;const strof=v=>{if(muto)return;try{au();if(!rum){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=2400;f.Q.value=.8;g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start();rum={g,f}}rum.g.gain.setTargetAtTime(v,ac.currentTime,.03);rum.f.frequency.setTargetAtTime(1700+Math.random()*1500,ac.currentTime,.03)}catch{}};
+const bene=()=>[523,659,784].forEach((f,i)=>ton(f,i*.06,.2)),male=()=>ton(190,0,.25,.15,'sawtooth',90),festa=()=>[523,659,784,1047,1319].forEach((f,i)=>ton(f,i*.1,.4));
+const mesc=a=>{for(let i=a.length-1;i;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const KS=Object.keys(S),NT={sponge:'Spugna',cloth:'Panno',brush:'Scopino',tooth:'Spazzolino',squeegee:'Tergivetro',vacuum:'Aspirapolvere',mop:'Mocio',duster:'Piumino',glove:'Guanti'};
+const icona=(k,z=.5)=>`<svg viewBox="-60 -60 120 120" aria-hidden="true"><g transform="${{brush:'translate(0 38) scale(.5)',mop:'translate(-12 36) scale(.5)',vacuum:'translate(-18 34) scale(.5)',squeegee:'translate(0 -28) scale(.72)',glove:'scale(.72) translate(0 -14)',tooth:'translate(-34 28) scale(.85)',duster:'scale(.75) translate(-8 -22)'}[k]||'scale(1)'}">${T[k](0,'')}</g></svg>`;
+const scudo=(a,b)=>`<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${a}${b||''}</svg>`;
+const GI=[
+ {k:'strofina',n:'Strofina!',d:'Scegli l’attrezzo giusto e togli lo sporco col dito.',f:strofina,i:()=>scudo(S.piano.bg,S.piano.a+`<g transform="translate(420 250) scale(1.6)">${T.sponge()}</g>`)},
+ {k:'ordine',n:'In che ordine?',d:'Rimetti in fila i passi giusti di ogni lavoro.',f:ordine,i:()=>scudo(R(0,0,640,420,0,'#ffd634'),[1,2,3].map(n=>R(150,40+(n-1)*120,340,96,20,'#fff')+E(206,88+(n-1)*120,30,30,'#c91857')+`<text x="206" y="${102+(n-1)*120}" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="40" fill="#fff">${n}</text>`+R(256,74+(n-1)*120,200,26,10,'#d9c6ef')).join(''))},
+ {k:'aspira',n:'Aspira tutto',d:'Prendi la polvere, evita i calzini e le chiavi.',f:aspira,i:()=>scudo(R(0,0,640,420,0,'#ffc9b0')+R(0,330,640,90,0,'#b77a45'),pol(200,120,1.6)+pol(420,80,1.2)+calz(500,200,1.5)+`<g transform="translate(300 340) scale(1.5)">${T.vacuum()}</g>`)},
+ {k:'carrello',n:'Il prodotto giusto',d:'Dieci domande al volo, sicurezza compresa.',f:carrello,i:()=>scudo(R(0,0,640,420,0,'#8fe3dc')+R(0,330,640,20,0,'#082f3a'),`<g transform="translate(60 180) scale(1.05)">${T.spray(0)}</g><g transform="translate(330 330) rotate(28) scale(1.15)">${T.gel(0)}</g><g transform="translate(500 270) scale(1.15)">${T.bucket()}</g>`)}];
+function pol(x,y,z){return`<g transform="translate(${x} ${y}) scale(${z})">`+many(9,Math.round(x+y)+3,r=>E(-18+r()*36,-13+r()*26,11,9,r()>.5?'#9c948c':'#bdb5ab'))+E(-7,-2,3.5,4.5,'#222')+E(7,-2,3.5,4.5,'#222')+P('M-5 8Q0 12 5 8','none','#222',2.5)+'</g>'}
+function calz(x,y,z){return`<g transform="translate(${x} ${y}) scale(${z})">`+P('M-14-30H12V4L30 16Q34 32 14 30L-8 20Q-16 14-14 2Z','#2b7fd4','#14508f',3)+R(-15,-32,28,10,3,'#fff')+P('M-12-12H11M-13 0H12','none','#fff',5)+'</g>'}
+function chiave(x,y,z){return`<g transform="translate(${x} ${y}) scale(${z})">`+E(-14,0,14,14,'none','stroke="#e0a100" stroke-width="8"')+P('M0 0H30M20 0V12M29 0V12','none','#e0a100',8)+'</g>'}
+const tot=()=>Object.entries(St).filter(e=>e[0]!=='muto').reduce((a,e)=>a+Object.values(e[1].s||{}).reduce((x,y)=>x+y,0),0);
+const somma=k=>Object.values(St[k]?.s||{}).reduce((x,y)=>x+y,0);
+function vetrina(){$('mg').innerHTML=GI.map((g,i)=>`<button data-g="${i}">${g.i()}<b>${g.n}</b><span>${g.d}</span><em>${somma(g.k)?'★ '+somma(g.k)+' · livello '+(St[g.k].l||1):'Nuovo!'}</em></button>`).join('')}
+const apri=(g,l)=>{giro++;chiuso=false;St[g.k]=St[g.k]||{l:1,s:{}};$('ar').classList.add('on');document.body.style.overflow='hidden';playing=false;$('an').textContent=g.n;$('ab').style.width='0';$('ar').scrollTop=0;g.f(g,l||St[g.k].l||1,giro)};
+function chiudi(){giro++;chiuso=true;strof(0);$('ar').classList.remove('on');document.body.style.overflow='';$('ac').innerHTML='';vetrina();}
+function fine(g,l,st,txt){giro++;strof(0);if(st>0){const q=St[g.k];q.s[l]=Math.max(q.s[l]||0,st);q.l=Math.max(q.l||1,l+1);sv();festa()}else male();
+ $('ac').innerHTML=`<div class="fin"><h3>${st>2?'Splendente!':st>1?'Ben fatto!':st?'Pulito!':'Riprova!'}</h3><div class="s">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><p>${txt}</p><button class="r" id="f1">${st?'Livello '+(l+1):'Riprova'}</button>${st?'<button id="f2">Rigioca</button>':''}<button id="f3">Altri giochi</button></div>`;
+ $('f1').onclick=()=>apri(g,st?l+1:l);if($('f2'))$('f2').onclick=()=>apri(g,l);$('f3').onclick=()=>{chiudi();$('giochi').scrollIntoView()}}
+
+/* --- 1. strofina: una maschera cancella lo strato dove passa il dito --- */
+function strofina(g,l,me){
+ const ord=['piano','vetri','lavello','doccia','wc','pavimento','forno','polvere'],k=ord[(l-1)%8],s=S[k],fasi=[];
+ for(const c of['a','b']){const q=s.steps.find(x=>x[c]&&x.d);if(q&&s[c]&&!(c==='b'&&k==='doccia'))fasi.push({c,k:q.k,i:s.steps.indexOf(q),t:q.t})}fasi.sort((x,y)=>x.i-y.i);
+ const tempo=Math.max(22,62-l*2),cl=s.clip||R(0,0,640,420,0,'#000');let f=0,sc='',err=0,t=tempo,ult=performance.now(),giu=false,pt=[],path='',tot=1,bloc=false;
+ const mk=()=>{const c=fasi[f].c;$('ac').innerHTML=`<div class="q"><svg viewBox="0 0 640 420" id="zs"><defs><mask id="zm" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="420">${R(0,0,640,420,0,'#fff')}<path id="zp" d="M-99-99" fill="none" stroke="#000" stroke-width="86" stroke-linecap="round" stroke-linejoin="round"/></mask><clipPath id="zc">${cl}</clipPath><clipPath id="zd">${s.clipb||cl}</clipPath></defs>${s.bg}${fasi.slice(f+1).map(x=>`<g clip-path="url(#${x.c==='a'?'zc':'zd'})">${s[x.c]}</g>`).join('')}<g clip-path="url(#${c==='a'?'zc':'zd'})"><g id="zg" mask="url(#zm)">${s[c]}</g></g>${s.fg||''}<g id="zt" visibility="hidden" pointer-events="none"></g><g id="zk"></g></svg></div><p class="ms" id="zm2"></p><div class="tl" id="zl"></div>`;
+  const giuste=[...new Set([fasi[f].k])],altri=mesc(['sponge','cloth','brush','squeegee','vacuum','mop','duster','tooth'].filter(x=>!giuste.includes(x)&&!(x==='sponge'&&fasi[f].k==='cloth')&&!(x==='cloth'&&['sponge','duster'].includes(fasi[f].k)))).slice(0,3);
+  $('zl').innerHTML=mesc([...giuste,...altri]).map(x=>`<button data-t="${x}" aria-pressed="false">${icona(x)}${NT[x]}</button>`).join('');
+  $('zl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.t;if(x!==fasi[f].k){err++;male();b.disabled=true;b.style.opacity=.35;$('zm2').textContent=`${NT[x]}? Qui non va bene, prova un altro attrezzo.`;return}sc=x;[...$('zl').children].forEach(y=>y.setAttribute('aria-pressed',y===b));$('zt').innerHTML=T[x](.2,'');bene();$('zm2').textContent='Giusto! Ora strofina lo sporco.'};
+  sc='';path='';$('zm2').textContent=`${s.n}${fasi.length>1?`, parte ${f+1} di ${fasi.length}`:''}. Con cosa lo pulisci?`;
+  const clips=[...$('zs').querySelectorAll(c==='a'?'#zc *':'#zd *')],dentro=(x,y)=>{const p=$('zs').createSVGPoint();p.x=x;p.y=y;return x>4&&x<636&&y>4&&y<416&&clips.some(q=>{try{return q.isPointInFill(p)}catch{return true}})};
+  const vis=new Set;pt=[];for(const e of $('zg').children){const b=e.getBBox(),nx=Math.max(1,Math.round(b.width/52)),ny=Math.max(1,Math.round(b.height/52));for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=b.x+b.width*(i+.5)/nx,y=b.y+b.height*(j+.5)/ny,q=Math.round(x/24)+'_'+Math.round(y/24);if(!vis.has(q)&&dentro(x,y)){vis.add(q);pt.push([x,y])}}}tot=Math.max(1,pt.length);
+  const z=$('zs'),xy=e=>{const r=z.getBoundingClientRect(),k=Math.min(r.width/640,r.height/420);return[(e.clientX-r.left-(r.width-640*k)/2)/k,(e.clientY-r.top-(r.height-420*k)/2)/k]};
+  const passa=e=>{const[x,y]=xy(e);if(!sc){$('zm2').textContent='Prima scegli un attrezzo qui sotto.';return}$('zt').setAttribute('visibility','visible');$('zt').setAttribute('transform',`translate(${x} ${y})`);if(!giu)return;path+=(path&&!giu.n?'L':'M')+x.toFixed(0)+' '+y.toFixed(0);giu.n=0;$('zp').setAttribute('d',path+'l.1 0');strof(.11);pt=pt.filter(p=>Math.hypot(p[0]-x,p[1]-y)>46);if(pt.length<=tot*.04&&!bloc)pulito()};
+  z.onpointerdown=e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch{}giu={n:1};passa(e)};z.onpointermove=e=>{if(giu||e.pointerType==='mouse')passa(e)};z.onpointerup=z.onpointercancel=()=>{giu=false;strof(0)}};
+ const pulito=()=>{bloc=true;strof(0);bene();$('zg').style.transition='opacity .4s';$('zg').style.opacity=0;$('zk').innerHTML=s.spark.map(([a,b])=>`<g transform="translate(${a},${b})">`+P('M0-32Q4-4 32 0 4 4 0 32-4 4-32 0-4-4 0-32Z','#fff','#ffd23f',4)+'</g>').join('');$('zm2').textContent='Brilla!';giu=false;const fin=f===fasi.length-1;setTimeout(()=>{if(me!==giro)return;if(fin){const st=err===0&&t>tempo*.3?3:err<2?2:1;fine(g,l,st,`${s.n}: ${Math.round(tempo-t)} secondi, ${err?err+(err===1?' attrezzo sbagliato':' attrezzi sbagliati'):'tutti gli attrezzi giusti'}.`)}else{f++;bloc=false;mk()}},1100)};
+ mk();$('ai').textContent=`Livello ${l}: ${s.n}`;
+ const giraT=n=>{if(me!==giro)return;if(!bloc&&!document.hidden)t-=Math.min(.1,(n-ult)/1000);ult=n;$('ab').style.width=Math.max(0,t/tempo*100)+'%';if(t<=0)return fine(g,l,0,'Il tempo è finito. Lo sporco ostinato vuole passate larghe e veloci.');requestAnimationFrame(giraT)};requestAnimationFrame(giraT);
+}
+/* --- 2. ordine dei passi --- */
+function ordine(g,l,me){
+ const s=S[KS[(l*3-1)%8]],n=Math.min(s.steps.length,3+Math.floor((l-1)/3)),ini=Math.floor(Math.random()*(s.steps.length-n+1)),ok=s.steps.slice(ini,ini+n),mix=mesc(ok.map((_,i)=>i));if(mix.every((x,i)=>x===i))mix.reverse();let at=0,err=0;
+ $('ai').textContent=`Livello ${l}: ${s.n}`;$('ac').innerHTML=`<p class="ms">Tocca i passi nell’ordine giusto, dal primo all’ultimo.</p><div class="pz">${mix.map(i=>`<button data-i="${i}">${ok[i].t}</button>`).join('')}</div>`;
+ $('ac').querySelector('.pz').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('ok'))return;if(+b.dataset.i===at){at++;b.classList.add('ok');b.dataset.n=at;ton(440*2**(at/6),0,.2);$('ab').style.width=at/n*100+'%';if(at===n){const g1=giro;setTimeout(()=>g1===giro&&fine(g,l,err===0?3:err<3?2:1,err?`Errori: ${err}. L’ordine conta: prima si stacca lo sporco, poi si risciacqua.`:'Nessun errore, che metodo!'),700)}}else{err++;male();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}};
+}
+/* --- 3. aspirapolvere: muovi a destra e a sinistra --- */
+function aspira(g,l,me){
+ const meta=12+l*2,vel=105+l*13,cose=[];let x=320,presi=0,vite=3,sp=0,ult=performance.now(),tx=320,per=0,tt=0;
+ $('ai').innerHTML=`Livello ${l}`;$('ac').innerHTML=`<div class="q"><svg viewBox="0 0 640 760" id="as" style="max-height:72vh">${R(0,0,640,760,0,'#ffc9b0')}${Array.from({length:10},(_,i)=>R(i*70,0,34,620,0,'#ffbc9e')).join('')}${R(120,90,150,110,8,'#fff')+P('M130 190L180 130 210 165 235 140 260 190Z','#58b06a')+R(390,70,120,140,8,'#fff')+E(450,140,38,46,'#8fe3dc')}${R(0,620,640,140,0,'#b77a45')}${R(0,612,640,14,0,'#fff')}<g id="ao"></g><g id="av">${`<g transform="scale(1.35)">${T.vacuum()}</g>`}</g></svg></div><p class="ms" id="az">Trascina per spostare l’aspirapolvere.</p>`;
+ const z=$('as'),mv=e=>{const r=z.getBoundingClientRect(),k=Math.min(r.width/640,r.height/760);tx=Math.max(50,Math.min(590,(e.clientX-r.left-(r.width-640*k)/2)/k))};z.onpointerdown=e=>{e.preventDefault();au();try{z.setPointerCapture(e.pointerId)}catch{}mv(e)};z.onpointermove=mv;
+ const tasto=e=>{if(me!==giro)return removeEventListener('keydown',tasto);if(e.key==='ArrowLeft')tx=Math.max(50,tx-70);if(e.key==='ArrowRight')tx=Math.min(590,tx+70)};addEventListener('keydown',tasto);
+ const agg=()=>{$('ab').style.width=presi/meta*100+'%';$('az').textContent=`Polvere ${presi} di ${meta} · ${'♥'.repeat(vite)}`};
+ const loop=n=>{if(me!==giro)return;const d=document.hidden?0:Math.min(.05,(n-ult)/1000);ult=n;tt+=d;x+=(tx-x)*Math.min(1,d*16);sp-=d;if(sp<=0){sp=Math.max(.38,.95-l*.04)*(.75+Math.random()*.5);const q=Math.random(),k=q<Math.min(.42,.2+l*.015)?(Math.random()<.5?'c':'k'):'p';cose.push({k,x:50+Math.random()*540,y:-40,v:vel*(.8+Math.random()*.5),o:Math.random()*6})}
+  for(const c of cose){c.y+=c.v*d;if(c.k==='p')c.x+=Math.sin(tt*2.4+c.o)*46*d;const dx=x-c.x;if(c.y>560&&c.y<700&&Math.abs(dx)<74){c.via=1;if(c.k==='p'){presi++;ton(300,0,.16,.13,'sawtooth',900)}else{vite--;male();navigator.vibrate&&navigator.vibrate(90)}agg()}else if(c.y>720){c.via=1;if(c.k==='p')per++}}
+  for(let i=cose.length-1;i>=0;i--)if(cose[i].via)cose.splice(i,1);$('ao').innerHTML=cose.map(c=>c.k==='p'?pol(c.x,c.y,1.5):c.k==='c'?calz(c.x,c.y,1.35):chiave(c.x,c.y,1.4)).join('');$('av').setAttribute('transform',`translate(${x+Math.sin(tt*50)*1.2} 665)`);
+  if(vite<=0)return fine(g,l,0,'Troppi calzini nel tubo! Raccoglili prima di passare l’aspirapolvere.');if(presi>=meta)return fine(g,l,vite===3?3:vite===2?2:1,`${presi} batuffoli di polvere raccolti, ${per} scappati.`);requestAnimationFrame(loop)};agg();$('az').textContent='Trascina per spostarti: polvere sì, calzini e chiavi no.';requestAnimationFrame(loop);
+}
+/* --- 4. quiz sui prodotti e sulla sicurezza --- */
+const QZ=[['Cosa succede mescolando candeggina e anticalcare?','Si libera cloro, un gas tossico',['Pulisce il doppio','Profuma di più']],['Sul marmo, per pulire usi…','Un detergente neutro',['L’anticalcare','L’aceto']],['Quando si lavano i pavimenti?','Per ultimi',['Per primi','Prima della polvere']],['Lo schermo della TV si pulisce…','Spento, con microfibra asciutta',['Acceso, con lo sgrassatore','Con la spugna bagnata']],['L’acciaio del lavello si strofina…','Seguendo le righe della satinatura',['A cerchi, forte','Con la paglietta metallica']],['Di detergente nel secchio se ne mette…','La dose indicata sull’etichetta',['Il doppio, per sicurezza','A occhio, abbondante']],['I panni in microfibra si lavano…','Senza ammorbidente',['Con tanto ammorbidente','Mai: si buttano']],['Il parquet si lava con…','Il mocio quasi asciutto',['Molta acqua','L’anticalcare']],['Hai mescolato due prodotti e senti un odore forte:','Esci subito all’aria aperta',['Finisci in fretta','Aggiungi acqua calda']],['I vetri vengono meglio…','Senza sole diretto',['In pieno sole','Con il vetro bollente']],['Il piano cottura si pulisce quando è…','Spento e freddo',['Ancora caldo','Acceso al minimo']],['Dove si travasano i detersivi?','Da nessuna parte: restano nella loro bottiglia',['In una bottiglia d’acqua','In un barattolo senza nome']],['Da dove si comincia a spolverare?','Dall’alto',['Dal basso','Dal centro']],['Se l’acqua del secchio è grigia…','La cambi',['Va bene così','Aggiungi detersivo']]];
+function carrello(g,l,me){
+ const uso=mesc(I.slice()).map(x=>{const al=mesc(I.filter(y=>y!==x&&y[1]===x[1])).slice(0,2).map(y=>y[3]);return[x[5],x[3].replace(', almeno 6',''),al.map(a=>a.replace(', almeno 6',''))]}),q=mesc([...mesc(QZ.slice()).slice(0,6),...uso.slice(0,4)]),tempo=Math.max(6,16-l);let i=0,giusti=0,t=tempo,ult=performance.now(),bl=false;
+ const mk=()=>{const[d,a,b]=q[i],qz=QZ.includes(q[i]);t=tempo;bl=false;$('ai').textContent=`Livello ${l} · domanda ${i+1} di 10 · giuste ${giusti}`;$('ac').innerHTML=`<div class="big">${qz?d:'Quale ti serve?<br><span style="font:400 19px/1.35 Figtree,system-ui,sans-serif">«'+d+'»</span>'}</div><div class="pz">${mesc([a,...b]).map(x=>`<button>${x}</button>`).join('')}</div><p class="ms" id="qm"></p>`;[...$('ac').querySelectorAll('.pz button')].forEach(x=>x.onclick=()=>risp(x.textContent,x))};
+ const risp=(v,x)=>{if(bl)return;bl=true;const ok=v===q[i][1];if(ok){giusti++;bene();$('qm').textContent='Giusto!'}else{male();if(x)x.classList.add('no');$('qm').textContent=v===null?'Tempo scaduto!':'Era un’altra.'}[...$('ac').querySelectorAll('.pz button')].forEach(y=>{if(y.textContent===q[i][1]){y.classList.add('ok');y.dataset.n='✓ '+(i+1)}});const m=giro;setTimeout(()=>{if(m!==giro)return;if(++i<10)mk();else fine(g,l,giusti>8?3:giusti>6?2:giusti>4?1:0,`${giusti} risposte giuste su 10.`)},ok?800:1900)};
+ mk();const lp=n=>{if(me!==giro)return;if(!bl&&!document.hidden){t-=Math.min(.1,(n-ult)/1000);if(t<=0)risp(null)}ult=n;$('ab').style.width=Math.max(0,t/tempo*100)+'%';requestAnimationFrame(lp)};requestAnimationFrame(lp);
+}
+$('mg').onclick=e=>{const b=e.target.closest('button');if(b)apri(GI[+b.dataset.g])};$('ax').onclick=()=>chiudi();
+const im=()=>{$('am').style.opacity=muto?.4:1;$('am').setAttribute('aria-label',muto?'Attiva suoni':'Togli suoni')};$('am').onclick=()=>{muto=!muto;St.muto=muto;sv();strof(0);im()};im();
+$('vai').onclick=e=>{e.preventDefault();$('giochi').scrollIntoView({behavior:calm?'auto':'smooth'})};
+window.onIndietro=()=>{if(!chiuso){chiudi();return true}return false};
+vetrina();window.casa={GI,apri,get St(){return St},S};
+}
 $('wk').innerHTML=[['Polvere, dall’alto in basso',15],['Cucina: piano cottura e lavello',15],['Bagno: WC, doccia e rubinetti',25],['Pavimenti di tutta la casa',25]].map(([n,m])=>`<div>${n}<span style="width:${m*4}%">${m} min</span></div>`).join('');
 list();open(fromHash()||'wc');requestAnimationFrame(tick);
 }
