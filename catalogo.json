@@ -19,7 +19,7 @@
   {"id": "scimmietta-3d", "titolo": "La mia Scimmietta 3D", "categoria": "passatempi", "descrizione": "Adottala, nutrila e falla crescere.", "orientamento": "auto", "v": "09ad8edc3aba", "c": "cdd168919c56"},
   {"id": "caccia-chiodini", "titolo": "Caccia ai Chiodini", "categoria": "passatempi", "descrizione": "Raccogli i funghi buoni, evita gli altri.", "orientamento": "auto", "v": "b6d54b2d7eac", "c": "2a104a6418c1"},
   {"id": "pluriball", "titolo": "Pluriball", "categoria": "passatempi", "descrizione": "Il foglio di bolle che non finisce mai.", "orientamento": "auto", "v": "dd02c940f6e5", "c": "06c743173cdf"},
-  {"id": "macchina-risate", "titolo": "Macchina delle Risate", "categoria": "passatempi", "descrizione": "Tira la leva, esce una barzelletta.", "orientamento": "auto", "v": "c1753a2aad9b", "c": "d6794b50f907"},
+  {"id": "macchina-risate", "titolo": "Macchina delle Risate", "categoria": "passatempi", "descrizione": "Tira la leva, esce una barzelletta.", "orientamento": "auto", "v": "bbd88b9ac195", "c": "d6794b50f907"},
   {"id": "tamburo-curva", "titolo": "Tamburo da Curva", "categoria": "passatempi", "descrizione": "Batti il ritmo e scalda la curva.", "orientamento": "auto", "v": "c76c0afbf2d7", "c": "458f6645510a"},
   {"id": "banco-motori-f1", "titolo": "Banco Motori F1", "categoria": "passatempi", "descrizione": "Fai cantare V8, V10, V12 e V6 turbo.", "orientamento": "auto", "v": "15bdc40634cc", "c": "bfc731df277d"},
   {"id": "museo-suoni", "titolo": "Museo dei Suoni PC", "categoria": "passatempi", "descrizione": "Modem, floppy e avvii di una volta.", "orientamento": "auto", "v": "7e6cdaf4790c", "c": "fdff490efd56"},
