@@ -10,7 +10,7 @@
   {"id": "sport-games", "titolo": "Sport Games", "categoria": "sport", "descrizione": "Sci, slittino, ciclismo, basket, hockey e calcio in 3D.", "orientamento": "auto", "v": "f2d88243f4a1", "c": "ff36c49c3f80"},
   {"id": "curling-3d", "titolo": "Curling 3D", "categoria": "sport", "descrizione": "Otto stone a testa e un pubblico di capibara.", "orientamento": "auto", "v": "8a46e1bc2960", "c": "9b30f9fdbbdb"},
   {"id": "parole-crociate", "titolo": "Parole crociate", "categoria": "puzzle", "descrizione": "Schemi sempre nuovi, per tema e difficoltà.", "orientamento": "auto", "v": "017f9d8d2193", "c": "df4d3f633b28"},
-  {"id": "sudoku", "titolo": "Sudoku", "categoria": "puzzle", "descrizione": "Quattro livelli, matita e aiuti.", "orientamento": "auto", "v": "1c12906e565e", "c": "ae8c7a5aee9a"},
+  {"id": "sudoku", "titolo": "Sudoku", "categoria": "puzzle", "descrizione": "Quattro livelli, matita e aiuti.", "orientamento": "auto", "v": "0e3f749e4e6a", "c": "5c5c7062dcda"},
   {"id": "ruota-di-lettere", "titolo": "Ruota di lettere", "categoria": "puzzle", "descrizione": "Unisci le lettere e completa lo schema.", "orientamento": "auto", "v": "66dcf22317f1", "c": "85baaefd5cd4"},
   {"id": "tris", "titolo": "Tris", "categoria": "puzzle", "descrizione": "Contro il computer, su tre livelli.", "orientamento": "auto", "v": "2201dcb9cc06", "c": "123da50bc3c2"},
   {"id": "collega-citta", "titolo": "CollegaCittà", "categoria": "strategia", "descrizione": "Strade, ponti e ferrovie con un budget da rispettare.", "orientamento": "verticale", "v": "ad61119a916f", "c": "09bd72ef477e"},
