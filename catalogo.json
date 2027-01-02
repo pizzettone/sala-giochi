@@ -41,6 +41,7 @@
   {"id": "domino", "titolo": "Domino al bar", "categoria": "strategia", "descrizione": "Domino classico contro uno, due o tre amici del bar.", "orientamento": "auto", "v": "f69b3513630b", "c": "ae396bcc5891"},
   {"id": "oca-3d", "titolo": "Gioco dell'Oca 3D", "categoria": "passatempi", "descrizione": "Sali la collina a spirale di 63 caselle, da 2 a 4 giocatori.", "orientamento": "auto", "v": "cbe71210dde5", "c": "695c92cf20a7"},
   {"id": "no-il-contrario", "titolo": "No, il contrario!", "categoria": "azione", "descrizione": "Un mago spaziale e un destino che cambia sempre idea.", "orientamento": "auto", "v": "0b2b530d043c", "c": "d44dbe38d542"},
-  {"id": "scie-di-luce", "titolo": "Scie di Luce", "categoria": "azione", "descrizione": "Moto al neon in un'arena 3D: chiudi gli avversari con la tua scia e non toccare i muri. Livelli infiniti o sfida in due.", "orientamento": "auto", "v": "fffcbb58e6a1", "c": "5b6275c2b767"}
+  {"id": "scie-di-luce", "titolo": "Scie di Luce", "categoria": "azione", "descrizione": "Moto al neon in un'arena 3D: chiudi gli avversari con la tua scia e non toccare i muri. Livelli infiniti o sfida in due.", "orientamento": "auto", "v": "fffcbb58e6a1", "c": "5b6275c2b767"},
+  {"id": "snoda-fili", "titolo": "Snoda i Fili", "categoria": "puzzle", "descrizione": "Sposta le punte e districa il groviglio di fili. Livelli infiniti, senza tempo.", "orientamento": "auto", "v": "bf105b564960", "c": "d41a55ed628a"}
  ]
 }
