@@ -21,7 +21,7 @@
   {"id": "pluriball", "titolo": "Pluriball", "categoria": "passatempi", "descrizione": "Il foglio di bolle che non finisce mai.", "orientamento": "auto", "v": "dd02c940f6e5", "c": "06c743173cdf"},
   {"id": "macchina-risate", "titolo": "Macchina delle Risate", "categoria": "passatempi", "descrizione": "Tira la leva, esce una barzelletta.", "orientamento": "auto", "v": "bbd88b9ac195", "c": "d6794b50f907"},
   {"id": "tamburo-curva", "titolo": "Tamburo da Curva", "categoria": "passatempi", "descrizione": "Undici tamburi, piatti, fischio e ritmi: scalda la curva.", "orientamento": "auto", "v": "038faaee2d2d", "c": "458f6645510a"},
-  {"id": "banco-motori-f1", "titolo": "Banco Motori F1", "categoria": "passatempi", "descrizione": "Fai cantare V8, V10, V12 e V6 turbo.", "orientamento": "auto", "v": "15bdc40634cc", "c": "bfc731df277d"},
+  {"id": "banco-motori-f1", "titolo": "Banco Motori F1", "categoria": "passatempi", "descrizione": "Fai cantare i motori, suonali come un pianoforte e crea la tua suoneria.", "orientamento": "auto", "v": "334da331b262", "c": "b4e8b862e1d9"},
   {"id": "museo-suoni", "titolo": "Museo dei Suoni PC", "categoria": "passatempi", "descrizione": "Modem, floppy e avvii di una volta.", "orientamento": "auto", "v": "7e6cdaf4790c", "c": "fdff490efd56"},
   {"id": "casa-pulita", "titolo": "Casa pulita", "categoria": "passatempi", "descrizione": "Impara a pulire, un gesto alla volta.", "orientamento": "auto", "v": "74ff0ae8f749", "c": "07dfe26cdd71"},
   {"id": "domino", "titolo": "Domino al bar", "categoria": "strategia", "descrizione": "Domino classico contro uno, due o tre amici del bar.", "orientamento": "auto", "v": "f69b3513630b", "c": "ae396bcc5891"},
