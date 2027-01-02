@@ -1,5 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Banco Motori F1</title>
+<meta name="gioco:categoria" content="passatempi">
+<meta name="description" content="Fai cantare i motori, suonali come un pianoforte e crea la tua suoneria.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,6 +101,23 @@ input[type=range]{width:100%;accent-color:var(--amber)}
 .empty{color:var(--mute);font-size:13.5px;margin:0}
 .note{margin:0;font-size:12.5px;color:var(--mute);max-width:65ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* pianoforte */
+.piano{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.piano h2{color:var(--fg);font-size:22px;text-transform:none;letter-spacing:0;margin:0}
+.ktop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pb{background:var(--panel2);border:1px solid #3a444f;border-radius:10px;min-height:48px;padding:8px 14px;font-weight:600;font-size:16px}
+.pb:disabled{opacity:.4}.pb.on{background:var(--amber);color:#14100a;border-color:var(--amber)}.pb.live{background:var(--red);border-color:var(--red);color:#fff}
+.ott{display:flex;align-items:center;gap:8px;font-weight:600}.ott .pb{width:48px;padding:0;font-size:22px}
+.tasti{position:relative;height:210px;display:flex;touch-action:none;user-select:none;-webkit-user-select:none;background:#07090b;border-radius:10px;padding:6px 6px 0;border-top:5px solid var(--red)}
+.tasti .b{flex:1;background:linear-gradient(#dfe3e7,#fff 30%);border:1px solid #8b96a1;border-radius:0 0 9px 9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;color:#3a444f;font-weight:600;font-size:14px;box-shadow:inset 0 -6px 0 #c3cad1}
+.tasti .n{position:absolute;top:6px;height:57%;background:linear-gradient(#2b323a,#0b0e11);border:1px solid #000;border-radius:0 0 7px 7px;z-index:2;box-shadow:0 4px 6px #0009,inset 0 -6px 0 #333c46}
+.tasti .giu.b{background:var(--amber);box-shadow:none}.tasti .giu.n{background:var(--amber);box-shadow:none}
+#rullo{width:100%;height:90px;display:block;background:#07090b;border:1px solid var(--line);border-radius:10px}
+.brani,.azioni{display:flex;gap:8px;flex-wrap:wrap}.azioni .pb{flex:1 1 130px}
+.salva{background:var(--green);color:#04140a;border:0;border-radius:12px;min-height:58px;font-family:var(--display);font-weight:800;font-size:20px;flex:1 1 200px}
+.salva:disabled{opacity:.4}
+#pStato{font-size:15px;min-height:1.5em;color:var(--fg)}
+.piano details{font-size:15px;color:#c3cad1}.piano summary{cursor:pointer;min-height:36px;font-weight:600}
 </style>
 
 <div class="wrap">
@@ -125,6 +144,23 @@ input[type=range]{width:100%;accent-color:var(--amber)}
   <section>
     <h2>Motore</h2>
     <div class="engines" id="engines"></div>
+  </section>
+
+  <section class="piano" aria-label="Pianoforte motore">
+    <div class="ktop"><h2>Suona il motore come un pianoforte</h2><div class="ott"><button type="button" class="pb" id="ottM" aria-label="Ottava più bassa">−</button><span id="ottN"></span><button type="button" class="pb" id="ottP" aria-label="Ottava più alta">+</button></div></div>
+    <div class="tasti" id="tasti"></div>
+    <canvas id="rullo" aria-label="Le note della melodia"></canvas>
+    <div class="azioni"><button type="button" class="pb" id="pRec">Registra melodia</button><button type="button" class="pb" id="pPlay" disabled>Ascolta</button><button type="button" class="pb" id="pUndo" disabled>Togli ultima</button><button type="button" class="pb" id="pClr" disabled>Cancella</button></div>
+    <div><p class="lbl" style="margin:0 0 6px;font-size:13px;letter-spacing:0;text-transform:none">Oppure parti da un brano</p><div class="brani" id="brani"></div></div>
+    <div class="row">
+      <label class="slider"><span class="top2"><span>Velocità melodia</span><output id="pVelO">100%</output></span><input type="range" id="pVel" min="50" max="200" step="5" value="100"></label>
+      <label class="chk"><input type="checkbox" id="pRombo" checked> Sgasata all’inizio</label>
+      <label class="chk"><input type="checkbox" id="pLoop"> Ripeti fino a 30 secondi</label>
+    </div>
+    <div class="azioni"><button type="button" class="salva" id="pSalva" disabled>Salva la suoneria</button><button type="button" class="pb" id="pCond" hidden>Condividi</button></div>
+    <div id="pStato" role="status">Premi Registra melodia e suona, oppure scegli un brano.</div>
+    <audio id="pAudio" controls hidden style="width:100%"></audio>
+    <details><summary>Come impostarla come suoneria</summary><p style="margin:4px 0"><b>Android:</b> Impostazioni, Suoni, Suoneria, poi Aggiungi (o Dal telefono) e scegli il file nella cartella Download.</p><p style="margin:4px 0"><b>iPhone:</b> apri il file con GarageBand, poi Condividi, Suoneria.</p></details>
   </section>
 
   <section class="controls">
@@ -360,10 +396,9 @@ function finishTake(){
   let len=0;recChunks.forEach(c=>len+=c.length);
   if(len<recSR*0.2){$('recStatus').textContent='Registrazione troppo breve.';return;}
   const pcm=new Float32Array(len);let o=0;recChunks.forEach(c=>{pcm.set(c,o);o+=c.length;});recChunks=[];
-  if(!window.lamejs){$('recStatus').textContent='Encoder MP3 non caricato: ricarica la pagina.';return;}
-  const mp3=encodeMp3(pcm,recSR);
+  const conMp3=!!window.lamejs,mp3=conMp3?encodeMp3(pcm,recSR):encodeWav(pcm,recSR);
   const n=takes.length+1,ts=new Date();
-  const fname='F1_'+P.id.toUpperCase()+'_'+String(n).padStart(2,'0')+'_'+ts.toTimeString().slice(0,8).replace(/:/g,'')+'.mp3';
+  const fname='F1_'+P.id.toUpperCase()+'_'+String(n).padStart(2,'0')+'_'+ts.toTimeString().slice(0,8).replace(/:/g,'')+(conMp3?'.mp3':'.wav');
   takes.unshift({name:fname,label:P.name,mp3,dur:len/recSR,url:URL.createObjectURL(mp3)});
   renderTakes();$('recStatus').textContent='Pronto: '+fname;$('recTime').textContent='00:00.0';
  },10);
@@ -375,10 +410,16 @@ function encodeMp3(pcm,sr){
  const e=enc.flush();if(e.length)parts.push(new Uint8Array(e));
  return new Blob(parts,{type:'audio/mpeg'});
 }
+function encodeWav(pcm,sr){
+ const b=new ArrayBuffer(44+pcm.length*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+ w(0,'RIFF');v.setUint32(4,36+pcm.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length*2,true);
+ for(let i=0;i<pcm.length;i++){const s=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(44+i*2,s*32767,true);}
+ return new Blob([b],{type:'audio/wav'});
+}
 function renderTakes(){
  const ol=$('takes');ol.innerHTML='';
  takes.forEach(t=>{const li=document.createElement('li');li.className='take';
-  li.innerHTML='<div class="meta"><b></b><span></span></div><button type="button" class="dl">Scarica MP3</button><audio controls preload="metadata"></audio>';
+  li.innerHTML='<div class="meta"><b></b><span></span></div><button type="button" class="dl">Scarica</button><audio controls preload="metadata"></audio>';
   li.querySelector('b').textContent=t.label;
   li.querySelector('.meta span').textContent=t.name+' · '+fmt(t.dur)+' · '+(t.mp3.size/1024).toFixed(0)+' KB';
   li.querySelector('audio').src=t.url;
@@ -395,7 +436,7 @@ async function download(t){
  if(dlCap){
   try{
    const bytes=new Uint8Array(await t.mp3.arrayBuffer());
-   await dlCap.save({filename:t.name.replace('.mp3','.zip'),data:makeZip(t.name,bytes)});
+   await dlCap.save({filename:t.name.replace(/\.\w+$/,'.zip'),data:makeZip(t.name,bytes)});
    $('recStatus').textContent='Salvato.';
   }catch(e){$('recStatus').textContent=e&&e.code==='declined'?'Salvataggio annullato.':'Salvataggio non disponibile qui: apri la pagina come file .html.';}
   return;
@@ -418,6 +459,74 @@ function makeZip(name,data){
  const end=new DataView(new ArrayBuffer(22));
  end.setUint32(0,0x06054b50,true);end.setUint16(8,1,true);end.setUint16(10,1,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
  return new Blob([lh,nm,data,cd,nm,end],{type:'application/zip'});
+}
+
+/* ---------- pianoforte: ogni nota è il motore ai giri giusti ---------- */
+{
+const Core2=new Function(CORE+';return EngineCore;')(),NOMI=['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const freq=m=>440*Math.pow(2,(m-69)/12);
+const preset2=p=>({...p,jitter:.012,popRate:0,noise:p.noise*.6,cylGain:p.cylGain.map(g=>1+(g-1)*.35)});
+function nota(p,m,dur,sr){ // la frequenza di scoppio è la nota: giri = f*120/cilindri
+ const n=Math.round(dur*sr),c=new Core2(sr),giri=freq(m)*120/p.cyl,o=new Float32Array(n);c.setPreset(preset2(p));c.rpm=giri*.93;c.thr=c.amp=1;c.set(giri,.95,true);
+ for(let i=0;i<n;i+=512){const q=Math.min(512,n-i);c.render(o.subarray(i,i+q),q);}
+ const a=Math.round(.008*sr),z=Math.min(n,Math.round(.07*sr));for(let i=0;i<a&&i<n;i++)o[i]*=i/a;for(let i=0;i<z;i++)o[n-1-i]*=i/z;return o;}
+const cache=new Map();
+function buf(m){const k=P.id+m;if(!cache.has(k)){if(cache.size>70)cache.clear();const d=nota(P,m,3.2,ctx.sampleRate),b=ctx.createBuffer(1,d.length,ctx.sampleRate);b.copyToChannel(d,0);cache.set(k,b);}return cache.get(k);}
+let base=60,note=[],pRec=false,t0=0,attive=new Map(),pronto=null,playing=null,ult=null;
+const pronta=()=>pronto||(pronto=(ctx?Promise.resolve():startAudio()).then(()=>{$('recBtn').disabled=false;}));
+function accendi(m,when,dur){const s=ctx.createBufferSource(),g=ctx.createGain(),t=when||ctx.currentTime;s.buffer=buf(m);g.gain.value=.8;s.connect(g);g.connect(volG);s.start(t);if(dur){g.gain.setValueAtTime(.8,t+Math.max(.02,dur-.05));g.gain.linearRampToValueAtTime(0,t+dur);s.stop(t+dur+.02);}return{s,g};}
+function spegni(v){const t=ctx.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.07);v.s.stop(t+.09);}
+async function giu(id,m){if(attive.has(id))return;const q={m,t:0,v:null,su:false};attive.set(id,q);segna(m,true);await pronta();if(ctx.state!=='running')await ctx.resume();if(q.su)return;q.v=accendi(m);q.t=performance.now();
+ if(pRec){if(!note.length)t0=q.t;q.ev={m,t:(q.t-t0)/1000,d:.2,p:PRESETS.indexOf(P)};note.push(q.ev);aggiorna();}}
+function su(id){const q=attive.get(id);if(!q)return;attive.delete(id);q.su=true;if(![...attive.values()].some(x=>x.m===q.m))segna(q.m,false);if(q.v)spegni(q.v);if(q.ev){q.ev.d=Math.min(3,Math.max(.08,(performance.now()-q.t)/1000));aggiorna();}}
+const segna=(m,on)=>{const e=$('tasti').querySelector(`[data-m="${m}"]`);if(e)e.classList.toggle('giu',on);};
+function tastiera(){ // dieci tasti bianchi: un'ottava e una terza
+ const B=[0,2,4,5,7,9,11,12,14,16],N=[1,3,6,8,10,13,15];
+ $('tasti').innerHTML=B.map(k=>`<div class="b" data-m="${base+k}">${NOMI[k%12]}</div>`).join('')+N.map(k=>{const pr=B.filter(b=>b<k).length;return`<div class="n" data-m="${base+k}" style="left:calc(6px + (100% - 12px)*${pr/10} - 3.1%);width:6.2%"></div>`;}).join('');
+ $('ottN').textContent=base<60?'Bassa':base>60?'Alta':'Media';$('ottM').disabled=base<=48;$('ottP').disabled=base>=72;}
+$('ottM').onclick=()=>{base-=12;tastiera();};$('ottP').onclick=()=>{base+=12;tastiera();};
+const sotto=e=>{const x=document.elementFromPoint(e.clientX,e.clientY);return x&&x.dataset&&x.dataset.m&&x.closest('#tasti')?+x.dataset.m:null;},T=$('tasti');
+T.addEventListener('pointerdown',e=>{e.preventDefault();try{T.setPointerCapture(e.pointerId);}catch(_){}const m=sotto(e);if(m!=null)giu(e.pointerId,m);});
+T.addEventListener('pointermove',e=>{if(!attive.has(e.pointerId))return;const m=sotto(e);if(m!=null&&attive.get(e.pointerId).m!==m){su(e.pointerId);giu(e.pointerId,m);}});
+for(const k of['pointerup','pointercancel'])T.addEventListener(k,e=>su(e.pointerId));T.addEventListener('contextmenu',e=>e.preventDefault());
+const KB='awsedftgyhujkolp';window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.repeat||e.target.matches('input'))return;const i=KB.indexOf(e.key.toLowerCase());if(i>=0)giu('k'+i,base+i);});window.addEventListener('keyup',e=>{const i=KB.indexOf(e.key.toLowerCase());if(i>=0)su('k'+i);});
+window.addEventListener('blur',()=>[...attive.keys()].forEach(su));
+
+/* brani di pubblico dominio: nota e durata in quarti */
+const BR={'Inno alla gioia':[132,'64 1,64 1,65 1,67 1,67 1,65 1,64 1,62 1,60 1,60 1,62 1,64 1,64 1.5,62 .5,62 2,64 1,64 1,65 1,67 1,67 1,65 1,64 1,62 1,60 1,60 1,62 1,64 1,62 1.5,60 .5,60 2'],
+'Fra Martino':[126,'60 1,62 1,64 1,60 1,60 1,62 1,64 1,60 1,64 1,65 1,67 2,64 1,65 1,67 2,67 .5,69 .5,67 .5,65 .5,64 1,60 1,67 .5,69 .5,67 .5,65 .5,64 1,60 1,60 1,55 1,60 2,60 1,55 1,60 2'],
+'Per Elisa':[150,'76 .5,75 .5,76 .5,75 .5,76 .5,71 .5,74 .5,72 .5,69 1.5,60 .5,64 .5,69 .5,71 1.5,64 .5,68 .5,71 .5,72 1.5,64 .5,76 .5,75 .5,76 .5,75 .5,76 .5,71 .5,74 .5,72 .5,69 1.5,60 .5,64 .5,69 .5,71 1.5,64 .5,72 .5,71 .5,69 2'],
+'Marcia trionfale':[112,'67 1.5,72 .5,74 .5,76 .5,72 1,72 1,72 1,74 .5,76 .5,74 .5,72 .5,74 1,67 2,67 1.5,72 .5,74 .5,76 .5,72 1,72 1,76 1,74 .5,72 .5,71 .5,74 .5,72 3'],
+'Cucaracha':[150,'60 .5,60 .5,60 .5,65 1.5,69 1,60 .5,60 .5,60 .5,65 1.5,69 1.5,65 1,65 .5,64 .5,64 .5,62 .5,62 .5,60 2,60 .5,60 .5,60 .5,64 1.5,67 1,60 .5,60 .5,60 .5,64 1.5,67 1.5,72 1,74 .5,72 .5,70 .5,69 .5,67 .5,65 2']};
+for(const n in BR){const b=document.createElement('button');b.type='button';b.className='pb';b.textContent=n;b.onclick=()=>{fermaRec();const q=60/BR[n][0];let t=0;note=BR[n][1].split(',').map(x=>{const[m,d]=x.split(' ').map(Number),e={m,t,d:d*q*.9,p:PRESETS.indexOf(P)};t+=d*q;return e;});aggiorna();ascolta();};$('brani').append(b);}
+
+function aggiorna(){const v=!note.length;['pPlay','pUndo','pClr','pSalva'].forEach(i=>$(i).disabled=v);ult=null;$('pAudio').hidden=true;$('pCond').hidden=true;if(!pRec)$('pStato').textContent=v?'Premi Registra melodia e suona, oppure scegli un brano.':`${note.length} note, ${durata().toFixed(1).replace('.',',')} secondi. Motore: ${P.name}.`;rullo();}
+const vel=()=>$('pVel').value/100,fineM=()=>note.reduce((a,n)=>Math.max(a,n.t+n.d),0)/vel(),durata=()=>$('pLoop').checked?30:Math.min(30,fineM()+($('pRombo').checked?1.7:0));
+function rullo(pos){const c=$('rullo'),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);if(!note.length)return;const ms=note.map(n=>n.m),a=Math.min(...ms)-1,b=Math.max(...ms)+1,T=Math.max(3,fineM()*vel()),ry=Math.min(12,(h-10)/(b-a+1));for(const n of note){g.fillStyle=['#ffb21e','#ff5a4d','#5b93ff','#2fd36f'][n.p];g.beginPath();g.roundRect(6+n.t/T*(w-12),h-8-(n.m-a+.5)/(b-a+1)*(h-14),Math.max(4,n.d/T*(w-12)-1),ry*.8,3);g.fill();}if(pos!=null){g.fillStyle='#fff';g.fillRect(6+Math.min(1,pos*vel()/T)*(w-12),0,2,h);}}
+function fermaRec(){if(!pRec)return;pRec=false;[...attive.keys()].forEach(su);$('pRec').textContent='Registra melodia';$('pRec').classList.remove('live');aggiorna();}
+$('pRec').onclick=()=>{stopP();if(pRec){fermaRec();return;}note=[];aggiorna();pRec=true;$('pRec').textContent='Ferma';$('pRec').classList.add('live');$('pStato').textContent='Suona pure: si comincia dalla prima nota. Puoi cambiare motore mentre registri.';pronta();};
+$('pUndo').onclick=()=>{note.pop();aggiorna();};$('pClr').onclick=()=>{stopP();note=[];aggiorna();};
+$('pVel').oninput=()=>{$('pVelO').textContent=$('pVel').value+'%';aggiorna();};$('pRombo').onchange=$('pLoop').onchange=aggiorna;
+
+/* mescola tutto in un solo brano */
+function componi(sr){
+ const D=durata(),N=Math.ceil((D+.1)*sr),o=new Float32Array(N),k=vel(),ini=$('pRombo').checked?1.7:0,mix=(d,t,g)=>{const a=Math.round(t*sr);for(let i=0;i<d.length&&a+i<N;i++)o[a+i]+=d[i]*g;};
+ if(ini){const c=new Core2(sr),n=Math.round(1.6*sr),d=new Float32Array(n);c.setPreset(P);c.rpm=P.idle;c.amp=.6;for(let i=0;i<n;i+=256){const t=i/sr,su=t<.5||t>.72&&t<1.25;c.set(su?P.redline*.97:P.idle*1.5,su?1:0,true);c.rpm+=((su?P.redline*.97:P.idle*1.4)-c.rpm)*(su?.018:.022);const giri=c.rpm;c.tRpm=giri;c.render(d.subarray(i,Math.min(n,i+256)),Math.min(256,n-i));}for(let i=0;i<sr*.12;i++)d[n-1-i]*=i/(sr*.12);mix(d,0,.75);}
+ const c2=new Map(),giro=Math.max(.5,fineM()+.35);for(let b=ini;b<D-.05;b+=giro){for(const n of note){const t=b+n.t/k,d=n.d/k;if(t>=D)continue;const q=n.p+'|'+n.m+'|'+d.toFixed(3);if(!c2.has(q))c2.set(q,nota(PRESETS[n.p],n.m,d,sr));mix(c2.get(q),t,.8);}if(!$('pLoop').checked)break;}
+ let p=0;for(const x of o)p=Math.max(p,Math.abs(x));const g=.96/(p||1),z=Math.round(.25*sr);for(let i=0;i<N;i++)o[i]*=g*Math.min(1,(N-i)/z);return o;}
+function stopP(){if(!playing)return;try{playing.s.stop();}catch(e){}cancelAnimationFrame(playing.raf);playing=null;$('pPlay').textContent='Ascolta';$('pPlay').classList.remove('on');rullo();}
+async function ascolta(){stopP();await pronta();if(ctx.state!=='running')await ctx.resume();const d=componi(ctx.sampleRate),b=ctx.createBuffer(1,d.length,ctx.sampleRate);b.copyToChannel(d,0);const s=ctx.createBufferSource();s.buffer=b;s.connect(volG);s.start();const q=playing={s,t:ctx.currentTime},ini=$('pRombo').checked?1.7:0,giro=Math.max(.5,fineM()+.35);s.onended=()=>{if(playing===q)stopP();};$('pPlay').textContent='Ferma';$('pPlay').classList.add('on');const f=()=>{if(playing!==q)return;const t=ctx.currentTime-q.t-ini;rullo(t<0?0:t%giro);q.raf=requestAnimationFrame(f);};f();}
+$('pPlay').onclick=()=>playing?stopP():(fermaRec(),ascolta());
+
+$('pSalva').onclick=()=>{fermaRec();$('pStato').textContent='Preparo la suoneria…';setTimeout(async()=>{
+ const sr=44100,d=componi(sr),m=!!window.lamejs,blob=m?encodeMp3(d,sr):encodeWav(d,sr),name='Suoneria_F1_'+P.id.toUpperCase()+'_'+new Date().toTimeString().slice(0,5).replace(':','')+(m?'.mp3':'.wav');
+ if(ult)URL.revokeObjectURL(ult.url);ult={name,mp3:blob,url:URL.createObjectURL(blob),dur:d.length/sr};$('pAudio').src=ult.url;$('pAudio').hidden=false;
+ const file=new File([blob],name,{type:blob.type});let c=false;try{c=!!navigator.canShare&&navigator.canShare({files:[file]});}catch(e){}$('pCond').hidden=!c;$('pCond').onclick=()=>navigator.share({files:[file],title:'Suoneria F1'}).catch(()=>{});
+ await download(ult);$('pStato').textContent=window.Contenitore?'Suoneria pronta. Se dall’app il file non arriva nei Download, apri il gioco nel browser: pizzettone.github.io/sala-giochi/#banco-motori-f1':`Salvata nei Download: ${name}`;
+},30);};
+tastiera();rullo();addEventListener('resize',()=>rullo());
+window.banco={nota,componi,PRESETS,get note(){return note;},get ult(){return ult;},freq};
+window.onIndietro=()=>{if(playing||pRec){stopP();fermaRec();return true;}return false;};
 }
 </script>
 
