@@ -14,7 +14,7 @@
   {"id": "ruota-di-lettere", "titolo": "Ruota di lettere", "categoria": "puzzle", "descrizione": "Unisci le lettere e completa lo schema.", "orientamento": "auto", "v": "eb85cfdbc131", "c": "9895e389ba3d"},
   {"id": "tris", "titolo": "Tris", "categoria": "puzzle", "descrizione": "Batti un avversario dopo l'altro: pezzi che spariscono, Quattro in fila, Super Tris e mosse speciali.", "orientamento": "auto", "v": "3c7dda8ffada", "c": "6ddc79965960"},
   {"id": "collega-citta", "titolo": "CollegaCittà", "categoria": "strategia", "descrizione": "Strade, ponti e ferrovie con un budget da rispettare.", "orientamento": "verticale", "v": "ad61119a916f", "c": "09bd72ef477e"},
-  {"id": "rete-ferroviaria", "titolo": "Rete Ferroviaria 3D", "categoria": "strategia", "descrizione": "Posa i binari e fai viaggiare i treni.", "orientamento": "auto", "v": "e4ff2c3db907", "c": "8c2b8cbd7853"},
+  {"id": "rete-ferroviaria", "titolo": "Rete Ferroviaria 3D", "categoria": "strategia", "descrizione": "Montagne, fiume, ponti e gallerie: posa i binari e sali in cabina.", "orientamento": "auto", "v": "8942330ca842", "c": "1f18ec238da5"},
   {"id": "nascondino", "titolo": "Nascondino dietro le macchine", "categoria": "avventura", "descrizione": "Raggiungi la tana senza farti vedere.", "orientamento": "auto", "v": "e10c3db869c9", "c": "e7d4c8a5541d"},
   {"id": "scimmietta-3d", "titolo": "La mia Scimmietta 3D", "categoria": "passatempi", "descrizione": "Adottala, nutrila e falla crescere.", "orientamento": "auto", "v": "09ad8edc3aba", "c": "cdd168919c56"},
   {"id": "caccia-chiodini", "titolo": "Caccia ai Chiodini", "categoria": "passatempi", "descrizione": "Raccogli i funghi buoni, evita gli altri.", "orientamento": "auto", "v": "b6d54b2d7eac", "c": "2a104a6418c1"},

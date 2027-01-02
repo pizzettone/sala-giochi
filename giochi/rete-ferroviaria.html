@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Rete Ferroviaria 3D</title>
+<meta name="gioco:categoria" content="strategia">
+<meta name="description" content="Montagne, fiume, ponti e gallerie: posa i binari e sali in cabina.">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #8fc7e8; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d2a1d; }
@@ -25,6 +27,12 @@
   #banner p { margin: 0 0 14px; }
   #banner button { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; margin: 3px; cursor: pointer; background: #eee; }
   #banner button.primary { background: #b3261e; color: #fff; }
+  #rot { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
+  #rot button { width: 50px; height: 50px; border: 0; border-radius: 14px; background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; display: grid; place-items: center; touch-action: none; }
+  #rot svg { width: 26px; height: 26px; fill: none; stroke: #1d2a1d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  body.treno #rot, body.treno #bCity, body.treno #bNew, body.treno #bCancel { display: none; }
+  #bar button { min-height: 46px; }
+  @media (max-width: 600px) { #hint { bottom: 142px; width: max-content; max-width: 76vw; } body.treno #hint { bottom: 84px; } #bar button { padding: 11px; } }
 </style>
 </head>
 <body>
@@ -37,11 +45,12 @@
 <div id="hint">Tocca una città per iniziare un binario</div>
 <div id="bar">
   <button id="bCancel">↩︎ Annulla</button>
-  <button id="bView">🎥 Vista</button>
+  <button id="bView">🎥 Vista: panorama</button>
   <button id="bSpeed">⏩ 1x</button>
   <button id="bCity" class="ok">＋ Città</button>
   <button id="bNew">🗺️ Nuova mappa</button>
 </div>
+<div id="rot"><button id="rL" aria-label="Ruota a sinistra"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.500 11A8 8 0 1112 20"/></svg></button><button id="rR" aria-label="Ruota a destra"><svg viewBox="0 0 24 24"><path d="M20 5v6h-6M19.500 11A8 8 0 1012 20"/></svg></button><button id="rU" aria-label="Più dall’alto"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button id="rD" aria-label="Più radente"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
 <div id="banner">
   <h2>🎉 Rete completa!</h2>
   <p>Tutte le città sono collegate. Aggiungine altre e continua a costruire.</p>
@@ -74,21 +83,22 @@ document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fc7e8);
-scene.fog = new THREE.Fog(0x8fc7e8, 320, 620);
+scene.fog = new THREE.Fog(0x8fc7e8, 420, 980);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 1, 1500);
-const cam = { target: new THREE.Vector3(0, 0, 0), dist: 260, pitch: THREE.MathUtils.degToRad(72) };
-const PITCHES = [72, 89, 50];
-let pitchIdx = 0;
+const cam = { target: new THREE.Vector3(0, 0, 0), dist: 260, pitch: 0.72, yaw: 0.5, mode: 0, train: null };
+const VISTE = ['panorama', 'segui treno', 'cabina'];
 function updateCamera() {
-  cam.dist = THREE.MathUtils.clamp(cam.dist, 40, 520);
-  cam.target.x = THREE.MathUtils.clamp(cam.target.x, -HALF - 40, HALF + 40);
-  cam.target.z = THREE.MathUtils.clamp(cam.target.z, -HALF - 40, HALF + 40);
-  camera.position.set(cam.target.x, cam.target.y + cam.dist * Math.sin(cam.pitch), cam.target.z + cam.dist * Math.cos(cam.pitch));
+  cam.dist = THREE.MathUtils.clamp(cam.dist, 40, 560); cam.pitch = THREE.MathUtils.clamp(cam.pitch, 0.22, 1.5);
+  cam.target.x = THREE.MathUtils.clamp(cam.target.x, -HALF - 30, HALF + 30);
+  cam.target.z = THREE.MathUtils.clamp(cam.target.z, -HALF - 30, HALF + 30); cam.target.y = 0;
+  const c = Math.cos(cam.pitch) * cam.dist;
+  camera.position.set(cam.target.x + Math.sin(cam.yaw) * c, cam.dist * Math.sin(cam.pitch), cam.target.z + Math.cos(cam.yaw) * c);
+  camera.position.y = Math.max(camera.position.y, heightAt(camera.position.x, camera.position.z) + 6);
   camera.lookAt(cam.target);
 }
 
-scene.add(new THREE.HemisphereLight(0xdff2ff, 0x5a7d3a, 0.75));
+const hemi = new THREE.HemisphereLight(0xdff2ff, 0x5a7d3a, 0.62); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3dd, 0.85);
 sun.position.set(-120, 220, 90);
 sun.castShadow = true;
@@ -97,36 +107,73 @@ Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 200, bottom: -20
 sun.shadow.bias = -0.0008;
 scene.add(sun);
 
-// terreno con variazioni di colore
-let ground;
-function makeGround() {
-  const g = new THREE.PlaneGeometry(HALF * 2 + 120, HALF * 2 + 120, 70, 70);
-  g.rotateX(-Math.PI / 2);
-  const cols = [], c = new THREE.Color(), pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i);
-    const n = Math.sin(x * 0.04) * Math.cos(z * 0.05) * 0.5 + Math.sin(x * 0.013 + z * 0.021) * 0.5 + (Math.random() - 0.5) * 0.25;
-    c.setHSL(0.27 + n * 0.03, 0.45 + n * 0.08, 0.42 + n * 0.06);
-    const edge = Math.max(Math.abs(x), Math.abs(z)) > HALF + 20;
-    if (edge) c.lerp(new THREE.Color(0x6f9a4a), 0.6);
-    cols.push(c.r, c.g, c.b);
-  }
-  g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-  ground = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
-  ground.receiveShadow = true;
-  scene.add(ground);
+// ---------- rilievo: colline, monti, fiume ----------
+const SIDE = HALF * 2 + 150, SEG = 190, CELL = SIDE / SEG, WATER = -1.4;
+let ph = [], peaks = [], ground = null, baseH = new Float32Array((SEG + 1) ** 2);
+const sm = (a, b, x) => { x = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+function newRelief() {
+  ph = Array.from({ length: 12 }, () => Math.random() * 6.28);
+  peaks = []; for (let i = 0; i < 60 && peaks.length < 4; i++) { const x = (Math.random() * 2 - 1) * (HALF - 35), z = (Math.random() * 2 - 1) * (HALF - 35); if (Math.abs(z - river(x)) > 44 && peaks.every(p => Math.hypot(p.x - x, p.z - z) > 80)) peaks.push({ x, z, h: 24 + Math.random() * 14, r: 24 + Math.random() * 12 }); }
 }
-makeGround();
+const river = x => Math.sin(x * 0.017 + ph[0]) * 42 + Math.sin(x * 0.041 + ph[1]) * 11 + (ph[2] - 3.14) * 12;
+function rawH(x, z) {
+  let h = 4.5 + Math.sin(x * 0.034 + ph[3]) * Math.cos(z * 0.031 + ph[4]) * 4.5 + Math.sin(x * 0.071 + z * 0.05 + ph[5]) * 1.8 + Math.sin(z * 0.09 - x * 0.03 + ph[6]) * 1.1;
+  for (const p of peaks) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r * 2.4) h += p.h * Math.exp(-((d / p.r) ** 2) * 1.5) * (1 + .13 * Math.sin(x * .33 + ph[7]) * Math.cos(z * .29 + ph[8])); }
+  const e = Math.max(Math.abs(x), Math.abs(z)); h += sm(HALF + 8, HALF + 62, e) * (34 + Math.sin(x * .05 + ph[9]) * 13 + Math.sin(z * .06 + ph[10]) * 13 + Math.sin((x + z) * .19) * 4);
+  const d = Math.abs(z - river(x)); h = h * sm(5, 30, d) - 4.6 * (1 - sm(4, 13, d));
+  return h;
+}
+function heightAt(x, z) {
+  let h = rawH(x, z);
+  if (typeof cities !== 'undefined') for (const c of cities) { const d = Math.hypot(c.pos.x - x, c.pos.z - z); if (d < 34) h += (c.pos.y - h) * (1 - sm(19, 34, d)); }
+  return h;
+}
+const cRock = new THREE.Color(0x8a8378), cSnow = new THREE.Color(0xf7fbff), cSand = new THREE.Color(0xd9c68f), cBal = new THREE.Color(0x8f8a6a);
+function makeGround() {
+  if (ground) { scene.remove(ground); ground.geometry.dispose(); }
+  const g = new THREE.PlaneGeometry(SIDE, SIDE, SEG, SEG); g.rotateX(-Math.PI / 2);
+  g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array((SEG + 1) ** 2 * 3), 3));
+  ground = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  ground.receiveShadow = ground.castShadow = true; scene.add(ground);
+}
+// ricalcola il terreno: rilievo, piane delle città, trincee e rilevati dei binari
+function shapeGround() {
+  const pos = ground.geometry.attributes.position, col = ground.geometry.attributes.color, c = new THREE.Color(), n = SEG + 1;
+  const w = new Float32Array(n * n), want = new Float32Array(n * n);
+  for (const t of tracks) for (let q = 0; q < t.samples.length; q += 2) {
+    const a = t.samples[q]; if (a.kind === 'tunnel') continue;
+    const ix = Math.round((a.p.x + SIDE / 2) / CELL), iz = Math.round((a.p.z + SIDE / 2) / CELL);
+    for (let j = iz - 4; j <= iz + 4; j++) for (let i = ix - 4; i <= ix + 4; i++) { if (i < 0 || j < 0 || i >= n || j >= n) continue;
+      const k = j * n + i, d = Math.hypot(pos.getX(k) - a.p.x, pos.getZ(k) - a.p.z), ww = 1 - sm(3.6, 9, d);
+      if (ww > w[k]) { w[k] = ww; want[k] = a.kind === 'ponte' ? 1e3 : a.p.y - 0.35; } }
+  }
+  for (let k = 0; k < n * n; k++) {
+    const x = pos.getX(k), z = pos.getZ(k); let h = heightAt(x, z);
+    if (w[k] > 0) { if (want[k] > 999) { const lim = WATER; h = h; } else h += (want[k] - h) * w[k]; }
+    pos.setY(k, h);
+    const v = Math.sin(x * .9) * Math.sin(z * 1.1) * .5 + Math.sin(x * .05 + z * .03) * .5;
+    c.setHSL(.26 + v * .018, .46, .40 + v * .035 + h * .002);
+    if (h < .6) c.lerp(cSand, 1 - sm(-.6, .6, h)); const hh = h + v * 2.5; c.lerp(cRock, sm(13, 20, hh)); c.lerp(cSnow, sm(25, 30, hh));
+    col.setXYZ(k, c.r, c.g, c.b);
+  }
+  pos.needsUpdate = col.needsUpdate = true; ground.geometry.computeVertexNormals(); ground.geometry.computeBoundingSphere();
+}
+const water = new THREE.Mesh(new THREE.PlaneGeometry(SIDE, SIDE), new THREE.MeshPhongMaterial({ color: 0x3f9ac4, shininess: 26, specular: 0x1c2c36, transparent: true, opacity: .9 }));
+water.rotation.x = -Math.PI / 2; water.position.y = WATER; water.receiveShadow = true; scene.add(water);
 
 // ---------- stato del mondo ----------
-let world; // contenitore di tutto ciò che si rigenera
-let cities = [], tracks = [], trains = [], trees = null, treeData = [];
+var world; // contenitore di tutto ciò che si rigenera
+var cities = [], tracks = [], trains = [], trees = null, treeData = [];
 let trips = 0, speedMul = 1, completeShown = false;
 const usedNames = new Set();
 
 const matCache = {};
 function mat(color) { return matCache[color] || (matCache[color] = new THREE.MeshLambertMaterial({ color })); }
 
+const winMats = [0xf2e6d0, 0xe0c9a6, 0xe6b8a2, 0xc5d1d8, 0xf5d9a8].map(col => {
+  const mk = em => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = em ? '#000' : '#' + col.toString(16).padStart(6, '0'); g.fillRect(0, 0, 64, 64); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { g.fillStyle = em ? ((x * 7 + y * 5 + col) % 4 ? '#ffd277' : '#000') : '#4b6478'; g.fillRect(7 + x * 19, 8 + y * 19, 11, 11); } return new THREE.CanvasTexture(c); };
+  return new THREE.MeshLambertMaterial({ map: mk(false), emissiveMap: mk(true), emissive: 0xffffff, emissiveIntensity: 0 });
+});
 function makeLabel(text) {
   const cv = document.createElement("canvas");
   cv.width = 512; cv.height = 128;
@@ -157,7 +204,8 @@ function findCitySpot() {
   for (let tries = 0; tries < 400; tries++) {
     const x = (Math.random() * 2 - 1) * (HALF - 15), z = (Math.random() * 2 - 1) * (HALF - 15);
     const minD = tries < 300 ? 48 : 30;
-    if (cities.every(c => Math.hypot(c.pos.x - x, c.pos.z - z) > minD)) return new THREE.Vector3(x, 0, z);
+    const h = rawH(x, z); if (h > 10 || Math.abs(z - river(x)) < 27 || peaks.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 14)) continue;
+    if (cities.every(c => Math.hypot(c.pos.x - x, c.pos.z - z) > minD)) return new THREE.Vector3(x, Math.max(1.4, h), z);
   }
   return null;
 }
@@ -184,10 +232,11 @@ function addCity(pos) {
     const w = 2.2 + Math.random() * 2.6, d = 2.2 + Math.random() * 2.6;
     const h = 1.8 + Math.random() * (r < 12 ? 6 : 3);
     const b = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(palette[i % palette.length]));
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), winMats[(i + cities.length) % winMats.length]);
     body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true; b.add(body);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, 0.35, d + 0.2), mat(roofs[i % roofs.length]));
-    top.position.y = h + 0.17; top.castShadow = true; b.add(top);
+    const alto = h > 5, top = new THREE.Mesh(alto ? new THREE.BoxGeometry(w + 0.2, 0.35, d + 0.2) : new THREE.ConeGeometry(Math.max(w, d) * .78, 1.5, 4), mat(roofs[i % roofs.length]));
+    if (!alto) { top.rotation.y = Math.PI / 4; top.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d)); }
+    top.position.y = h + (alto ? 0.17 : 0.74); top.castShadow = true; b.add(top);
     b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
     b.rotation.y = Math.random() * Math.PI;
     b.userData.hide = 0;
@@ -207,7 +256,7 @@ function addCity(pos) {
   const city = { name, pos: pos.clone(), group, ring, hit, buildings, id: cities.length, pulse: 0 };
   hit.userData.city = city;
   cities.push(city);
-  hideNearTracks();
+  shapeGround(); hideNearTracks();
   refreshTrees();
   updateStats();
   return city;
@@ -216,8 +265,9 @@ function addCity(pos) {
 // alberi (instanced)
 function makeTrees() {
   treeData = [];
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 1100; i++) {
     const x = (Math.random() * 2 - 1) * (HALF + 40), z = (Math.random() * 2 - 1) * (HALF + 40);
+    const h = rawH(x, z); if (h < .6 || h > 17 + Math.random() * 6) continue;
     treeData.push({ x, z, s: 0.7 + Math.random() * 0.8, hide: 0 });
   }
   const crown = new THREE.ConeGeometry(1.8, 4.5, 7); crown.translate(0, 4.2, 0);
@@ -236,7 +286,7 @@ function refreshTrees() {
   treeData.forEach((t, i) => {
     const nearCity = cities.some(c => Math.hypot(c.pos.x - t.x, c.pos.z - t.z) < 20);
     const sc = (t.hide > 0 || nearCity) ? 0.0001 : t.s;
-    m.compose(p.set(t.x, 0, t.z), q, s.set(sc, sc, sc));
+    m.compose(p.set(t.x, heightAt(t.x, t.z) - .2, t.z), q, s.set(sc, sc, sc));
     trees.crown.setMatrixAt(i, m); trees.trunk.setMatrixAt(i, m);
   });
   trees.crown.instanceMatrix.needsUpdate = true; trees.trunk.instanceMatrix.needsUpdate = true;
@@ -257,7 +307,7 @@ function ribbon(samples, offset, width, y, color) {
   const pos = [], idx = [];
   samples.forEach((s, i) => {
     const c = s.p.clone().addScaledVector(s.n, offset);
-    pos.push(c.x + s.n.x * width / 2, y, c.z + s.n.z * width / 2, c.x - s.n.x * width / 2, y, c.z - s.n.z * width / 2);
+    pos.push(c.x + s.n.x * width / 2, s.p.y + y, c.z + s.n.z * width / 2, c.x - s.n.x * width / 2, s.p.y + y, c.z - s.n.z * width / 2);
     if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   });
   const g = new THREE.BufferGeometry();
@@ -268,12 +318,43 @@ function ribbon(samples, offset, width, y, color) {
   return m;
 }
 
+// profilo altimetrico dolce: dove il monte è alto si fa una galleria, dove manca il suolo un ponte
+function profile(sa, ya, yb) {
+  const n = sa.length, t = sa.map(q => heightAt(q.p.x, q.p.z)); let y = t.map(h => Math.min(Math.max(h, WATER + 4), 15));
+  for (let k = 0; k < 4; k++) { const R = 22, o = y.slice(), pre = [0]; for (const v of o) pre.push(pre[pre.length - 1] + v); for (let i = 0; i < n; i++) { const a = Math.max(0, i - R), b = Math.min(n - 1, i + R); y[i] = (pre[b + 1] - pre[a]) / (b - a + 1); } }
+  sa.forEach((q, i) => { const e = Math.min(i, n - 1 - i) * .6, k = 1 - sm(6, 26, e); q.p.y = y[i] + ((i < n / 2 ? ya : yb) - y[i]) * k; const d = t[i] - q.p.y; q.kind = d > 5.5 ? 'tunnel' : d < -2.6 || t[i] < WATER + 1 ? 'ponte' : ''; });
+  for (let i = 1, s0 = 0; i <= n; i++) if (i === n || sa[i].kind !== sa[s0].kind) { if (sa[s0].kind === 'tunnel' && i - s0 < 12) for (let j = s0; j < i; j++) sa[j].kind = ''; s0 = i; }
+}
+function trackY(t, u) { const f = THREE.MathUtils.clamp(u, 0, 1) * (t.samples.length - 1), i = Math.min(t.samples.length - 2, Math.floor(f)), k = f - i; return t.samples[i].p.y * (1 - k) + t.samples[i + 1].p.y * k; }
+function opere(sa, group) {
+  const pietra = mat(0xa79c8a), scuro = new THREE.MeshLambertMaterial({ color: 0x1b1a1d, side: THREE.DoubleSide }), ferro = mat(0xb5432f);
+  const metti = (m, q, dy = 0) => { m.position.set(q.p.x, q.p.y + dy, q.p.z); m.rotation.y = Math.atan2(q.t.x, q.t.z); m.castShadow = m.receiveShadow = true; group.add(m); return m; };
+  for (let i = 0; i < sa.length;) {
+    let j = i; while (j < sa.length && sa[j].kind === sa[i].kind) j++;
+    const seg = sa.slice(i, j), k = sa[i].kind;
+    if (k === 'ponte') {
+      group.add(ribbon(seg, 0, 4.4, -0.32, 0x8d8273)); 
+      for (const o of [2.1, -2.1]) { const pos = [], idx = []; seg.forEach((q, h) => { const x = q.p.x + q.n.x * o, z = q.p.z + q.n.z * o; pos.push(x, q.p.y - .9, z, x, q.p.y + .55, z); if (h) { const a = (h - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xb5432f, side: THREE.DoubleSide })); m.castShadow = true; group.add(m); }
+      for (let h = 8; h < seg.length - 5; h += 15) { const q = seg[h], y0 = Math.min(heightAt(q.p.x, q.p.z), WATER) - 2, H = q.p.y - y0; metti(new THREE.Mesh(new THREE.BoxGeometry(3.4, H, 1.5), pietra), q, -H / 2 - .3); for (const o of [2.1, -2.1]) { const a = metti(new THREE.Mesh(new THREE.TorusGeometry(4.3, .2, 6, 14, Math.PI), ferro), q, .4); a.rotation.y += Math.PI / 2; a.position.x += q.n.x * o; a.position.z += q.n.z * o; } }
+    }
+    if (k === 'tunnel') {
+      const pos = [], idx = [], A = 9; seg.forEach((q, h) => { for (let a = 0; a < A; a++) { const an = a / (A - 1) * Math.PI, ox = Math.cos(an) * 2.7, oy = Math.sin(an) * 4.5; pos.push(q.p.x + q.n.x * ox, q.p.y + oy, q.p.z + q.n.z * ox); if (h && a) { const c = h * A + a; idx.push(c, c - 1, c - A, c - 1, c - A - 1, c - A); } } });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); group.add(new THREE.Mesh(g, scuro));
+      for (const q of [seg[0], seg[seg.length - 1]]) {
+        const sh = new THREE.Shape(); sh.moveTo(-5.2, -1); sh.lineTo(-5.2, 6.6); sh.lineTo(-3.5, 7.6); sh.lineTo(3.5, 7.6); sh.lineTo(5.2, 6.6); sh.lineTo(5.2, -1); sh.lineTo(2.6, -1); sh.lineTo(2.6, 2); sh.absarc(0, 2, 2.6, 0, Math.PI, false); sh.lineTo(-2.6, -1);
+        const e = new THREE.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: false }); e.translate(0, 0, -1.2); metti(new THREE.Mesh(e, pietra), q);
+      }
+    }
+    i = j;
+  }
+}
+
 function buildTrack(a, b, waypoints) {
-  const pts = [a.pos.clone(), ...waypoints.map(w => w.clone()), b.pos.clone()];
+  const flat = v => new THREE.Vector3(v.x, 0, v.z), pts = [flat(a.pos), ...waypoints.map(flat), flat(b.pos)];
   const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
   const L = curve.getLength();
-  const samples = sampleCurve(curve, 0.6);
-  const group = new THREE.Group();
+  const samples = sampleCurve(curve, 0.6); profile(samples, a.pos.y + .1, b.pos.y + .1);
+  const group = new THREE.Group(); opere(samples, group); const yAt = u => trackY({ samples }, u);
   group.add(ribbon(samples, 0, 3.6, 0.06, 0x9e9384));      // massicciata
   group.add(ribbon(samples, 0.75, 0.24, 0.42, 0x5d5f63));  // rotaia sx
   group.add(ribbon(samples, -0.75, 0.24, 0.42, 0x5d5f63)); // rotaia dx
@@ -283,7 +364,7 @@ function buildTrack(a, b, waypoints) {
   for (let i = 0; i < nSleep; i++) {
     const u = (i + 0.5) / nSleep, p = curve.getPointAt(u), t = curve.getTangentAt(u);
     q.setFromAxisAngle(up, Math.atan2(t.x, t.z));
-    m.compose(new THREE.Vector3(p.x, 0.2, p.z), q, sc);
+    m.compose(new THREE.Vector3(p.x, yAt(u) + 0.2, p.z), q, sc);
     sleepers.setMatrixAt(i, m);
   }
   sleepers.receiveShadow = true;
@@ -291,7 +372,7 @@ function buildTrack(a, b, waypoints) {
   world.add(group);
 
   const track = { a, b, curve, L, samples, group, hidden: [] };
-  tracks.push(track);
+  tracks.push(track); shapeGround();
   clearAround(track);
   track.train = makeTrain(track);
   checkNetwork();
@@ -302,7 +383,7 @@ function buildTrack(a, b, waypoints) {
 // sgombera edifici e alberi sul percorso
 function clearAround(track) {
   const s = track.samples;
-  const near = (x, z, r) => s.some(p => Math.abs(p.p.x - x) < r && Math.abs(p.p.z - z) < r && Math.hypot(p.p.x - x, p.p.z - z) < r);
+  const near = (x, z, r) => s.some(p => p.kind !== 'tunnel' && Math.abs(p.p.x - x) < r && Math.abs(p.p.z - z) < r && Math.hypot(p.p.x - x, p.p.z - z) < r);
   cities.forEach(c => c.buildings.forEach(b => {
     const wp = b.getWorldPosition(new THREE.Vector3());
     if (near(wp.x, wp.z, 3.6)) { b.userData.hide++; b.visible = false; track.hidden.push(b); }
@@ -321,12 +402,14 @@ function removeTrack(track) {
   });
   refreshTrees();
   if (track.train) { world.remove(track.train.group); trains.splice(trains.indexOf(track.train), 1); }
-  tracks.splice(tracks.indexOf(track), 1);
+  tracks.splice(tracks.indexOf(track), 1); shapeGround(); if (cam.train === track.train) vista(0);
   checkNetwork(); updateStats();
 }
 
 // ---------- treni ----------
 let colorIdx = 0;
+const ruotaG = new THREE.CylinderGeometry(.42, .42, .22, 12); ruotaG.rotateZ(Math.PI / 2);
+function ruote(g) { for (const z of [-1.4, -.5, .5, 1.4]) for (const x of [-.78, .78]) { const w = new THREE.Mesh(ruotaG, mat(0x2b2b30)); w.position.set(x, .45, z); g.add(w); } }
 function makeLoco(color) {
   const g = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.7, 4.2), mat(color));
@@ -340,6 +423,8 @@ function makeLoco(color) {
   const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 0.8, 8), mat(0x212121));
   stack.position.set(0, 2.8, 1.2); g.add(stack);
   g.userData.stack = stack;
+  ruote(g); for (const x of [-.65, .65]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff3b8 })); l.position.set(x, 1.1, 2.52); g.add(l); }
+  const st = new THREE.Mesh(new THREE.BoxGeometry(2.14, .22, 4.22), mat(0xfafafa)); st.position.y = 1.05; g.add(st); const fl = new THREE.Mesh(new THREE.BoxGeometry(2.14, .45, 2.4), mat(0x1a237e)); fl.position.set(0, 1.85, -.3); g.add(fl);
   return g;
 }
 function makeWagon(color) {
@@ -351,7 +436,7 @@ function makeWagon(color) {
   const win = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.4, 3.4), mat(0x37474f));
   win.position.y = 1.7; g.add(win);
   const roof = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 4.15), mat(0x90a4ae));
-  roof.position.y = 2.2; g.add(roof);
+  roof.position.y = 2.2; g.add(roof); ruote(g);
   return g;
 }
 function makeTrain(track) {
@@ -378,8 +463,9 @@ function placeTrain(tr) {
     const d = THREE.MathUtils.clamp(tr.p + tr.spacing / 2 + i * tr.spacing, 0, L);
     const u = d / L;
     const p = curve.getPointAt(u), t = curve.getTangentAt(u);
-    car.position.set(p.x, 0.35, p.z);
-    car.rotation.y = Math.atan2(t.x, t.z) + (car.userData.flip ? Math.PI : 0);
+    const e = 1.6 / L, y = trackY(tr.track, u), dy = (trackY(tr.track, u + e) - trackY(tr.track, u - e)) / 3.2;
+    car.position.set(p.x, y + 0.42, p.z); car.rotation.order = 'YXZ';
+    car.rotation.y = Math.atan2(t.x, t.z) + (car.userData.flip ? Math.PI : 0); car.rotation.x = Math.atan(dy) * (car.userData.flip ? 1 : -1);
   });
 }
 function updateTrain(tr, dt) {
@@ -479,15 +565,15 @@ function refreshPreview() {
   build.markers.forEach(m => scene.remove(m)); build.markers = [];
   if (!build.start) return;
   const pts = [build.start.pos.clone(), ...build.waypoints.map(w => w.clone())];
-  if (build.cursor && build.cursor.distanceTo(pts[pts.length - 1]) > 1) pts.push(build.cursor.clone());
+  if (build.cursor && Math.hypot(build.cursor.x - pts[pts.length - 1].x, build.cursor.z - pts[pts.length - 1].z) > 1) pts.push(build.cursor.clone());
   build.waypoints.forEach(w => {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.5, 14), new THREE.MeshBasicMaterial({ color: 0xffeb3b }));
-    m.position.set(w.x, 0.5, w.z); scene.add(m); build.markers.push(m);
+    m.position.set(w.x, heightAt(w.x, w.z) + 0.6, w.z); scene.add(m); build.markers.push(m);
   });
   if (pts.length < 2) return;
   const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-  const g = new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(20, pts.length * 20)).map(p => p.setY(0.9)));
-  build.preview = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xffeb3b, dashSize: 2.5, gapSize: 1.5, linewidth: 2 }));
+  const g = new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(20, pts.length * 20)).map(p => p.setY(Math.max(WATER, heightAt(p.x, p.z)) + 1.6)));
+  build.preview = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xffeb3b, dashSize: 2.5, gapSize: 1.5, linewidth: 2, depthTest: false }));
   build.preview.computeLineDistances();
   scene.add(build.preview);
 }
@@ -506,6 +592,8 @@ function groundAt(x, y) {
   const p = new THREE.Vector3();
   return raycaster.ray.intersectPlane(groundPlane, p) ? p : null;
 }
+// punto toccato sul rilievo, seguendo il raggio passo passo
+function hillAt(x, y) { raycaster.setFromCamera(ndc(x, y), camera); const o = raycaster.ray.origin, d = raycaster.ray.direction; for (let k = 10; k < 1100; k += 1.5) { const px = o.x + d.x * k, py = o.y + d.y * k, pz = o.z + d.z * k; if (py < 60 && py <= Math.max(WATER, heightAt(px, pz))) return new THREE.Vector3(px, 0, pz); } return null; }
 function cityAt(x, y) {
   raycaster.setFromCamera(ndc(x, y), camera);
   const hits = raycaster.intersectObjects(cities.map(c => c.hit));
@@ -513,6 +601,7 @@ function cityAt(x, y) {
 }
 
 function onTap(x, y) {
+  if (cam.mode) return;
   const city = cityAt(x, y);
   if (city) {
     if (!build.start) {
@@ -531,12 +620,12 @@ function onTap(x, y) {
     return;
   }
   if (build.start) {
-    const p = groundAt(x, y);
+    const p = hillAt(x, y);
     if (!p) return;
     p.x = THREE.MathUtils.clamp(p.x, -HALF - 30, HALF + 30);
     p.z = THREE.MathUtils.clamp(p.z, -HALF - 30, HALF + 30);
     const last = build.waypoints.length ? build.waypoints[build.waypoints.length - 1] : build.start.pos;
-    if (p.distanceTo(last) < 3) return;
+    if (Math.hypot(p.x - last.x, p.z - last.z) < 3) return;
     build.waypoints.push(p);
     refreshPreview();
     setHint(`Punto di passaggio aggiunto (${build.waypoints.length}). Tocca ancora il terreno o una città`);
@@ -553,7 +642,7 @@ cv.addEventListener("pointerdown", e => {
   if (pointers.size === 1) { dragMoved = false; panAnchor = groundAt(e.clientX, e.clientY); }
   if (pointers.size === 2) {
     const [a, b] = [...pointers.values()];
-    pinchStart = { d: Math.hypot(a.x - b.x, a.y - b.y), dist: cam.dist };
+    pinchStart = { d: Math.hypot(a.x - b.x, a.y - b.y), dist: cam.dist, an: Math.atan2(b.y - a.y, b.x - a.x), yaw: cam.yaw, my: (a.y + b.y) / 2, pitch: cam.pitch };
     dragMoved = true;
   }
 });
@@ -561,10 +650,11 @@ cv.addEventListener("pointermove", e => {
   const pt = pointers.get(e.pointerId);
   if (!pt) {
     // hover (desktop) per l'anteprima
-    if (build.start && e.pointerType === "mouse") { build.cursor = groundAt(e.clientX, e.clientY); refreshPreview(); }
+    if (build.start && e.pointerType === "mouse") { build.cursor = hillAt(e.clientX, e.clientY); refreshPreview(); }
     return;
   }
-  pt.x = e.clientX; pt.y = e.clientY;
+  if (e.buttons === 2 || e.buttons === 4 || cam.mode === 1 && pointers.size === 1) { cam.yaw -= (e.clientX - pt.x) * .007; cam.pitch += (e.clientY - pt.y) * .005; pt.x = e.clientX; pt.y = e.clientY; dragMoved = true; if (!cam.mode) updateCamera(); return; }
+  pt.x = e.clientX; pt.y = e.clientY; if (cam.mode) return;
   if (pointers.size === 1) {
     if (!dragMoved && Math.hypot(pt.x - pt.sx, pt.y - pt.sy) > 8) dragMoved = true;
     if (dragMoved && panAnchor) {
@@ -575,6 +665,8 @@ cv.addEventListener("pointermove", e => {
     const [a, b] = [...pointers.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y);
     cam.dist = pinchStart.dist * pinchStart.d / Math.max(d, 1);
+    let da = Math.atan2(b.y - a.y, b.x - a.x) - pinchStart.an; da = Math.atan2(Math.sin(da), Math.cos(da)); cam.yaw = pinchStart.yaw + da; cam.pitch = pinchStart.pitch + ((a.y + b.y) / 2 - pinchStart.my) * .005;
+    if (cam.mode) return;
     updateCamera();
   }
 });
@@ -589,7 +681,25 @@ function endPointer(e) {
 cv.addEventListener("pointerup", endPointer);
 cv.addEventListener("pointercancel", e => { pointers.delete(e.pointerId); pinchStart = null; });
 cv.addEventListener("wheel", e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.001); updateCamera(); }, { passive: false });
-addEventListener("keydown", e => { if (e.key === "Escape") cancelBuild(); });
+cv.addEventListener("contextmenu", e => e.preventDefault());
+const held = {}; for (const [id, k, v] of [['rL', 'yaw', -1.3], ['rR', 'yaw', 1.3], ['rU', 'pitch', .8], ['rD', 'pitch', -.8]]) { const b = document.getElementById(id); b.onpointerdown = () => held[id] = [k, v]; b.onpointerup = b.onpointerleave = b.onpointercancel = () => delete held[id]; }
+addEventListener("keydown", e => { if (e.key === "Escape") onIndietro(); const k = { q: 'rL', e: 'rR' }[e.key.toLowerCase()]; if (k) held[k] = ['yaw', k === 'rL' ? -1.3 : 1.3]; });
+addEventListener("keyup", e => { const k = { q: 'rL', e: 'rR' }[e.key.toLowerCase()]; if (k) delete held[k]; });
+function vista(m) {
+  if (m && !trains.length) { setHint("Costruisci prima un binario: poi potrai salire sul treno"); m = 0; }
+  cam.mode = m; if (m && !trains.includes(cam.train)) cam.train = trains[trains.length - 1]; if (!m) { cam.train = null; updateCamera(); if (document.body.classList.contains('treno')) setHint('Tocca una città per iniziare un binario'); }
+  document.body.classList.toggle('treno', !!m); document.getElementById("bView").textContent = '🎥 Vista: ' + VISTE[m]; cities.forEach(c => c.group.children.forEach(o => { if (o.isSprite) o.material.depthTest = !!m; }));
+  if (m) { cancelBuild(); setHint(`Sul treno ${cam.train.track.a.name} ↔ ${cam.train.track.b.name}`); } camPos.copy(camera.position);
+}
+const camPos = new THREE.Vector3(), lookP = new THREE.Vector3(), tmpD = new THREE.Vector3();
+function rideCamera(dt) {
+  const tr = cam.train, k = tr.track, lead = tr.dir > 0 ? tr.cars.length - 1 : 0, d = tr.p + tr.spacing / 2 + lead * tr.spacing, u = THREE.MathUtils.clamp(d / k.L, 0, 1);
+  const c = tr.cars[lead].position, t = k.curve.getTangentAt(u).multiplyScalar(tr.dir);
+  if (cam.mode === 2) { const u2 = THREE.MathUtils.clamp((d + tr.dir * 16) / k.L, 0, 1), q = k.curve.getPointAt(u2); tmpD.set(q.x, trackY(k, u2) + 2.4, q.z); if (Math.hypot(tmpD.x - c.x, tmpD.z - c.z) < 6) tmpD.set(c.x + t.x * 16, c.y + 2, c.z + t.z * 16); camPos.set(c.x + t.x * 2.9, c.y + 2.5, c.z + t.z * 2.9); lookP.lerp(tmpD, Math.min(1, dt * 5)); camera.fov = 72; }
+  else { const c2 = Math.cos(cam.pitch * .6) * 26; tmpD.set(c.x + Math.sin(cam.yaw) * c2, c.y + 5 + Math.sin(cam.pitch * .6) * 26, c.z + Math.cos(cam.yaw) * c2); tmpD.y = Math.max(tmpD.y, heightAt(tmpD.x, tmpD.z) + 4); for (const f of [.3, .5, .7, .85]) { const hh = heightAt(c.x + (tmpD.x - c.x) * f, c.z + (tmpD.z - c.z) * f) + 2.5, yy = c.y + 2 + (tmpD.y - c.y - 2) * f; if (hh > yy) tmpD.y = Math.min(c.y + 75, c.y + 2 + (hh - c.y - 2) / f); } camPos.lerp(tmpD, Math.min(1, dt * 4)); lookP.lerp(tmpD.copy(c).setY(c.y + 2), Math.min(1, dt * 8)); camera.fov = 50; }
+  camera.near = .3; camera.position.copy(camPos); camera.lookAt(lookP); camera.updateProjectionMatrix();
+}
+window.onIndietro = () => { if (cam.mode) { vista(0); return true; } if (build.start) { cancelBuild(); return true; } return false; };
 
 // ---------- pulsanti ----------
 document.getElementById("bCancel").onclick = () => {
@@ -603,15 +713,13 @@ document.getElementById("bCancel").onclick = () => {
   }
 };
 document.getElementById("bView").onclick = () => {
-  pitchIdx = (pitchIdx + 1) % PITCHES.length;
-  cam.pitch = THREE.MathUtils.degToRad(PITCHES[pitchIdx]);
-  updateCamera();
+  vista((cam.mode + 1) % 3);
 };
 const SPEEDS = [1, 2, 4, 0.5];
 let speedIdx = 0;
 document.getElementById("bSpeed").onclick = e => {
   speedIdx = (speedIdx + 1) % SPEEDS.length; speedMul = SPEEDS[speedIdx];
-  e.currentTarget.textContent = "⏩ " + speedMul + "x";
+  e.currentTarget.textContent = "⏩ " + String(speedMul).replace(".", ",") + "x";
 };
 function addCities(n) {
   let added = 0;
@@ -633,25 +741,29 @@ function newMap() {
     world.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
   world = new THREE.Group(); scene.add(world);
-  cities = []; tracks = []; trains = []; usedNames.clear(); trees = null;
+  cities = []; tracks = []; trains = []; usedNames.clear(); trees = null; newRelief(); makeGround(); shapeGround(); vista(0);
   trips = 0; completeShown = false; colorIdx = 0;
   document.getElementById("sTrips").textContent = 0;
   document.getElementById("banner").classList.remove("show");
   makeTrees();
   const n = 7 + Math.floor(Math.random() * 3);
   for (let i = 0; i < n; i++) addCity();
-  cam.target.set(0, 0, 0); cam.dist = innerWidth < innerHeight ? 420 : 300;
+  cam.target.set(0, 0, 0); cam.dist = innerWidth < innerHeight ? 430 : 300; cam.yaw = .5; cam.pitch = .72;
   updateCamera(); updateStats();
   setHint("Tocca una città per iniziare un binario");
 }
 
 // ---------- loop ----------
-const clock = new THREE.Clock();
+const clock = new THREE.Clock(), sky = new THREE.Color(), cNotte = new THREE.Color(0x141d3f), cGiorno = new THREE.Color(0x8fc7e8), cTram = new THREE.Color(0xff9d66), cLuna = new THREE.Color(0x9db4ff), cSole = new THREE.Color(0xfff3dd);
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05) * speedMul;
   trains.forEach(t => updateTrain(t, dt));
   updateSmoke(dt);
   const time = clock.elapsedTime;
+  for (const id in held) { cam[held[id][0]] += held[id][1] * Math.min(.05, dt / speedMul); if (!cam.mode) updateCamera(); }
+  if (cam.mode) rideCamera(dt / speedMul); else if (camera.fov !== 45) { camera.fov = 45; camera.near = 1; camera.updateProjectionMatrix(); }
+  // giorno, tramonto e notte: un giro ogni quattro minuti
+  { const o = (time / 240 + .12) % 1, al = Math.sin(o * Math.PI * 2) * .62 + .48, g = THREE.MathUtils.clamp(al * 2.2, 0, 1), tr = Math.max(0, 1 - Math.abs(al - .12) * 5); sky.copy(cNotte).lerp(cGiorno, g).lerp(cTram, tr * .6); scene.background.copy(sky); scene.fog.color.copy(sky); hemi.intensity = .4 + .24 * g; sun.intensity = .16 + .62 * g; sun.color.copy(cLuna).lerp(cSole, g).lerp(cTram, tr * .5); winMats.forEach(m => m.emissiveIntensity = (1 - g) * .95); }
   cities.forEach(c => {
     if (c.ring.visible) c.ring.scale.setScalar(1 + Math.sin(time * 6) * 0.06);
     if (c.pulse > 0) {
@@ -670,6 +782,7 @@ addEventListener("resize", () => {
 
 newMap();
 loop();
+window.rete = { cam, updateCamera, vista, clock, buildTrack, heightAt, get cities() { return cities; }, get tracks() { return tracks; }, get peaks() { return peaks; }, trains: () => trains };
 })();
 </script>
 </body>
